@@ -4004,7 +4004,63 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
       /* Prevent glossy white overlay/active-pill artifacts from the old nav styling. */
       .header-nav .nav-link, .header-nav .nav-link.active { outline:none !important; -webkit-tap-highlight-color:transparent !important; }
       .header-nav .nav-link:focus-visible { outline:2px solid rgba(213,196,174,.55) !important; outline-offset:2px !important; }
-      @media (max-width:768px) { .header-nav { display:none !important; } .header-sponsor-link,.drawer-sponsor-link { display:none !important; } }
+      /* 3.png reference: move the four desktop icons into the purple right-side zone. */
+      @media (min-width:769px) {
+        .header-nav {
+          position:fixed !important;
+          top:64vh !important; right:14px !important; left:auto !important; bottom:auto !important;
+          transform:translateY(-50%) !important;
+          display:flex !important; flex-direction:column !important;
+          align-items:center !important; justify-content:center !important;
+          width:58px !important; min-width:0 !important; max-width:58px !important;
+          height:auto !important; min-height:0 !important; max-height:none !important;
+          flex:0 0 58px !important; gap:8px !important;
+          padding:8px 6px !important; margin:0 !important;
+          box-sizing:border-box !important; overflow:visible !important;
+          border-radius:18px !important;
+          background:rgba(42,27,19,.78) !important;
+          border:1px solid rgba(168,132,98,.38) !important;
+          box-shadow:0 8px 24px rgba(0,0,0,.28) !important;
+          backdrop-filter:blur(12px) !important;
+          -webkit-backdrop-filter:blur(12px) !important;
+        }
+        .header-nav .desktop-dock-bubble,
+        .header-nav .dock-goo-layer,
+        .header-nav .gooey-bubble { display:none !important; }
+        .header-nav .nav-link {
+          position:relative !important; flex:0 0 42px !important;
+          width:42px !important; min-width:42px !important; max-width:42px !important;
+          height:42px !important; min-height:42px !important; max-height:42px !important;
+          padding:0 !important; margin:0 !important; gap:0 !important;
+          display:flex !important; align-items:center !important; justify-content:center !important;
+          box-sizing:border-box !important; border-radius:12px !important;
+          background:rgba(107,74,46,.18) !important;
+          border:1px solid rgba(168,132,98,.2) !important;
+          color:#E9DCCB !important; box-shadow:none !important; filter:none !important;
+          transform:none !important;
+        }
+        .header-nav .nav-link > span,
+        .header-nav .nav-link .active-indicator { display:none !important; }
+        .header-nav .nav-link .nav-icon {
+          display:block !important; width:20px !important; height:20px !important;
+          min-width:20px !important; min-height:20px !important;
+          margin:0 !important; color:#E9DCCB !important; opacity:1 !important;
+        }
+        .header-nav .nav-link.active {
+          background:linear-gradient(145deg,#8C6343,#5A3B27) !important;
+          border-color:rgba(213,196,174,.48) !important;
+        }
+        .header-nav .nav-link.active .nav-icon { color:#FFF8EF !important; }
+        .header-nav::before,.header-nav::after,
+        .header-nav .nav-link::before,.header-nav .nav-link::after { content:none !important; display:none !important; }
+      }
+      /* Remove every Sponsor remnant, including footer and drawer variants. */
+      .header-sponsor-link,.drawer-sponsor-link,.footer-sponsor-link,.footer-renewal-notice,
+      [class*="sponsor" i],[id*="sponsor" i] { display:none !important; visibility:hidden !important; }
+      @media (max-width:768px) {
+        .header-nav { display:none !important; }
+        .header-sponsor-link,.drawer-sponsor-link,.footer-sponsor-link,.footer-renewal-notice { display:none !important; }
+      }
     </style>
     <script id="bk-session-enforcer">(function(){
       var expiresAt=__SESSION_EXPIRY__;
