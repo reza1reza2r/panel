@@ -3969,6 +3969,42 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
     const loginUrl = '/' + panelPath + '/login';
     const sessionUi = `<style id="bk-session-ui">
       .bk-session-enforcer-placeholder{display:none}
+      /* Desktop navigation: compact vertical rail pinned to the right edge */
+      @media (min-width: 769px) {
+        .header-nav {
+          position:fixed !important; right:18px !important; left:auto !important;
+          top:50% !important; bottom:auto !important; transform:translateY(-50%) !important;
+          z-index:1200 !important; display:flex !important; flex-direction:column !important;
+          align-items:center !important; justify-content:center !important; gap:9px !important;
+          width:62px !important; height:auto !important; min-height:0 !important;
+          padding:9px 7px !important; margin:0 !important;
+          border-radius:20px !important; overflow:visible !important;
+          background:rgba(42,27,19,.88) !important;
+          border:1px solid rgba(168,132,98,.48) !important;
+          box-shadow:0 10px 28px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.06) !important;
+          backdrop-filter:blur(16px) !important; -webkit-backdrop-filter:blur(16px) !important;
+        }
+        .header-nav .nav-link {
+          display:flex !important; width:44px !important; height:44px !important;
+          min-width:44px !important; min-height:44px !important; padding:0 !important;
+          margin:0 !important; align-items:center !important; justify-content:center !important;
+          border-radius:13px !important; background:rgba(107,74,46,.18) !important;
+          border:1px solid rgba(168,132,98,.18) !important; color:#E9DCCB !important;
+          box-shadow:none !important; filter:none !important;
+        }
+        .header-nav .nav-link > span:not(.active-indicator),
+        .header-nav .nav-link .active-indicator { display:none !important; }
+        .header-nav .nav-link .nav-icon { display:block !important; width:21px !important; height:21px !important; color:#E9DCCB !important; opacity:1 !important; }
+        .header-nav .nav-link.active { background:linear-gradient(145deg,#8C6343,#5A3B27) !important; border-color:rgba(213,196,174,.48) !important; }
+        .header-nav .nav-link.active .nav-icon { color:#FFF8EF !important; }
+        .header-nav::before,.header-nav::after,.header-nav .nav-link::before,.header-nav .nav-link::after { content:none !important; display:none !important; }
+        .header-nav, .header-nav * { animation:none !important; transition:background .18s ease,color .18s ease !important; }
+        .header-sponsor-link,.drawer-sponsor-link { display:none !important; }
+      }
+      /* Prevent glossy white overlay/active-pill artifacts from the old nav styling. */
+      .header-nav .nav-link, .header-nav .nav-link.active { outline:none !important; -webkit-tap-highlight-color:transparent !important; }
+      .header-nav .nav-link:focus-visible { outline:2px solid rgba(213,196,174,.55) !important; outline-offset:2px !important; }
+      @media (max-width:768px) { .header-nav { display:none !important; } .header-sponsor-link,.drawer-sponsor-link { display:none !important; } }
     </style>
     <script id="bk-session-enforcer">(function(){
       var expiresAt=__SESSION_EXPIRY__;
