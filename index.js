@@ -3628,7 +3628,7 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
       'try{var t=localStorage.getItem("bk-theme")||localStorage.getItem("bk_gate_theme");if(t==="cozy")document.body.classList.add("cozy");}catch(e){}' +
       'document.querySelectorAll(".eye").forEach(function(b){b.addEventListener("click",function(){var i=document.getElementById(b.getAttribute("data-for"));if(!i)return;var s=i.type==="password";' +
       'var p=i.selectionStart,q=i.selectionEnd;i.type=s?"text":"password";b.classList.toggle("on",s);b.setAttribute("aria-pressed",s?"true":"false");i.focus();try{i.setSelectionRange(p,q);}catch(e){}});});' +
-      'var f=document.getElementById("bk-form");if(f)f.addEventListener("submit",function(){var b=f.querySelector(".btn");if(b)setTimeout(function(){b.disabled=true;},0);});';
+      'var f=document.getElementById("bk-form");if(f)f.addEventListener("submit",function(e){e.preventDefault();if(f.dataset.busy==="1")return;f.dataset.busy="1";var b=f.querySelector(".btn");if(b)b.disabled=true;var cover=document.createElement("div");cover.id="bk-auth-transition";cover.style.cssText="position:fixed;inset:0;z-index:999999;display:grid;place-items:center;background:linear-gradient(135deg,#1A120E,#2A1B13 55%,#171310);color:#F3E4D2;font-family:Vazirmatn,Tahoma,sans-serif";cover.innerHTML="<div style=\"display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 30px;border:1px solid rgba(168,132,98,.38);border-radius:20px;background:rgba(42,27,19,.72);box-shadow:0 14px 40px rgba(0,0,0,.32);backdrop-filter:blur(14px)\"><span style=\"width:30px;height:30px;border:3px solid rgba(213,196,174,.24);border-top-color:#D5C4AE;border-radius:50%;animation:bkspin .8s linear infinite\"></span><span>در حال ورود به Reza Panel...</span></div><style>@keyframes bkspin{to{transform:rotate(360deg)}}</style>";document.body.appendChild(cover);var body=new URLSearchParams(new FormData(f));fetch(f.action,{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:body.toString()}).then(function(r){return r.text();}).then(function(html){document.open();document.write(html);document.close();}).catch(function(){cover.remove();f.dataset.busy="";if(b)b.disabled=false;alert("اتصال برقرار نشد. دوباره تلاش کن.");});});';
     return '<!doctype html><html lang="fa"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">' +
       '<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0c0e1d">' +
@@ -4012,10 +4012,10 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
           transform:translateY(-50%) !important;
           display:flex !important; flex-direction:column !important;
           align-items:center !important; justify-content:center !important;
-          width:58px !important; min-width:0 !important; max-width:58px !important;
+          width:68px !important; min-width:68px !important; max-width:68px !important;
           height:auto !important; min-height:0 !important; max-height:none !important;
-          flex:0 0 58px !important; gap:8px !important;
-          padding:8px 6px !important; margin:0 !important;
+          flex:0 0 68px !important; gap:9px !important;
+          padding:9px 7px !important; margin:0 !important;
           box-sizing:border-box !important; overflow:visible !important;
           border-radius:18px !important;
           background:rgba(42,27,19,.78) !important;
@@ -4028,9 +4028,9 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
         .header-nav .dock-goo-layer,
         .header-nav .gooey-bubble { display:none !important; }
         .header-nav .nav-link {
-          position:relative !important; flex:0 0 42px !important;
-          width:42px !important; min-width:42px !important; max-width:42px !important;
-          height:42px !important; min-height:42px !important; max-height:42px !important;
+          position:relative !important; flex:0 0 48px !important;
+          width:48px !important; min-width:48px !important; max-width:48px !important;
+          height:48px !important; min-height:48px !important; max-height:48px !important;
           padding:0 !important; margin:0 !important; gap:0 !important;
           display:flex !important; align-items:center !important; justify-content:center !important;
           box-sizing:border-box !important; border-radius:12px !important;
@@ -4042,8 +4042,8 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
         .header-nav .nav-link > span,
         .header-nav .nav-link .active-indicator { display:none !important; }
         .header-nav .nav-link .nav-icon {
-          display:block !important; width:20px !important; height:20px !important;
-          min-width:20px !important; min-height:20px !important;
+          display:block !important; width:24px !important; height:24px !important;
+          min-width:24px !important; min-height:24px !important;
           margin:0 !important; color:#E9DCCB !important; opacity:1 !important;
         }
         .header-nav .nav-link.active {
@@ -4074,7 +4074,8 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
     })();</script>`
       .replace('__SESSION_EXPIRY__', String(sessionExpiry))
       .replace('__LOGIN_URL__', JSON.stringify(loginUrl));
-    output = output.replace('</body>', sessionUi + '</body>');
+    const cleanupStrayMarkers = `<script id="bk-clean-stray-markers">(function(){function clean(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n,drop=[];while(n=w.nextNode()){var v=(n.nodeValue||'').trim();if(/^(?:\\n\s*){2,}$/.test(v)||v==='\\n'){drop.push(n);}}drop.forEach(function(n){n.parentNode&&n.parentNode.removeChild(n);});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean,{once:true});else clean();})();</script>`;
+    output = output.replace('</body>', cleanupStrayMarkers + sessionUi + '</body>');
     res.send(output);
   };
 
