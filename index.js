@@ -3685,12 +3685,14 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
       bkSaveAuth(a);
       Logger.success('Panel password created.');
       bkSetSession(req, res, a);
-      return res.redirect(302, '/' + panelPath);
+      // Serve the panel immediately after password setup; avoid a blank redirect/loading page.
+      return renderPanel(req, res);
     }
     if (!bkSafeEq(bkHash(String(b.password || ''), a.salt), a.hash)) { bkFail(ip); return bkSendPage(res, 'login', 'رمز اشتباهه. / Wrong password.', 401); }
     bkFails.delete(ip);
     bkSetSession(req, res, a);
-    return res.redirect(302, '/' + panelPath);
+    // Return the authenticated panel in this response instead of navigating through a blank page.
+    return renderPanel(req, res);
   });
   app.get('/' + panelPath + '/logout', (req, res) => {
     res.setHeader('Set-Cookie', 'bk_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' + (bkIsHttps(req) ? '; Secure' : ''));
@@ -3953,7 +3955,13 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     const html = AssetManager.getIndexHtml();
-    res.send(html.replace(/__REZA_PANEL_LOGOUT__/g, panelPath + '/logout'));
+    let output = html.replace(/__REZA_PANEL_LOGOUT__/g, panelPath + '/logout');
+    // A successful login is rendered directly from POST /login. Normalize the address
+    // bar to the regular panel URL without triggering another document navigation.
+    if (req.path === '/' + panelPath + '/login') {
+      output = output.replace('</body>', '<script>try{history.replaceState(null,\"\",\"/' + panelPath + '\"+location.hash)}catch(e){}</script></body>');
+    }
+    res.send(output);
   };
 
   app.get('/', authMiddleware, renderPanel);
