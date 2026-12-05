@@ -1,0 +1,10 @@
+{
+  "name": "reza-panel-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reza Panel - standalone Node.js VPN panel using sing-box and Xray-core",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "axios": "^1.7.7", "express": "^4.21.0" }
+}
