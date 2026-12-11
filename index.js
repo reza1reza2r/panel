@@ -1,4 +1,3 @@
-try { require('dotenv').config(); } catch (_) {}
 /**
  * ====================================================================
  *                 BLUE KNIGHT GATE — STANDALONE BUNDLE
@@ -3439,113 +3438,86 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
   const app = express();
   const panelPath = config.panelPath.replace(/^\//, '') || 'knight';
 
-  // ===== Telegram Mini App + Bot integration =====
-  // Keep the existing password login: Telegram identity is verified separately and never bypasses it.
-  const tgBotToken = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
-  const tgWebhookSecret = String(process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
-  const tgMiniAppUrl = String(process.env.TELEGRAM_MINI_APP_URL || '').trim();
-  const tgAdminIds = new Set(String(process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean));
-  const tgApi = (method, data) => {
-    if (!tgBotToken) return Promise.reject(new Error('TELEGRAM_BOT_TOKEN is not configured'));
-    return axios.post(`https://api.telegram.org/bot${tgBotToken}/${method}`, data || {}, { timeout: 12000 });
+  // ===== Reza Panel Telegram admin bot (long polling; no webhook/domain required) =====
+  // Keep the bot token in the hosting environment as BOT_TOKEN. Never commit it to source control.
+  const tgToken = String(process.env.BOT_TOKEN || '').trim();
+  const tgAdminId = String(process.env.ADMIN_ID || '8811439320').trim();
+  let tgOffset = 0;
+  let tgPolling = false;
+  let tgStopped = false;
+  const tgApi = async (method, data = {}) => {
+    if (!tgToken) throw new Error('BOT_TOKEN is not configured');
+    const response = await axios.post(`https://api.telegram.org/bot${tgToken}/${method}`, data, { timeout: 35000 });
+    if (!response.data || !response.data.ok) throw new Error((response.data && response.data.description) || 'Telegram API error');
+    return response.data.result;
   };
-  const tgValidInitData = (raw) => {
-    if (!tgBotToken || !raw || typeof raw !== 'string' || raw.length > 16000) return null;
-    try {
-      const params = new URLSearchParams(raw);
-      const receivedHash = params.get('hash');
-      const authDate = Number(params.get('auth_date') || 0);
-      if (!receivedHash || !/^[a-f0-9]{64}$/i.test(receivedHash) || !authDate) return null;
-      // Reject stale/future initData. Default maximum age: 24 hours.
-      const age = Math.floor(Date.now() / 1000) - authDate;
-      const maxAge = Math.max(60, Math.min(86400, Number(process.env.TELEGRAM_INITDATA_MAX_AGE || 86400)));
-      if (age < -60 || age > maxAge) return null;
-      params.delete('hash');
-      params.delete('signature');
-      const checkString = [...params.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k}=${v}`).join('\n');
-      const secretKey = crypto.createHmac('sha256', 'WebAppData').update(tgBotToken).digest();
-      const calculated = crypto.createHmac('sha256', secretKey).update(checkString).digest('hex');
-      const a = Buffer.from(calculated, 'hex');
-      const b = Buffer.from(receivedHash, 'hex');
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-      const userRaw = params.get('user');
-      if (!userRaw) return null;
-      const user = JSON.parse(userRaw);
-      if (!user || !Number.isSafeInteger(Number(user.id))) return null;
-      return { id: String(user.id), first_name: String(user.first_name || ''), last_name: String(user.last_name || ''), username: String(user.username || ''), language_code: String(user.language_code || '') };
-    } catch (_) { return null; }
-  };
-  const tgSend = async (chatId, text, replyMarkup) => {
-    const payload = { chat_id: chatId, text, disable_web_page_preview: true };
-    if (replyMarkup) payload.reply_markup = replyMarkup;
-    return tgApi('sendMessage', payload);
-  };
-  const tgNotifyAdmins = async (message) => {
-    if (!tgBotToken || !tgAdminIds.size) return;
-    await Promise.allSettled([...tgAdminIds].map(id => tgSend(id, message)));
-  };
-  const tgFmtGiB = (bytes) => (Number(bytes || 0) / (1024 ** 3)).toFixed(2) + ' GiB';
-  const tgOpenMarkup = () => ({ inline_keyboard: [[{ text: '🚀 باز کردن Reza Panel', web_app: { url: tgMiniAppUrl } }], [{ text: '📢 کانال تلگرام', url: 'https://t.me/Reza_S86' }]] });
-
-  // Called by the Mini App frontend. This only confirms Telegram identity; panel password remains required.
-  app.post('/telegram/auth', express.json({ limit: '16kb' }), (req, res) => {
-    const user = tgValidInitData(String((req.body && req.body.initData) || ''));
-    if (!user) return res.status(401).json({ ok: false, error: 'invalid_telegram_init_data' });
-    res.setHeader('Cache-Control', 'no-store');
-    return res.json({ ok: true, user });
-  });
-
-  // Telegram webhook: set TELEGRAM_WEBHOOK_SECRET and use an HTTPS endpoint on port 443/80/88/8443.
-  app.post('/telegram/webhook', express.json({ limit: '64kb' }), async (req, res) => {
-    if (!tgBotToken || !tgWebhookSecret) return res.sendStatus(503);
-    const supplied = String(req.get('x-telegram-bot-api-secret-token') || '');
-    if (!supplied || !bkSafeEq(supplied, tgWebhookSecret)) return res.sendStatus(403);
-    // Acknowledge only after parsing; process supported commands below.
-    const update = req.body || {};
-    const msg = update.message || (update.edited_message || null);
-    if (!msg || !msg.chat || !msg.chat.id || typeof msg.text !== 'string') return res.sendStatus(200);
-    const chatId = msg.chat.id;
-    const text = msg.text.trim();
-    const command = text.split(/\s+/, 1)[0].split('@')[0].toLowerCase();
-    try {
-      if (command === '/start' || command === '/help' || command === '/panel') {
-        if (!tgMiniAppUrl || !/^https:\/\//i.test(tgMiniAppUrl)) {
-          await tgSend(chatId, 'آدرس HTTPS مینی‌اپ تنظیم نشده است. مدیر باید TELEGRAM_MINI_APP_URL را در متغیرهای محیطی تنظیم کند.');
-        } else {
-          await tgSend(chatId, 'سلام! برای ورود به Reza Panel روی دکمه زیر بزن.\n\nورود اصلی پنل همچنان با رمز عبور خود پنل انجام می‌شود.', tgOpenMarkup());
-        }
-      } else if (command === '/id') {
-        await tgSend(chatId, `Telegram Chat ID: ${chatId}\nبرای فعال کردن دستورات مدیریتی، این عدد را در TELEGRAM_ADMIN_IDS قرار بده.`);
-      } else if (command === '/status' || command === '/traffic' || command === '/traffic_reset') {
-        if (!tgAdminIds.has(String(chatId))) {
-          await tgSend(chatId, 'این دستور فقط برای مدیر پنل فعال است.');
-        } else if (command === '/status') {
-          const engines = engineStatusGetter ? (engineStatusGetter() || {}) : {};
-          const up = Math.floor(process.uptime());
-          const duration = `${Math.floor(up / 3600)}h ${Math.floor((up % 3600) / 60)}m`;
-          await tgSend(chatId, `وضعیت Reza Panel\n\nXray: ${engines.xray ? '🟢 فعال' : '🔴 غیرفعال'}\nsing-box: ${engines.singbox ? '🟢 فعال' : '🔴 غیرفعال'}\nArgo: ${engines.argo ? '🟢 فعال' : '🔴 غیرفعال'}\nUptime: ${duration}`);
-        } else if (command === '/traffic') {
-          const t = BkTraffic.snapshot();
-          if (!t.ok) await tgSend(chatId, 'اطلاعات ترافیک هنوز آماده نیست.');
-          else await tgSend(chatId, `📊 ترافیک Reza Panel\n\nامروز: ${tgFmtGiB(t.day.total)}\nاین ماه: ${tgFmtGiB(t.month.used)}\nکل مصرف ثبت‌شده: ${tgFmtGiB(t.allTime.total)}\nآپلود زنده: ${(Number(t.live.upBps || 0) / 1024).toFixed(1)} KB/s\nدانلود زنده: ${(Number(t.live.downBps || 0) / 1024).toFixed(1)} KB/s\nاتصالات فعال: ${Object.values(t.active || {}).reduce((a,b)=>a+Number(b||0),0)}`);
-        } else {
-          if (text.split(/\s+/)[1] !== 'CONFIRM') {
-            await tgSend(chatId, '⚠️ این کار آمار ترافیک ذخیره‌شده را صفر می‌کند.\nبرای تأیید دستور زیر را بفرست:\n/traffic_reset CONFIRM');
-          } else {
-            BkTraffic.reset();
-            Logger.warn(`Traffic counters reset by Telegram admin ${chatId}.`);
-            await tgSend(chatId, '✅ آمار ترافیک بازنشانی شد.');
-          }
-        }
-      } else {
-        await tgSend(chatId, 'دستورهای ربات Reza Panel:\n/start — شروع\n/panel — باز کردن Mini App\n/status — وضعیت Xray و sing-box (مدیر)\n/traffic — گزارش ترافیک (مدیر)\n/traffic_reset — بازنشانی آمار با تأیید (مدیر)\n/id — نمایش شناسه تلگرام');
-      }
-      return res.sendStatus(200);
-    } catch (err) {
-      Logger.warn(`Telegram webhook error: ${err.message}`);
-      return res.sendStatus(200);
+  const tgSend = async (chatId, text) => tgApi('sendMessage', { chat_id: chatId, text, disable_web_page_preview: true });
+  const tgAdminOnly = (msg) => String(msg && msg.from && msg.from.id || '') === tgAdminId;
+  const tgHandleUpdate = async (update) => {
+    const msg = update && (update.message || update.edited_message);
+    if (!msg || !msg.text || !msg.chat) return;
+    if (!tgAdminOnly(msg)) {
+      await tgSend(msg.chat.id, '⛔ دسترسی مجاز نیست.');
+      return;
     }
-  });
+    const command = msg.text.trim().split(/\s+/)[0].split('@')[0].toLowerCase();
+    if (command === '/start' || command === '/help') {
+      await tgSend(msg.chat.id,
+        '🤖 Reza Panel Admin\n\n' +
+        '/id — نمایش شناسه تلگرام\n' +
+        '/status — وضعیت پنل\n' +
+        '/engines — وضعیت Xray و sing-box\n' +
+        '/traffic — آمار ترافیک\n' +
+        '/help — راهنما');
+    } else if (command === '/id') {
+      await tgSend(msg.chat.id, `Your Telegram ID: ${msg.from.id}`);
+    } else if (command === '/status') {
+      const engines = engineStatusGetter ? engineStatusGetter() : {};
+      await tgSend(msg.chat.id,
+        `🟢 Reza Panel\nUptime: ${Math.floor(process.uptime())} seconds\n` +
+        `Port: ${config.publicPort}\nPanel: /${panelPath}\n` +
+        `Xray: ${engines.xray ? 'Running' : 'Stopped'}\n` +
+        `sing-box: ${engines.singbox ? 'Running' : 'Stopped'}\n` +
+        `Argo: ${engines.argo ? 'Running' : 'Stopped'}`);
+    } else if (command === '/engines') {
+      const e = engineStatusGetter ? engineStatusGetter() : {};
+      await tgSend(msg.chat.id, `⚙️ Engine status\nXray: ${e.xray ? '🟢 Running' : '🔴 Stopped'}\nsing-box: ${e.singbox ? '🟢 Running' : '🔴 Stopped'}\nArgo: ${e.argo ? '🟢 Running' : '🔴 Stopped'}`);
+    } else if (command === '/traffic') {
+      const t = BkTraffic.snapshot();
+      await tgSend(msg.chat.id, `📊 Traffic\nUpload: ${t.live && t.live.up != null ? t.live.up : '—'} bytes\nDownload: ${t.live && t.live.down != null ? t.live.down : '—'} bytes`);
+    } else {
+      await tgSend(msg.chat.id, 'دستور ناشناخته است. /help را بفرست.');
+    }
+  };
+  const tgPoll = async () => {
+    if (tgStopped || tgPolling || !tgToken) return;
+    tgPolling = true;
+    try {
+      const updates = await tgApi('getUpdates', { offset: tgOffset, timeout: 25, allowed_updates: ['message'] });
+      for (const update of updates || []) {
+        tgOffset = Math.max(tgOffset, Number(update.update_id || 0) + 1);
+        try { await tgHandleUpdate(update); } catch (err) { Logger.warn('Telegram bot update failed: ' + err.message); }
+      }
+    } catch (err) {
+      if (!tgStopped) Logger.warn('Telegram bot polling: ' + err.message);
+    } finally {
+      tgPolling = false;
+      if (!tgStopped && tgToken) setTimeout(tgPoll, 1200);
+    }
+  };
+  if (tgToken) {
+    tgPoll();
+    Logger.info(`Telegram admin bot enabled for ADMIN_ID=${tgAdminId}.`);
+  } else {
+    Logger.warn('Telegram bot disabled: set BOT_TOKEN in hosting environment variables.');
+  }
+  const tgNotifyLogin = async (req, mode) => {
+    if (!tgToken || !tgAdminId) return;
+    const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'unknown').split(',')[0].trim();
+    const when = new Date().toISOString();
+    try { await tgSend(tgAdminId, `🔐 Reza Panel login\nStatus: ${mode}\nTime: ${when}\nIP: ${ip}`); }
+    catch (err) { Logger.warn('Telegram login notification failed: ' + err.message); }
+  };
 
   // ===== XHTTP -> Xray-core streaming reverse proxy (registered before any auth / static route) =====
   const BK_XHTTP_PATH = XrayEngine.xhttpPath();
@@ -3763,7 +3735,7 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
       '<div class="safe" style="--i:' + (idx++) + '">' + ico.shield + '<span>' + (setup ? 'Stored as a salted scrypt hash on the server' : 'Private session &middot; 5 minutes') + '</span></div>' +
       '</form>' +
       '<div class="foot"><a href="https://t.me/Reza_S86" target="_blank" rel="noopener">' + ico.tg + 'Telegram</a></div>' +
-      '</main><script src="https://telegram.org/js/telegram-web-app.js"></script><script>(function(){try{var t=window.Telegram&&window.Telegram.WebApp;if(!t)return;t.ready();t.expand();if(t.initData){fetch("/telegram/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:t.initData}),credentials:"same-origin"}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok){window.RezaTelegramUser=d.user;document.documentElement.dataset.telegram="verified";}}).catch(function(){});}}catch(e){}})();</script><script>' + js + '</script></body></html>';
+      '</main><script>' + js + '</script></body></html>';
   };
   const bkSendPage = (res, mode, msg, code) => {
     res.status(code || 200);
@@ -3793,14 +3765,14 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
       bkSaveAuth(a);
       Logger.success('Panel password created.');
       bkSetSession(req, res, a);
-      tgNotifyAdmins(`🔐 ورود اولیه به Reza Panel\nIP: ${bkIp(req) || 'نامشخص'}\nزمان: ${new Date().toISOString()}\nمرورگر: ${String(req.headers['user-agent'] || 'نامشخص').slice(0, 180)}`).catch(err => Logger.warn('Telegram login notification failed: ' + err.message));
+      tgNotifyLogin(req, 'Initial password setup').catch(() => {});
       // Serve the panel immediately after password setup; avoid a blank redirect/loading page.
       return renderPanel(req, res);
     }
     if (!bkSafeEq(bkHash(String(b.password || ''), a.salt), a.hash)) { bkFail(ip); return bkSendPage(res, 'login', 'رمز اشتباهه. / Wrong password.', 401); }
     bkFails.delete(ip);
     bkSetSession(req, res, a);
-    tgNotifyAdmins(`✅ ورود موفق به Reza Panel\nIP: ${ip || 'نامشخص'}\nزمان: ${new Date().toISOString()}\nمرورگر: ${String(req.headers['user-agent'] || 'نامشخص').slice(0, 180)}`).catch(err => Logger.warn('Telegram login notification failed: ' + err.message));
+    tgNotifyLogin(req, 'Successful login').catch(() => {});
     // Return the authenticated panel in this response instead of navigating through a blank page.
     return renderPanel(req, res);
   });
@@ -4185,8 +4157,7 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
       .replace('__SESSION_EXPIRY__', String(sessionExpiry))
       .replace('__LOGIN_URL__', JSON.stringify(loginUrl));
     const cleanupStrayMarkers = `<script id="bk-clean-stray-markers">(function(){function clean(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n,drop=[];while(n=w.nextNode()){var v=(n.nodeValue||'').trim();if(/^(?:\\n\s*){2,}$/.test(v)||v==='\\n'){drop.push(n);}}drop.forEach(function(n){n.parentNode&&n.parentNode.removeChild(n);});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean,{once:true});else clean();})();</script>`;
-    const telegramMiniAppScript = `<script src="https://telegram.org/js/telegram-web-app.js"></script><script>(function(){try{var t=window.Telegram&&window.Telegram.WebApp;if(!t)return;t.ready();t.expand();if(t.initData){fetch('/telegram/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:t.initData}),credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok){window.RezaTelegramUser=d.user;document.documentElement.dataset.telegram='verified';}}).catch(function(){});}}catch(e){}})();</script>`;
-    output = output.replace('</body>', telegramMiniAppScript + cleanupStrayMarkers + sessionUi + '</body>');
+    output = output.replace('</body>', cleanupStrayMarkers + sessionUi + '</body>');
     res.send(output);
   };
 
