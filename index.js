@@ -3441,7 +3441,7 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
   // ===== Reza Panel Telegram admin bot (long polling; no webhook/domain required) =====
   // Keep the bot token in the hosting environment as BOT_TOKEN. Never commit it to source control.
   const tgToken = String(process.env.BOT_TOKEN || '').trim();
-  const tgAdminId = String(process.env.ADMIN_ID || '8811439320').trim();
+  const tgAdminId = String(process.env.ADMIN_ID || '8311162750').trim();
   let tgOffset = 0;
   let tgPolling = false;
   let tgStopped = false;

@@ -4,7 +4,7 @@
 - Node.js 18+
 - Environment variables on your host:
   - `BOT_TOKEN`: Telegram bot token from BotFather
-  - `ADMIN_ID`: `8811439320`
+  - `ADMIN_ID`: `8311162750`
   - `PORT`: set by the host (optional)
 
 **Security:** Do not put the bot token in `index.js`, GitHub, or this ZIP. Since the token was pasted into a chat, rotate it in BotFather before production use, then set the replacement as `BOT_TOKEN` in the host's Environment Variables/Secrets.
