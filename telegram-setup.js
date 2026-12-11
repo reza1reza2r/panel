@@ -41,6 +41,8 @@ async function call(method, data) {
     { command: 'start', description: 'Open Reza Panel' },
     { command: 'panel', description: 'Open the panel' },
     { command: 'status', description: 'Server status (admin)' },
+    { command: 'traffic', description: 'Traffic report (admin)' },
+    { command: 'traffic_reset', description: 'Reset traffic counters (admin)' },
     { command: 'id', description: 'Show Telegram chat ID' },
     { command: 'help', description: 'Show commands' }
   ]});

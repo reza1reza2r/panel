@@ -17,7 +17,7 @@ Copy `.env.example` to `.env` (or add these variables in your hosting provider's
 - `TELEGRAM_WEBHOOK_SECRET`: random value (1–256 chars, letters/numbers/underscore/hyphen).
 - `TELEGRAM_WEBHOOK_URL`: `https://YOUR_DOMAIN/telegram/webhook` (must use port 443 externally).
 - `TELEGRAM_MINI_APP_URL`: `https://YOUR_DOMAIN/reza` (panel route is `/reza`).
-- `TELEGRAM_ADMIN_IDS`: optional comma-separated Telegram numeric IDs allowed to use `/status`.
+- `TELEGRAM_ADMIN_IDS`: optional comma-separated Telegram numeric IDs that receive successful-login alerts and can use admin commands.
 
 Do not commit `.env` or share your bot token. If the token has been exposed, regenerate it with BotFather.
 
@@ -59,20 +59,32 @@ If the app listener on 14892 is plain HTTP rather than TLS, use `reverse_proxy 1
 - `/start` or `/panel`: sends an inline button that opens the Mini App.
 - Menu button: opens the Mini App from the bot chat.
 - `/id`: prints the Telegram chat ID so you can add it to `TELEGRAM_ADMIN_IDS`.
-- `/status`: shows Xray/sing-box/Argo process status to IDs in `TELEGRAM_ADMIN_IDS`.
+- `/status`: shows Xray/sing-box/Argo process status (admin only).
+- `/traffic`: reports today/month/all-time traffic and active connections (admin only).
+- `/traffic_reset`: resets the traffic counters only after the explicit `/traffic_reset CONFIRM` confirmation (admin only).
+- Successful password logins and first-time password setup send an alert to every ID in `TELEGRAM_ADMIN_IDS`, including timestamp, source IP (best effort), and browser user-agent. Passwords and session tokens are never sent.
 
-Users still enter the existing Reza Panel password. Mini App `initData` is sent to `/telegram/auth` and verified server-side with the bot token; it is not treated as a replacement for the panel password.
+Users still enter the existing Reza Panel password. The bot does not expose a command to read or change the panel password. Mini App `initData` is sent to `/telegram/auth` and verified server-side with the bot token; it is not treated as a replacement for the panel password.
 
-## 6) BotFather
+## 6) Admin setup
+
+1. Start a private chat with your bot and send `/id`.
+2. Copy the numeric chat ID returned by the bot.
+3. Put it in `TELEGRAM_ADMIN_IDS` on the server. Multiple IDs can be comma-separated.
+4. Restart the app. Send `/status` or `/traffic` to verify admin access.
+
+Only IDs explicitly listed in `TELEGRAM_ADMIN_IDS` receive login alerts and can run admin commands. Do not put a public group ID here unless you intentionally want login metadata disclosed to that group.
+
+## 7) BotFather
 
 1. Open `@BotFather` and create the bot with `/newbot`.
 2. Add the token to your environment variables.
 3. Run `npm run telegram:setup`.
 4. Optionally use BotFather `/mybots` → select bot → Bot Settings → Configure Mini App → Enable Mini App, and set the same Mini App URL as the Main Mini App.
 
-## 7) Security
+## 8) Security
 
-- Keep `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` server-side only.
+- Keep `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` server-side only. Login notifications contain IP and browser metadata, so keep `TELEGRAM_ADMIN_IDS` limited to trusted private chats.
 - Do not use `initDataUnsafe` for authentication. This integration verifies raw `Telegram.WebApp.initData` on the server.
 - Do not enable Telegram auto-login unless you deliberately design and audit a separate account-linking policy.
 - Rotate the bot token if it is ever disclosed.

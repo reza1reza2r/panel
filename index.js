@@ -3480,6 +3480,11 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
     if (replyMarkup) payload.reply_markup = replyMarkup;
     return tgApi('sendMessage', payload);
   };
+  const tgNotifyAdmins = async (message) => {
+    if (!tgBotToken || !tgAdminIds.size) return;
+    await Promise.allSettled([...tgAdminIds].map(id => tgSend(id, message)));
+  };
+  const tgFmtGiB = (bytes) => (Number(bytes || 0) / (1024 ** 3)).toFixed(2) + ' GiB';
   const tgOpenMarkup = () => ({ inline_keyboard: [[{ text: '🚀 باز کردن Reza Panel', web_app: { url: tgMiniAppUrl } }], [{ text: '📢 کانال تلگرام', url: 'https://t.me/Reza_S86' }]] });
 
   // Called by the Mini App frontend. This only confirms Telegram identity; panel password remains required.
@@ -3511,17 +3516,29 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
         }
       } else if (command === '/id') {
         await tgSend(chatId, `Telegram Chat ID: ${chatId}\nبرای فعال کردن دستورات مدیریتی، این عدد را در TELEGRAM_ADMIN_IDS قرار بده.`);
-      } else if (command === '/status') {
+      } else if (command === '/status' || command === '/traffic' || command === '/traffic_reset') {
         if (!tgAdminIds.has(String(chatId))) {
           await tgSend(chatId, 'این دستور فقط برای مدیر پنل فعال است.');
-        } else {
+        } else if (command === '/status') {
           const engines = engineStatusGetter ? (engineStatusGetter() || {}) : {};
           const up = Math.floor(process.uptime());
           const duration = `${Math.floor(up / 3600)}h ${Math.floor((up % 3600) / 60)}m`;
-          await tgSend(chatId, `وضعیت Reza Panel\n\nXray: ${engines.xray ? '🟢 فعال' : '🔴 غیرفعال'}\n sing-box: ${engines.singbox ? '🟢 فعال' : '🔴 غیرفعال'}\nArgo: ${engines.argo ? '🟢 فعال' : '🔴 غیرفعال'}\nUptime: ${duration}`);
+          await tgSend(chatId, `وضعیت Reza Panel\n\nXray: ${engines.xray ? '🟢 فعال' : '🔴 غیرفعال'}\nsing-box: ${engines.singbox ? '🟢 فعال' : '🔴 غیرفعال'}\nArgo: ${engines.argo ? '🟢 فعال' : '🔴 غیرفعال'}\nUptime: ${duration}`);
+        } else if (command === '/traffic') {
+          const t = BkTraffic.snapshot();
+          if (!t.ok) await tgSend(chatId, 'اطلاعات ترافیک هنوز آماده نیست.');
+          else await tgSend(chatId, `📊 ترافیک Reza Panel\n\nامروز: ${tgFmtGiB(t.day.total)}\nاین ماه: ${tgFmtGiB(t.month.used)}\nکل مصرف ثبت‌شده: ${tgFmtGiB(t.allTime.total)}\nآپلود زنده: ${(Number(t.live.upBps || 0) / 1024).toFixed(1)} KB/s\nدانلود زنده: ${(Number(t.live.downBps || 0) / 1024).toFixed(1)} KB/s\nاتصالات فعال: ${Object.values(t.active || {}).reduce((a,b)=>a+Number(b||0),0)}`);
+        } else {
+          if (text.split(/\s+/)[1] !== 'CONFIRM') {
+            await tgSend(chatId, '⚠️ این کار آمار ترافیک ذخیره‌شده را صفر می‌کند.\nبرای تأیید دستور زیر را بفرست:\n/traffic_reset CONFIRM');
+          } else {
+            BkTraffic.reset();
+            Logger.warn(`Traffic counters reset by Telegram admin ${chatId}.`);
+            await tgSend(chatId, '✅ آمار ترافیک بازنشانی شد.');
+          }
         }
       } else {
-        await tgSend(chatId, 'دستورهای موجود:\n/start — باز کردن پنل\n/panel — لینک ورود به پنل\n/status — وضعیت سرورها (مدیر)\n/id — نمایش شناسه تلگرام');
+        await tgSend(chatId, 'دستورهای ربات Reza Panel:\n/start — شروع\n/panel — باز کردن Mini App\n/status — وضعیت Xray و sing-box (مدیر)\n/traffic — گزارش ترافیک (مدیر)\n/traffic_reset — بازنشانی آمار با تأیید (مدیر)\n/id — نمایش شناسه تلگرام');
       }
       return res.sendStatus(200);
     } catch (err) {
@@ -3776,12 +3793,14 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
       bkSaveAuth(a);
       Logger.success('Panel password created.');
       bkSetSession(req, res, a);
+      tgNotifyAdmins(`🔐 ورود اولیه به Reza Panel\nIP: ${bkIp(req) || 'نامشخص'}\nزمان: ${new Date().toISOString()}\nمرورگر: ${String(req.headers['user-agent'] || 'نامشخص').slice(0, 180)}`).catch(err => Logger.warn('Telegram login notification failed: ' + err.message));
       // Serve the panel immediately after password setup; avoid a blank redirect/loading page.
       return renderPanel(req, res);
     }
     if (!bkSafeEq(bkHash(String(b.password || ''), a.salt), a.hash)) { bkFail(ip); return bkSendPage(res, 'login', 'رمز اشتباهه. / Wrong password.', 401); }
     bkFails.delete(ip);
     bkSetSession(req, res, a);
+    tgNotifyAdmins(`✅ ورود موفق به Reza Panel\nIP: ${ip || 'نامشخص'}\nزمان: ${new Date().toISOString()}\nمرورگر: ${String(req.headers['user-agent'] || 'نامشخص').slice(0, 180)}`).catch(err => Logger.warn('Telegram login notification failed: ' + err.message));
     // Return the authenticated panel in this response instead of navigating through a blank page.
     return renderPanel(req, res);
   });
