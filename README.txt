@@ -1,6 +1,6 @@
 REZA PANEL - NODE.JS EDITION (FALIX)
 
-This package is based on the uploaded BlueKnightPanel Node.js project. It does not use Cloudflare Workers or KV.
+This package is based on the uploaded RezaPanel Node.js project. It does not use Cloudflare Workers or KV.
 The VPN engine integration is retained from that project: sing-box and Xray-core are downloaded into the writable data folder and launched as child processes. The app creates its TCP multiplexer and routes supported proxy protocols and the web panel through the public SERVER_PORT.
 
 FALIX INSTALL

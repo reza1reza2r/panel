@@ -1,6 +1,6 @@
 /**
  * ====================================================================
- *                 BLUE KNIGHT GATE — STANDALONE BUNDLE
+ *                 REZA PANEL — STANDALONE BUNDLE
  * ====================================================================
  * Brand: Reza Panel (https://t.me/Reza_S86)
  * Sponsor: Reza Panel (https://t.me/Reza_S86)
@@ -9,7 +9,7 @@
  * ====================================================================
  */
 
-// ========== BLUE KNIGHT GATE — EDIT ME ==========
+// ========== REZA PANEL — EDIT ME ==========
 const BK_CONFIG = {
   brand: "Reza Panel",
   product: "Reza Panel",
@@ -2306,7 +2306,7 @@ ${ANSI.electric}${ANSI.bold}      /\\             ____  _             _  __     
 ${ANSI.reset}`;
     console.log(shield);
     console.log(`${ANSI.cyan}================================================================${ANSI.reset}`);
-    console.log(`${ANSI.bold}${ANSI.electric}  BLUE KNIGHT GATE ${ANSI.white}• Running on ${bkPlatformName()}${ANSI.reset}`);
+    console.log(`${ANSI.bold}${ANSI.electric}  REZA PANEL ${ANSI.white}• Running on ${bkPlatformName()}${ANSI.reset}`);
     console.log(`${ANSI.dim}  Channel: Reza Panel (https://t.me/Reza_S86)${ANSI.reset}`);
     console.log(`${ANSI.dim}  Sponsor: Reza Panel (https://t.me/Reza_S86)${ANSI.reset}`);
     console.log(`${ANSI.cyan}================================================================${ANSI.reset}\n`);
@@ -2380,7 +2380,7 @@ function isIpLiteral(h) {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(':') || h.startsWith('[');
 }
 // BK_PROTOCOLS_APPLIED: every path / gRPC service routed on the single public port
-const BK_P = '/@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--';
+const BK_P = '/@Reza_s86--';
 const BK_PATHS = {
   vlessWs: BK_P + 'ws',
   vmessWs: BK_P + 'vmess',
@@ -2924,7 +2924,7 @@ async function downloadToFile(url, destPath) {
       responseType: 'stream',
       timeout: 60000,
       headers: {
-        'User-Agent': 'BlueKnightGate/1.0'
+        'User-Agent': 'RezaPanel/1.0'
       }
     });
 
@@ -2984,7 +2984,7 @@ function extractFromZip(zipPath, wantNames) {
 /** Fetch "<url>.dgst" (Xray release format) and return the SHA-256 hex, or null if unavailable. */
 async function fetchSha256Digest(url) {
   try {
-    const r = await axios.get(url + '.dgst', { timeout: 20000, responseType: 'text', headers: { 'User-Agent': 'BlueKnightGate/1.0' } });
+    const r = await axios.get(url + '.dgst', { timeout: 20000, responseType: 'text', headers: { 'User-Agent': 'RezaPanel/1.0' } });
     const m = /SHA2?-?256[^=]*=\s*([0-9a-f]{64})/i.exec(String(r.data || ''));
     return m ? m[1].toLowerCase() : null;
   } catch (_) {
@@ -3348,9 +3348,9 @@ class SingBoxEngine {
   buildJsonConfig() {
     const state = this.stateManager.state;
     const enable = this.config.enable;
-    const wsPath = '/@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--ws';
-    const vmessPath = '/@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--vmess';
-    const huPath = '/@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--httpupgrade';
+    const wsPath = '/@Reza_s86--ws';
+    const vmessPath = '/@Reza_s86--vmess';
+    const huPath = '/@Reza_s86--httpupgrade';
 
     const inbounds = [];
 
@@ -3564,7 +3564,7 @@ class SingBoxEngine {
         ],
         transport: {
           type: 'ws',
-          path: '/@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--trojan'
+          path: '/@Reza_s86--trojan'
         }
       });
     }
@@ -3589,7 +3589,7 @@ class SingBoxEngine {
         },
         transport: {
           type: 'grpc',
-          service_name: '@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--grpc'
+          service_name: '@Reza_s86--grpc'
         }
       });
     }
@@ -3607,7 +3607,7 @@ class SingBoxEngine {
         tls: { enabled: false },
         transport: {
           type: 'grpc',
-          service_name: '@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--@BlueKnight_Net--grpc'
+          service_name: '@Reza_s86--grpc'
         }
       });
     }
@@ -9487,7 +9487,7 @@ html body #viewUsage .subs-container-card { padding: 22px !important; border-rad
 
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Content-Disposition', 'inline; filename="BlueKnight.txt"');
+    res.setHeader('Content-Disposition', 'inline; filename="RezaPanel.txt"');
     res.setHeader('Profile-Update-Interval', '24');
     // Set 1 TB total traffic and future expiry (v2rayNG rejects total=0 as expired quota)
     res.setHeader('Subscription-Userinfo', 'upload=1073741824; download=2147483648; total=1099511627776; expire=1893456000');
@@ -9508,7 +9508,7 @@ html body #viewUsage .subs-container-card { padding: 22px !important; border-rad
 
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Content-Type', 'text/yaml; charset=utf-8');
-    res.setHeader('Content-Disposition', 'inline; filename="BlueKnightGate.yaml"');
+    res.setHeader('Content-Disposition', 'inline; filename="RezaPanel.yaml"');
     res.setHeader('Profile-Update-Interval', '24');
     res.send(yaml);
   });
