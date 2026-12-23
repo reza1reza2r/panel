@@ -2084,6 +2084,508 @@ html body #viewUsage .subs-container-card { padding: 22px !important; border-rad
   html body #viewUsers .subs-container-card { padding: 15px !important; }
 }
 
+/* ============================================================
+   REZA PANEL — PRO MOTION LAYER (zero-dependency, GPU-friendly)
+   Hamburger morph, off-canvas drawer stagger, view & card
+   entrances, tactile press, card sheen, modal & toast easing.
+   Only transform / opacity / clip-path are animated.
+   ============================================================ */
+:root {
+  --rz-ease: cubic-bezier(.22, 1, .36, 1);
+  --rz-spring: cubic-bezier(.22, 1.18, .36, 1);
+}
+
+/* ---------- 1. Corner hamburger → crisp × morph ---------- */
+html body .hamburger-btn {
+  position: relative !important;
+  gap: 5px !important;
+  padding: 8px !important;
+  transition: background-color .28s var(--rz-ease), border-color .28s var(--rz-ease), transform .22s var(--rz-ease), box-shadow .3s var(--rz-ease) !important;
+  will-change: transform;
+}
+html body .hamburger-btn:hover {
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, .10) !important;
+}
+html body .hamburger-btn.active {
+  background: var(--rk-acc-soft) !important;
+  border-color: var(--rk-acc-line) !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, .12) !important;
+}
+html body .hamburger-btn:active {
+  transform: scale(.94) !important;
+  transition-duration: .09s !important;
+}
+html body .hamburger-bar {
+  width: 20px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background-color: var(--rk-txt2) !important;
+  transform-origin: center !important;
+  transition: transform .36s var(--rz-ease), opacity .24s ease, width .34s var(--rz-ease), background-color .3s ease !important;
+  will-change: transform, opacity;
+}
+html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(1),
+html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(3) { width: 15px !important; }
+html body .hamburger-btn.active .hamburger-bar { width: 20px !important; background-color: var(--rk-acc2) !important; }
+html body .hamburger-btn.active .hamburger-bar:nth-child(1) { transform: translateY(7px) rotate(45deg) !important; }
+html body .hamburger-btn.active .hamburger-bar:nth-child(2) { opacity: 0 !important; transform: scaleX(.2) !important; }
+html body .hamburger-btn.active .hamburger-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg) !important; }
+
+/* ---------- 2. Mobile off-canvas drawer + blur scrim + item stagger ---------- */
+.rz-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(3, 6, 10, .56);
+  backdrop-filter: blur(7px) saturate(120%);
+  -webkit-backdrop-filter: blur(7px) saturate(120%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .34s var(--rz-ease), visibility 0s linear .36s;
+}
+.rz-drawer-scrim.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .34s var(--rz-ease), visibility 0s;
+}
+@media (min-width: 901px) { .rz-drawer-scrim { display: none !important; } }
+
+@media (max-width: 900px) {
+  html body .mobile-drawer {
+    display: flex !important;
+    flex-direction: column !important;
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+    z-index: 70 !important;
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none !important;
+    transform: translateY(-12px) scaleY(.92);
+    transform-origin: top center;
+    clip-path: inset(0 0 100% 0 round 0 0 18px 18px);
+    transition:
+      transform .42s var(--rz-spring),
+      opacity .3s cubic-bezier(.22, 1, .36, 1),
+      clip-path .42s var(--rz-ease),
+      visibility 0s linear .42s !important;
+  }
+  html body .mobile-drawer.open {
+    opacity: 1 !important;
+    visibility: visible;
+    pointer-events: auto !important;
+    transform: translateY(0) scaleY(1);
+    clip-path: inset(0 0 0 0 round 0 0 18px 18px);
+    transition:
+      transform .46s var(--rz-spring),
+      opacity .32s cubic-bezier(.22, 1, .36, 1),
+      clip-path .44s var(--rz-ease),
+      visibility 0s !important;
+  }
+  html body .mobile-drawer .drawer-nav-item,
+  html body .mobile-drawer .drawer-social-link {
+    opacity: 0 !important;
+    transform: translateY(12px) !important;
+    transition:
+      opacity .26s ease,
+      transform .36s var(--rz-ease),
+      background-color .22s var(--rz-ease),
+      color .22s var(--rz-ease),
+      border-color .22s var(--rz-ease) !important;
+    transition-delay: 0s !important;
+  }
+  html body .mobile-drawer.open .drawer-nav-item,
+  html body .mobile-drawer.open .drawer-social-link {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(1) { transition-delay: .07s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(2) { transition-delay: .115s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(3) { transition-delay: .16s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(4) { transition-delay: .205s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(1) { transition-delay: .25s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(2) { transition-delay: .295s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(3) { transition-delay: .34s !important; }
+  html body .drawer-nav-item .drawer-icon { transition: transform .3s var(--rz-ease), color .25s ease !important; }
+  html body .drawer-nav-item:hover .drawer-icon { transform: translateX(3px) !important; }
+  html body .mobile-drawer.open .drawer-nav-item:active,
+  html body .mobile-drawer.open .drawer-social-link:active {
+    transform: scale(.97) !important;
+    transition-duration: .09s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ---------- 3. View / route transitions + staggered cards ---------- */
+@keyframes rzViewEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rzCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+html body .view-page { animation: none !important; }
+html body .view-page.active > section { animation: none !important; }
+html body .view-page.rz-view-enter.active { animation: rzViewEnter .32s cubic-bezier(.22, 1, .36, 1) both !important; }
+html body .view-page.rz-view-enter.active > section { animation: rzCardIn .46s cubic-bezier(.22, 1, .36, 1) both !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(1) { animation-delay: .02s !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(2) { animation-delay: .08s !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(3) { animation-delay: .14s !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(n+4) { animation-delay: .2s !important; }
+
+/* Home cards */
+html body .view-page.rz-view-enter.active .location-card { animation: rzCardIn .44s var(--rz-ease) .11s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(1) { animation: rzCardIn .42s var(--rz-ease) .17s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(2) { animation: rzCardIn .42s var(--rz-ease) .21s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(3) { animation: rzCardIn .42s var(--rz-ease) .25s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(4) { animation: rzCardIn .42s var(--rz-ease) .29s both !important; }
+
+/* Usage cards */
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(1) { animation: rzCardIn .44s var(--rz-ease) .06s both !important; }
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(2) { animation: rzCardIn .44s var(--rz-ease) .105s both !important; }
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(3) { animation: rzCardIn .44s var(--rz-ease) .15s both !important; }
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(4) { animation: rzCardIn .44s var(--rz-ease) .195s both !important; }
+html body .view-page.rz-view-enter.active .rk-chart-card { animation: rzCardIn .46s var(--rz-ease) .22s both !important; }
+html body .view-page.rz-view-enter.active .rk-analytics-card:nth-child(1) { animation: rzCardIn .44s var(--rz-ease) .26s both !important; }
+html body .view-page.rz-view-enter.active .rk-analytics-card:nth-child(2) { animation: rzCardIn .44s var(--rz-ease) .3s both !important; }
+
+/* Subscription cards */
+html body .view-page.rz-view-enter.active .proto-selector-wrap { animation: rzCardIn .42s var(--rz-ease) .09s both !important; }
+html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box:nth-child(1) { animation: rzCardIn .42s var(--rz-ease) .13s both !important; }
+html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box:nth-child(2) { animation: rzCardIn .42s var(--rz-ease) .17s both !important; }
+html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box:nth-child(3) { animation: rzCardIn .42s var(--rz-ease) .21s both !important; }
+html body .view-page.rz-view-enter.active .reza-full-sub-card { animation: rzCardIn .46s var(--rz-ease) .24s both !important; }
+
+/* Users cards */
+html body .view-page.rz-view-enter.active .rk-users-head { animation: rzCardIn .42s var(--rz-ease) .06s both !important; }
+html body .view-page.rz-view-enter.active .rk-pills-row { animation: rzCardIn .42s var(--rz-ease) .1s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(1) { animation: rzCardIn .42s var(--rz-ease) .14s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(2) { animation: rzCardIn .42s var(--rz-ease) .185s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(3) { animation: rzCardIn .42s var(--rz-ease) .23s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(4) { animation: rzCardIn .42s var(--rz-ease) .275s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(5) { animation: rzCardIn .42s var(--rz-ease) .32s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(6) { animation: rzCardIn .42s var(--rz-ease) .365s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(7) { animation: rzCardIn .42s var(--rz-ease) .41s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(8) { animation: rzCardIn .42s var(--rz-ease) .455s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(n+9) { animation: rzCardIn .42s var(--rz-ease) .5s both !important; }
+
+/* ---------- 4. Cards: hover lift + border sheen ---------- */
+html body .location-card,
+html body #viewHome .features-bar-card .feature-cell,
+html body .rk-kpi-card,
+html body .rk-chart-card,
+html body .rk-analytics-card,
+html body .rk-user-card,
+html body .metric-box,
+html body .reza-full-sub-card,
+html body .rk-dl-row,
+html body .panel-card,
+html body .stat-card,
+html body .settings-card,
+html body .content-card,
+html body .bku-card,
+html body .feature-card,
+html body .subscription-card,
+html body .config-card,
+html body .usage-card {
+  position: relative !important;
+  isolation: isolate;
+  transition: transform .32s var(--rz-ease), border-color .32s var(--rz-ease), box-shadow .32s var(--rz-ease), background-color .32s var(--rz-ease) !important;
+}
+html body .location-card::after,
+html body #viewHome .features-bar-card .feature-cell::after,
+html body .rk-kpi-card::after,
+html body .rk-chart-card::after,
+html body .rk-analytics-card::after,
+html body .rk-user-card::after,
+html body .metric-box::after,
+html body .reza-full-sub-card::after,
+html body .rk-dl-row::after,
+html body .panel-card::after,
+html body .stat-card::after,
+html body .settings-card::after,
+html body .content-card::after,
+html body .bku-card::after,
+html body .feature-card::after,
+html body .subscription-card::after,
+html body .config-card::after,
+html body .usage-card::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+  background: linear-gradient(118deg, transparent 24%, rgba(125, 231, 242, .10) 46%, rgba(45, 212, 191, .05) 55%, transparent 76%) !important;
+  opacity: 0 !important;
+  transition: opacity .36s var(--rz-ease) !important;
+}
+html body .location-card:hover::after,
+html body #viewHome .features-bar-card .feature-cell:hover::after,
+html body .rk-kpi-card:hover::after,
+html body .rk-chart-card:hover::after,
+html body .rk-analytics-card:hover::after,
+html body .rk-user-card:hover::after,
+html body .metric-box:hover::after,
+html body .reza-full-sub-card:hover::after,
+html body .rk-dl-row:hover::after,
+html body .panel-card:hover::after,
+html body .stat-card:hover::after,
+html body .settings-card:hover::after,
+html body .content-card:hover::after,
+html body .bku-card:hover::after,
+html body .feature-card:hover::after,
+html body .subscription-card:hover::after,
+html body .config-card:hover::after,
+html body .usage-card:hover::after { opacity: 1 !important; }
+html body .location-card:hover,
+html body .rk-kpi-card:hover,
+html body .rk-chart-card:hover,
+html body .rk-analytics-card:hover,
+html body .rk-user-card:hover,
+html body .metric-box:hover,
+html body .reza-full-sub-card:hover,
+html body .panel-card:hover,
+html body .stat-card:hover,
+html body .settings-card:hover,
+html body .content-card:hover,
+html body .bku-card:hover,
+html body .feature-card:hover,
+html body .subscription-card:hover,
+html body .config-card:hover,
+html body .usage-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(94, 234, 212, .34) !important;
+  box-shadow: var(--rk-shadow-lift), 0 0 0 1px rgba(94, 234, 212, .08) !important;
+}
+
+/* ---------- 5. Tactile buttons, nav indicator & arrow nudges ---------- */
+html body .btn-primary-red .btn-icon,
+html body .btn-secondary-dark .btn-icon,
+html body .rk-btn-primary svg,
+html body .rk-btn-soft svg,
+html body .rk-btn-mini svg,
+html body .nav-icon,
+html body .mob-icon,
+html body .drawer-icon,
+html body .proto-btn .proto-dot,
+html body .theme-toggle-btn svg {
+  transition: transform .3s var(--rz-ease), filter .3s ease, color .25s ease, background-color .25s ease !important;
+}
+html body .btn-primary-red:hover .btn-icon { transform: translateY(2px) scale(1.06) !important; }
+html body .btn-secondary-dark:hover .btn-icon { transform: translateX(3px) !important; }
+html body .rk-btn-primary:hover svg { transform: translateX(2px) !important; }
+html body .rk-btn-soft:hover svg { transform: translateX(2px) !important; }
+html body .rk-btn-mini:not(.danger):hover svg { transform: translateX(1.5px) !important; }
+html body .proto-btn:hover .proto-dot,
+html body .proto-btn.active .proto-dot { transform: scale(1.12) !important; }
+
+html body .rk-btn-primary:hover { transform: translateY(-2px) !important; }
+html body .rk-btn-soft:hover,
+html body .rk-btn-mini:hover,
+html body .rk-icon-btn:hover,
+html body .rk-preset:hover,
+html body .bku-btn:hover { transform: translateY(-1px) !important; }
+
+html body .header-nav .nav-link {
+  transition: background-color .24s var(--rz-ease), color .24s var(--rz-ease), border-color .24s var(--rz-ease), transform .24s var(--rz-ease), box-shadow .24s var(--rz-ease) !important;
+}
+html body .header-nav .nav-link:hover .nav-icon { transform: translateY(-1px) scale(1.06) !important; }
+html body .header-nav .nav-link.active .nav-icon { transform: scale(1.1) !important; }
+html body .mobile-nav-bar .mob-link { transition: color .26s var(--rz-ease), transform .2s var(--rz-ease) !important; }
+html body .mobile-nav-bar .mob-link:hover .mob-icon { transform: translateY(-1px) scale(1.05) !important; }
+html body .mobile-nav-bar .mob-link.active .mob-icon { transform: translateY(-2px) scale(1.1) !important; }
+
+html body .btn-primary-red:active,
+html body .btn-secondary-dark:active,
+html body #viewSubs .reza-full-sub-actions .btn-copy:active,
+html body #viewSubs .reza-full-sub-actions .btn-qr:active,
+html body #viewSubs .proto-btn:active,
+html body .bku-btn:active,
+html body .rk-btn-primary:active,
+html body .rk-btn-soft:active,
+html body .rk-btn-mini:active,
+html body .rk-icon-btn:active,
+html body .rk-preset:active,
+html body .theme-toggle-btn:active,
+html body .header-tg-link:active,
+html body .header-logout-link:active,
+html body .drawer-social-link:active,
+html body .mob-link:active,
+html body .btn-close-modal:active,
+html body .btn-copy:active,
+html body .btn-qr:active {
+  transform: scale(.97) !important;
+  transition-duration: .09s !important;
+}
+
+/* ---------- 6. Modals & toast ---------- */
+html body .cinema-modal-backdrop {
+  display: flex !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  backdrop-filter: blur(0px) !important;
+  -webkit-backdrop-filter: blur(0px) !important;
+  transition: opacity .28s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .3s !important;
+}
+html body .cinema-modal-backdrop.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  transition: opacity .3s cubic-bezier(.22, 1, .36, 1), visibility 0s !important;
+}
+html body .cinema-modal-box {
+  opacity: 0 !important;
+  transform: translateY(8px) scale(.96) !important;
+  transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .34s cubic-bezier(.22, 1, .36, 1) !important;
+  animation: none !important;
+  will-change: transform, opacity;
+}
+html body .cinema-modal-backdrop.active .cinema-modal-box {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+}
+html body .cinema-toast {
+  transform: translateX(-50%) translateY(14px) scale(.96) !important;
+  opacity: 0 !important;
+  transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .34s cubic-bezier(.22, 1, .36, 1) !important;
+  will-change: transform, opacity;
+}
+html body .cinema-toast.show {
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* ---------- 7. Reduced motion: disable gracefully ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html body .hamburger-btn,
+  html body .hamburger-bar,
+  html body .mobile-drawer,
+  html body .mobile-drawer.open,
+  html body .mobile-drawer .drawer-nav-item,
+  html body .mobile-drawer .drawer-social-link,
+  html body .mobile-drawer.open .drawer-nav-item,
+  html body .mobile-drawer.open .drawer-social-link,
+  .rz-drawer-scrim,
+  .rz-drawer-scrim.show,
+  html body .cinema-modal-backdrop,
+  html body .cinema-modal-backdrop.active,
+  html body .cinema-modal-box,
+  html body .cinema-toast,
+  html body .view-page,
+  html body .view-page.rz-view-enter.active,
+  html body .view-page.rz-view-enter.active > section,
+  html body .view-page.rz-view-enter.active .location-card,
+  html body .view-page.rz-view-enter.active .features-bar-card .feature-cell,
+  html body .view-page.rz-view-enter.active .rk-kpi-card,
+  html body .view-page.rz-view-enter.active .rk-chart-card,
+  html body .view-page.rz-view-enter.active .rk-analytics-card,
+  html body .view-page.rz-view-enter.active .proto-selector-wrap,
+  html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box,
+  html body .view-page.rz-view-enter.active .reza-full-sub-card,
+  html body .view-page.rz-view-enter.active .rk-users-head,
+  html body .view-page.rz-view-enter.active .rk-pills-row,
+  html body .view-page.rz-view-enter.active .rk-user-card,
+  html body .location-card::after,
+  html body .feature-cell::after,
+  html body .rk-kpi-card::after,
+  html body .rk-chart-card::after,
+  html body .rk-analytics-card::after,
+  html body .rk-user-card::after,
+  html body .metric-box::after,
+  html body .reza-full-sub-card::after,
+  html body .location-card,
+  html body #viewHome .location-card,
+  html body #viewHome .features-bar-card .feature-cell,
+  html body .rk-kpi-card,
+  html body .rk-chart-card,
+  html body .rk-analytics-card,
+  html body .rk-user-card,
+  html body .metric-box,
+  html body .reza-full-sub-card,
+  html body .btn-primary-red,
+  html body .btn-secondary-dark,
+  html body .btn-copy,
+  html body .btn-qr,
+  html body #viewSubs .proto-btn,
+  html body .proto-btn .proto-dot,
+  html body .bku-btn,
+  html body .rk-btn-primary,
+  html body .rk-btn-soft,
+  html body .rk-btn-mini,
+  html body .rk-icon-btn,
+  html body .rk-preset,
+  html body .theme-toggle-btn,
+  html body .header-tg-link,
+  html body .header-logout-link,
+  html body .drawer-nav-item,
+  html body .drawer-social-link,
+  html body .mob-link,
+  html body .btn-close-modal,
+  html body .header-nav .nav-link,
+  html body .header-nav .nav-link .nav-icon,
+  html body .mobile-nav-bar .mob-link .mob-icon,
+  html body .drawer-nav-item .drawer-icon,
+  html body .btn-primary-red .btn-icon,
+  html body .btn-secondary-dark .btn-icon,
+  html body .btn-icon,
+  html body .rk-btn-primary svg,
+  html body .rk-btn-soft svg,
+  html body .rk-btn-mini svg,
+  html body .nav-icon,
+  html body .mob-icon,
+  html body .drawer-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+  html body .mobile-drawer .drawer-nav-item,
+  html body .mobile-drawer .drawer-social-link { opacity: 1 !important; transform: none !important; }
+  html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(1),
+  html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(3) { width: 20px !important; }
+  html body .location-card:hover,
+  html body .feature-cell:hover,
+  html body .rk-kpi-card:hover,
+  html body .rk-user-card:hover,
+  html body .rk-chart-card:hover,
+  html body .rk-analytics-card:hover,
+  html body .metric-box:hover,
+  html body .reza-full-sub-card:hover,
+  html body .btn-primary-red:hover,
+  html body .btn-secondary-dark:hover,
+  html body .rk-btn-primary:hover,
+  html body .rk-btn-soft:hover,
+  html body .rk-btn-mini:hover,
+  html body .rk-icon-btn:hover,
+  html body .rk-preset:hover,
+  html body .bku-btn:hover,
+  html body .btn-primary-red:hover .btn-icon,
+  html body .btn-secondary-dark:hover .btn-icon,
+  html body .rk-btn-primary:hover svg,
+  html body .rk-btn-soft:hover svg,
+  html body .rk-btn-mini:not(.danger):hover svg,
+  html body .proto-btn:hover .proto-dot,
+  html body .proto-btn.active .proto-dot,
+  html body .header-nav .nav-link:hover .nav-icon,
+  html body .header-nav .nav-link.active .nav-icon,
+  html body .mobile-nav-bar .mob-link:hover .mob-icon,
+  html body .mobile-nav-bar .mob-link.active .mob-icon,
+  html body .drawer-nav-item:hover .drawer-icon { transform: none !important; }
+}
+
 `; }
   static getAppJs() { return EMBEDDED_ASSETS.appJs; }
 
@@ -6851,7 +7353,7 @@ body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:var(--fo
 .hint .fa{text-align:right}
 .btn{position:relative;width:100%;height:54px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:14px;cursor:pointer;color:var(--acc-ink);font:inherit;font-size:.95rem;font-weight:700;letter-spacing:.01em;background:linear-gradient(135deg,#7de7f2 0%,#2dd4bf 56%,#14b8a6 100%);box-shadow:0 14px 30px -14px rgba(45,212,191,.6),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .28s var(--ease),box-shadow .28s var(--ease),filter .28s var(--ease);opacity:0;animation:bkRise .7s var(--ease) both;animation-delay:calc(.24s + var(--i,0)*.055s)}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 20px 38px -16px rgba(45,212,191,.7),inset 0 1px 0 rgba(255,255,255,.45)}
-.btn:active{transform:translateY(0) scale(.992)}
+.btn:active{transform:translateY(0) scale(.97);transition-duration:.09s}
 .btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(45,212,191,.25),0 14px 30px -14px rgba(45,212,191,.6)}
 .btn[disabled]{filter:saturate(.65) brightness(.92);cursor:wait}
 .btn svg{width:18px;height:18px;transition:transform .28s var(--ease)}
@@ -6869,6 +7371,7 @@ body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:var(--fo
 .foot a:hover{color:var(--acc)}
 .foot-note{display:inline-flex;align-items:center;gap:2px}
 .st{opacity:0;animation:bkRise .8s var(--ease) both;animation-delay:calc(.05s + var(--i,0)*.075s)}
+.card.st{animation-name:bkCardRise;animation-duration:.66s;animation-delay:.06s}
 /* Light / cozy (warm alabaster studio) theme */
 body.cozy{--bg:#f5f1e8;--txt:#101925;--sub:#485568;--mut:#778394;--line:rgba(16,25,37,.10);--line2:rgba(16,25,37,.16);--card:linear-gradient(180deg,#fffdf8,#faf6ed);--field:rgba(16,25,37,.035);--field-h:rgba(16,25,37,.055);--acc:#0e7490;--acc2:#0d9488;--acc-ink:#ffffff;--acc-soft:rgba(14,116,144,.08);--acc-line:rgba(14,116,144,.55);--ok:#059669;--shadow:0 36px 80px -34px rgba(80,62,32,.35),0 10px 26px -16px rgba(80,62,32,.18),inset 0 1px 0 rgba(255,255,255,.9);background:#f5f1e8;color:var(--txt)}
 body.cozy .bg{background-color:#f5f1e8;background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDEwMDAiIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjEwMDAiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvd2wiIGN4PSI3OCUiIGN5PSIyMiUiIHI9IjU1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMGU3NDkwIiBzdG9wLW9wYWNpdHk9Ii4xMCIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iIzBlNzQ5MCIgc3RvcC1vcGFjaXR5PSIuMDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZTc0OTAiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjEwMDAiIGZpbGw9InVybCgjZ2xvd2wpIi8+PHBhdGggZD0iTSAxMzQzLjUgMjUwLjAgQyAxMzQ2LjYgMjU3LjAgMTM0MS45IDI2Ny43IDEzMzUuNiAyNzMuOSBDIDEzMjkuMiAyODAuMSAxMzE1LjMgMjgzLjYgMTMwNS40IDI4Ny4zIEMgMTI5NS41IDI5MS4xIDEyODYuMiAyOTUuMCAxMjc2LjEgMjk2LjIgQyAxMjY1LjkgMjk3LjMgMTI1NS40IDI5NS4yIDEyNDQuNiAyOTQuMiBDIDEyMzMuOCAyOTMuMyAxMjIxLjAgMjkzLjcgMTIxMS4wIDI5MC4zIEMgMTIwMS4xIDI4Ni44IDExODguMSAyODAuNCAxMTg1LjIgMjczLjYgQyAxMTgyLjIgMjY2LjkgMTE5MS41IDI1Ny4yIDExOTMuNSAyNTAuMCBDIDExOTUuNSAyNDIuOCAxMTk0LjcgMjM3LjIgMTE5Ny4zIDIzMC4yIEMgMTE5OS45IDIyMy4yIDEyMDEuNiAyMTMuNCAxMjA5LjEgMjA4LjIgQyAxMjE2LjYgMjAzLjAgMTIzMC45IDIwMC40IDEyNDIuMyAxOTkuMCBDIDEyNTMuNyAxOTcuNiAxMjY3LjYgMTk2LjggMTI3Ny42IDE5OS42IEMgMTI4Ny41IDIwMi4zIDEyOTUuMiAyMTAuMiAxMzAxLjggMjE1LjYgQyAxMzA4LjQgMjIxLjAgMTMxMC4yIDIyNi4yIDEzMTcuMSAyMzIuMCBDIDEzMjQuMSAyMzcuNyAxMzQwLjQgMjQzLjAgMTM0My41IDI1MC4wIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMjIwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0gMTQxMC42IDI1MC4wIEMgMTQxNS4zIDI2Mi41IDE0MDUuNCAyODEuNiAxMzkzLjEgMjkyLjAgQyAxMzgwLjcgMzAyLjUgMTM1My45IDMwNi40IDEzMzYuNSAzMTIuOSBDIDEzMTkuMCAzMTkuNSAxMzA1LjggMzI4LjEgMTI4OC4zIDMzMS4zIEMgMTI3MC44IDMzNC41IDEyNTAuNiAzMzMuNiAxMjMxLjUgMzMyLjAgQyAxMjEyLjQgMzMwLjMgMTE5MC4zIDMyOC4wIDExNzMuNSAzMjEuMiBDIDExNTYuNyAzMTQuMyAxMTM1LjYgMzAyLjcgMTEzMC44IDI5MC44IEMgMTEyNS45IDI3OS4wIDExNDEuNSAyNjIuNyAxMTQ0LjQgMjUwLjAgQyAxMTQ3LjMgMjM3LjMgMTE0NC40IDIyNy41IDExNDguMSAyMTQuNyBDIDExNTEuOCAyMDEuOSAxMTUzLjIgMTgyLjMgMTE2Ni42IDE3My4yIEMgMTE4MC4xIDE2NC4xIDEyMDguMyAxNjEuNyAxMjI4LjggMTYwLjMgQyAxMjQ5LjMgMTU5LjAgMTI3Mi4wIDE2MC41IDEyODkuNSAxNjUuMyBDIDEzMDcuMCAxNzAuMiAxMzIxLjIgMTgwLjcgMTMzMy44IDE4OS4zIEMgMTM0Ni4zIDE5Ny45IDEzNTEuOCAyMDYuOCAxMzY0LjYgMjE2LjkgQyAxMzc3LjQgMjI3LjEgMTQwNS44IDIzNy41IDE0MTAuNiAyNTAuMCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjIwNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNIDE0NzguMCAyNTAuMCBDIDE0ODMuMiAyNjguMiAxNDY3LjIgMjk1LjEgMTQ0OC41IDMwOS41IEMgMTQyOS43IDMyNC4wIDEzODkuOSAzMjYuOSAxMzY1LjIgMzM2LjYgQyAxMzQwLjYgMzQ2LjIgMTMyNS41IDM2MS4yIDEzMDAuOCAzNjcuMyBDIDEyNzYuMSAzNzMuNCAxMjQ0LjUgMzc1LjggMTIxNy4yIDM3My4xIEMgMTE4OS45IDM3MC40IDExNjAuMCAzNjIuMSAxMTM3LjEgMzUxLjEgQyAxMTE0LjMgMzQwLjAgMTA4Ny4zIDMyMy42IDEwODAuMiAzMDYuOCBDIDEwNzMuMSAyODkuOSAxMDkxLjkgMjY4LjEgMTA5NC42IDI1MC4wIEMgMTA5Ny4zIDIzMS45IDEwOTEuOSAyMTcuMyAxMDk2LjUgMTk4LjQgQyAxMTAxLjEgMTc5LjUgMTEwMi4zIDE0OS4xIDExMjIuMiAxMzYuNiBDIDExNDIuMSAxMjQuMSAxMTg2LjIgMTIzLjUgMTIxNS45IDEyMy4yIEMgMTI0NS41IDEyMi45IDEyNzQuOCAxMjguNSAxMzAwLjAgMTM1LjAgQyAxMzI1LjIgMTQxLjUgMTM0Ny41IDE1MS4xIDEzNjcuMCAxNjIuMCBDIDEzODYuNCAxNzIuOSAxMzk4LjMgMTg1LjggMTQxNi44IDIwMC41IEMgMTQzNS4zIDIxNS4xIDE0NzIuNyAyMzEuOCAxNDc4LjAgMjUwLjAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4xODgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTSAxNTQzLjIgMjUwLjAgQyAxNTQ3LjYgMjczLjkgMTUyNS42IDMwNy44IDE1MDAuNiAzMjYuMCBDIDE0NzUuNiAzNDQuMyAxNDI0LjIgMzQ2LjMgMTM5My4xIDM1OS41IEMgMTM2Mi4wIDM3Mi43IDEzNDUuOCAzOTUuNCAxMzEzLjkgNDA1LjAgQyAxMjgyLjEgNDE0LjYgMTIzNy4xIDQyMS4yIDEyMDEuOSA0MTYuOSBDIDExNjYuOCA0MTIuNiAxMTMxLjAgMzk1LjEgMTEwMy4wIDM3OS4xIEMgMTA3NS4wIDM2My4yIDEwNDQuMCAzNDMuMCAxMDMzLjggMzIxLjUgQyAxMDIzLjYgMjk5LjkgMTA0MC40IDI3My40IDEwNDEuNyAyNTAuMCBDIDEwNDMuMCAyMjYuNiAxMDM1LjcgMjA2LjEgMTA0MS42IDE4MS4wIEMgMTA0Ny41IDE1Ni4wIDEwNTAuMiAxMTUuMSAxMDc3LjMgOTkuNyBDIDExMDQuMyA4NC4yIDExNjUuMSA4Ny4xIDEyMDMuOCA4OC40IEMgMTI0Mi41IDg5LjggMTI3Ni4zIDEwMC40IDEzMDkuNSAxMDcuOCBDIDEzNDIuNiAxMTUuMiAxMzc1LjIgMTIwLjMgMTQwMi42IDEzMi43IEMgMTQzMC4wIDE0NS4xIDE0NTAuNiAxNjIuOCAxNDc0LjAgMTgyLjQgQyAxNDk3LjQgMjAxLjkgMTUzOC43IDIyNi4xIDE1NDMuMiAyNTAuMCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjE3MiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNIDE2MDMuOCAyNTAuMCBDIDE2MDYuMSAyNzkuNyAxNTc5LjcgMzE5LjIgMTU0OS40IDM0MS40IEMgMTUxOS4xIDM2My42IDE0NTguNyAzNjUuOSAxNDIxLjggMzgzLjEgQyAxMzg0LjggNDAwLjMgMTM2Ny4wIDQzMS41IDEzMjcuNyA0NDQuNyBDIDEyODguNSA0NTcuOSAxMjI4LjggNDY4LjkgMTE4Ni4xIDQ2Mi4zIEMgMTE0My41IDQ1NS42IDExMDQuNCA0MjYuMCAxMDcxLjggNDA0LjggQyAxMDM5LjMgMzgzLjYgMTAwNS42IDM2MC44IDk5MC44IDMzNS4wIEMgOTc2LjEgMzA5LjIgOTg0LjcgMjc4LjcgOTgzLjQgMjUwLjAgQyA5ODIuMiAyMjEuMyA5NzUuMCAxOTMuNiA5ODMuNCAxNjIuNiBDIDk5MS43IDEzMS42IDk5OC44IDgxLjYgMTAzMy43IDYzLjkgQyAxMDY4LjYgNDYuMSAxMTQ1LjIgNTMuMiAxMTkyLjYgNTYuMyBDIDEyNDAuMCA1OS40IDEyNzYuOSA3NC45IDEzMTguMyA4Mi4zIEMgMTM1OS44IDg5LjcgMTQwNS4zIDg3LjIgMTQ0MS41IDEwMC43IEMgMTQ3Ny43IDExNC4xIDE1MDguNSAxMzguMSAxNTM1LjYgMTYyLjkgQyAxNTYyLjYgMTg3LjggMTYwMS41IDIyMC4zIDE2MDMuOCAyNTAuMCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjE1NiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNIDE2NTcuOSAyNTAuMCBDIDE2NTcuMSAyODUuNiAxNjI5LjQgMzI5LjQgMTU5NS4yIDM1NS45IEMgMTU2MS4xIDM4Mi40IDE0OTUuMiAzODcuMCAxNDUzLjAgNDA4LjggQyAxNDEwLjggNDMwLjUgMTM4OS4zIDQ2OS44IDEzNDIuMiA0ODYuMiBDIDEyOTUuMSA1MDIuNyAxMjIwLjEgNTE3LjIgMTE3MC40IDUwNy41IEMgMTEyMC43IDQ5Ny44IDEwODAuNSA0NTQuNSAxMDQzLjggNDI3LjkgQyAxMDA3LjAgNDAxLjMgOTcwLjggMzc3LjYgOTQ5LjggMzQ4LjAgQyA5MjguOSAzMTguMyA5MjIuNiAyODQuMSA5MTguMSAyNTAuMCBDIDkxMy41IDIxNS45IDkxMC4wIDE3OS45IDkyMi41IDE0My40IEMgOTM1LjAgMTA2LjggOTUwLjAgNTAuMSA5OTMuMyAzMC43IEMgMTAzNi42IDExLjIgMTEyNi43IDIyLjMgMTE4Mi4zIDI2LjcgQyAxMjM3LjkgMzEuMCAxMjc2LjkgNTAuMyAxMzI3LjIgNTYuOCBDIDEzNzcuNSA2My4zIDE0MzguNiA1MS40IDE0ODQuMSA2NS43IEMgMTUyOS41IDgwLjAgMTU3MS4yIDExMS44IDE2MDAuMiAxNDIuNSBDIDE2MjkuMSAxNzMuMyAxNjU4LjcgMjE0LjQgMTY1Ny45IDI1MC4wIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTQwIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0gMTcwNC42IDI1MC4wIEMgMTcwMC4zIDI5MS4zIDE2NzUuNiAzMzguNiAxNjM5LjUgMzY5LjkgQyAxNjAzLjQgNDAxLjIgMTUzNS4zIDQxMS4yIDE0ODguMiA0MzcuNyBDIDE0NDEuMSA0NjQuMiAxNDEyLjUgNTEwLjAgMTM1Ny4wIDUyOC45IEMgMTMwMS42IDU0Ny43IDEyMTEuOCA1NjQuMiAxMTU1LjMgNTUwLjggQyAxMDk4LjkgNTM3LjUgMTA1OS41IDQ4MC40IDEwMTguNCA0NDguNyBDIDk3Ny4zIDQxNy4xIDkzNy43IDM5NC4xIDkwOC44IDM2MC45IEMgODc5LjkgMzI3LjggODUyLjkgMjg5LjUgODQ0LjkgMjUwLjAgQyA4MzYuOCAyMTAuNSA4NDEuNyAxNjUuMyA4NjAuNSAxMjMuOCBDIDg3OS4zIDgyLjQgOTA1LjcgMjIuMiA5NTcuNyAxLjMgQyAxMDA5LjcgLTE5LjUgMTEwOS40IC02LjAgMTE3Mi42IC0xLjMgQyAxMjM1LjcgMy40IDEyNzcuMiAyNC40IDEzMzYuOCAyOS4zIEMgMTM5Ni4zIDM0LjIgMTQ3NS4xIDEyLjYgMTUyOS45IDI4LjAgQyAxNTg0LjcgNDMuNCAxNjM2LjYgODQuOCAxNjY1LjcgMTIxLjggQyAxNjk0LjggMTU4LjggMTcwOS4wIDIwOC43IDE3MDQuNiAyNTAuMCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjEyNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNIDE3NDQuMSAyNTAuMCBDIDE3MzYuNSAyOTcuMSAxNzE5LjggMzQ3LjEgMTY4My45IDM4My45IEMgMTY0Ny45IDQyMC43IDE1ODAuNCA0MzkuNSAxNTI4LjQgNDcwLjggQyAxNDc2LjQgNTAyLjEgMTQzNi4zIDU1MS41IDEzNzEuOCA1NzEuNSBDIDEzMDcuNCA1OTEuNCAxMjA0LjMgNjA3LjggMTE0MS41IDU5MC42IEMgMTA3OC42IDU3My40IDEwNDAuNyA1MDQuMiA5OTQuNyA0NjguMiBDIDk0OC43IDQzMi4yIDkwMy45IDQxMS4wIDg2NS41IDM3NC42IEMgODI3LjEgMzM4LjIgNzc1LjMgMjk1LjAgNzY0LjMgMjUwLjAgQyA3NTMuMyAyMDUuMCA3NzIuMiAxNTAuMSA3OTkuNSAxMDQuNSBDIDgyNi43IDU5LjAgODY3LjIgLTEuMSA5MjcuOCAtMjMuMyBDIDk4OC4zIC00NS41IDEwOTMuMCAtMzIuNSAxMTYyLjkgLTI5LjAgQyAxMjMyLjkgLTI1LjQgMTI3OC40IC00LjcgMTM0Ny42IC0xLjkgQyAxNDE2LjggMS4wIDE1MTQuMyAtMjguOCAxNTc4LjAgLTExLjYgQyAxNjQxLjcgNS42IDE3MDIuMiA1OC4wIDE3MjkuOSAxMDEuNiBDIDE3NTcuNiAxNDUuMiAxNzUxLjggMjAyLjkgMTc0NC4xIDI1MC4wIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTA4IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0gMTc3Ny45IDI1MC4wIEMgMTc2Ny44IDMwMi43IDE3NjQuNCAzNTUuNiAxNzMwLjQgMzk4LjYgQyAxNjk2LjQgNDQxLjYgMTYzMS4yIDQ3Mi41IDE1NzMuOCA1MDguMSBDIDE1MTYuNCA1NDMuOCAxNDYwLjIgNTkyLjggMTM4Ni4xIDYxMi40IEMgMTMxMi4wIDYzMi4wIDExOTguNCA2NDYuNSAxMTI5LjMgNjI1LjggQyAxMDYwLjEgNjA1LjAgMTAyMi45IDUyNy4xIDk3MS4wIDQ4Ny43IEMgOTE5LjEgNDQ4LjQgODY2LjggNDI5LjMgODE3LjkgMzg5LjcgQyA3NjkuMSAzNTAuMCA2OTAuNyAzMDAuNiA2NzguMCAyNTAuMCBDIDY2NS4yIDE5OS40IDcwMy43IDEzNS4wIDc0MS40IDg2LjIgQyA3NzkuMCAzNy4zIDgzNS4yIC0xOS4wIDkwMy44IC00My4wIEMgOTcyLjMgLTY3LjEgMTA3Ni44IC01OC44IDExNTIuOSAtNTcuOSBDIDEyMjguOSAtNTcuMSAxMjgxLjIgLTM5LjEgMTM2MC4yIC0zOC4xIEMgMTQzOS4yIC0zNy4xIDE1NTUuMiAtNzEuOSAxNjI2LjkgLTUxLjggQyAxNjk4LjYgLTMxLjcgMTc2NS40IDMyLjEgMTc5MC42IDgyLjQgQyAxODE1LjcgMTMyLjcgMTc4Ny45IDE5Ny4zIDE3NzcuOSAyNTAuMCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjA5MiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNIDE4MDguNCAyNTAuMCBDIDE3OTcuNiAzMDguMyAxODExLjYgMzY0LjcgMTc4MC44IDQxNC41IEMgMTc1MC4xIDQ2NC40IDE2ODcuNSA1MTAuMCAxNjIzLjkgNTQ5LjMgQyAxNTYwLjIgNTg4LjYgMTQ4My40IDYzMi4zIDEzOTkuMiA2NTAuMSBDIDEzMTUuMCA2NjcuOCAxMTk0LjUgNjc5LjMgMTExOC44IDY1NS43IEMgMTA0My4yIDYzMi4yIDEwMDQuMyA1NTAuNCA5NDUuMiA1MDguOSBDIDg4Ni4yIDQ2Ny40IDgyMy44IDQ0OS43IDc2NC40IDQwNi42IEMgNzA1LjAgMzYzLjQgNjAxLjQgMzA2LjIgNTg4LjcgMjUwLjAgQyA1NzYuMCAxOTMuOCA2MzguOCAxMjAuOCA2ODguMiA2OS40IEMgNzM3LjYgMTguMCA4MDkuNSAtMzEuOCA4ODUuMSAtNTguNCBDIDk2MC43IC04NC45IDEwNjAuMSAtODYuNCAxMTQxLjcgLTkwLjAgQyAxMjIzLjMgLTkzLjYgMTI4Ni4wIC03OS44IDEzNzQuOCAtODAuMCBDIDE0NjMuNiAtODAuMiAxNTk2LjAgLTExNS4xIDE2NzQuNSAtOTEuMCBDIDE3NTMuMSAtNjYuOSAxODIzLjggOC4wIDE4NDYuMSA2NC45IEMgMTg2OC40IDEyMS43IDE4MTkuMyAxOTEuNyAxODA4LjQgMjUwLjAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4wNzYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTSAxODM5LjMgMjUwLjAgQyAxODI5LjQgMzEzLjggMTg2My40IDM3NC45IDE4MzYuMyA0MzIuMSBDIDE4MDkuMyA0ODkuMyAxNzQ4LjEgNTUxLjMgMTY3Ny4xIDU5My4xIEMgMTYwNi4yIDYzNS4wIDE1MDUuMiA2NjguNiAxNDEwLjcgNjgzLjIgQyAxMzE2LjIgNjk3LjggMTE5Mi43IDcwNS44IDExMTAuMSA2ODAuOCBDIDEwMjcuNSA2NTUuOSA5ODMuMCA1NzYuMSA5MTUuMyA1MzMuNSBDIDg0Ny43IDQ5MS4wIDc3My42IDQ3Mi44IDcwNC40IDQyNS41IEMgNjM1LjIgMzc4LjMgNTEwLjkgMzExLjggNTAwLjQgMjUwLjAgQyA0ODkuOSAxODguMiA1NzkuNiAxMDguMCA2NDEuMyA1NC41IEMgNzAyLjkgMS4xIDc4OS4wIC00MC40IDg3MC4zIC03MC42IEMgOTUxLjYgLTEwMC43IDEwNDIuMSAtMTE3LjEgMTEyOS4wIC0xMjYuNiBDIDEyMTUuOCAtMTM2LjEgMTI5My4wIC0xMjcuMyAxMzkxLjMgLTEyNy40IEMgMTQ4OS42IC0xMjcuNiAxNjM0LjggLTE1Ni45IDE3MTguOCAtMTI3LjQgQyAxODAyLjggLTk4LjAgMTg3NS41IC0xMy43IDE4OTUuNiA0OS4yIEMgMTkxNS43IDExMi4xIDE4NDkuMiAxODYuMiAxODM5LjMgMjUwLjAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4wNjAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTSAyMjQuOSA4ODAuMCBDIDIyMy41IDg4NS4zIDIxOC42IDg5MC4xIDIxNC43IDg5NC42IEMgMjEwLjggODk5LjEgMjA3LjEgOTAzLjcgMjAxLjQgOTA2LjcgQyAxOTUuOCA5MDkuNyAxODguMyA5MTAuNyAxODEuMCA5MTIuNiBDIDE3My42IDkxNC41IDE2NC44IDkxOC42IDE1Ny4yIDkxOC4xIEMgMTQ5LjYgOTE3LjUgMTM5LjcgOTEzLjYgMTM1LjUgOTA5LjQgQyAxMzEuMyA5MDUuMSAxMzQuMiA4OTcuMyAxMzEuOSA4OTIuNCBDIDEyOS42IDg4Ny42IDEyMy41IDg4NC44IDEyMS40IDg4MC4wIEMgMTE5LjIgODc1LjIgMTE2LjggODY4LjMgMTE5LjAgODYzLjQgQyAxMjEuMyA4NTguNCAxMjguNCA4NTMuNSAxMzQuOCA4NTAuMSBDIDE0MS4zIDg0Ni43IDE1MC4xIDg0My4xIDE1Ny42IDg0My4yIEMgMTY1LjEgODQzLjIgMTczLjIgODQ4LjQgMTc5LjkgODUwLjYgQyAxODYuNiA4NTIuOCAxOTAuOCA4NTQuMiAxOTcuOSA4NTYuMiBDIDIwNS4xIDg1OC4zIDIxOC4yIDg1OC44IDIyMi43IDg2Mi44IEMgMjI3LjIgODY2LjcgMjI2LjIgODc0LjcgMjI0LjkgODgwLjAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4yMjAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTSAyNzUuMCA4ODAuMCBDIDI3MS40IDg5MC4xIDI1OS42IDg5OC4xIDI1Mi40IDkwNi45IEMgMjQ1LjIgOTE1LjcgMjQxLjggOTI2LjEgMjMxLjggOTMyLjYgQyAyMjEuOCA5MzkuMSAyMDYuNiA5NDIuNiAxOTIuMiA5NDUuOSBDIDE3Ny44IDk0OS4zIDE2MC4xIDk1NC40IDE0NS42IDk1Mi42IEMgMTMxLjEgOTUwLjggMTEzLjEgOTQzLjMgMTA1LjEgOTM1LjIgQyA5Ny4yIDkyNy4wIDEwMi45IDkxMi44IDk3LjcgOTAzLjYgQyA5Mi41IDg5NC40IDc5LjAgODg5LjUgNzMuOSA4ODAuMCBDIDY4LjcgODcwLjUgNjIuMCA4NTUuOCA2Ni45IDg0Ni4zIEMgNzEuOCA4MzYuOSA4OS44IDgyOC45IDEwMy4yIDgyMy4yIEMgMTE2LjYgODE3LjUgMTMyLjkgODEyLjQgMTQ3LjIgODEyLjMgQyAxNjEuNiA4MTIuMiAxNzYuMiA4MTkuNCAxODkuMyA4MjIuNyBDIDIwMi40IDgyNi4xIDIxMS43IDgyOC43IDIyNS44IDgzMi42IEMgMjM5LjkgODM2LjQgMjY1LjggODM4LjEgMjc0LjAgODQ2LjAgQyAyODIuMSA4NTQuMCAyNzguNiA4NjkuOSAyNzUuMCA4ODAuMCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjIwNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNIDMyMi45IDg4MC4wIEMgMzE2LjYgODk0LjggMjk3LjQgOTA1LjEgMjg3LjUgOTE4LjQgQyAyNzcuNyA5MzEuNyAyNzcuOCA5NDkuMyAyNjMuOSA5NTkuOSBDIDI1MC4xIDk3MC41IDIyNS44IDk3Ny44IDIwNC4zIDk4MS45IEMgMTgyLjggOTg2LjEgMTU1LjkgOTg4LjcgMTM0LjcgOTg0LjkgQyAxMTMuNSA5ODEuMSA4OS4wIDk3MC44IDc3LjAgOTU5LjEgQyA2NS4wIDk0Ny41IDcxLjYgOTI4LjIgNjIuNyA5MTUuMSBDIDUzLjcgOTAxLjkgMzEuNyA4OTQuNCAyMy4zIDg4MC4wIEMgMTQuOSA4NjUuNiAzLjYgODQyLjAgMTIuMCA4MjguNCBDIDIwLjQgODE0LjcgNTIuNyA4MDUuMyA3My43IDc5OC4xIEMgOTQuNyA3OTAuOCAxMTcuMCA3ODUuNiAxMzguMCA3ODQuOCBDIDE1OC45IDc4NC4wIDE3OS42IDc4OS40IDE5OS4yIDc5My4xIEMgMjE4LjkgNzk2LjggMjM0LjkgODAwLjkgMjU1LjkgODA3LjAgQyAyNzYuOCA4MTMuMCAzMTMuOCA4MTcuMiAzMjUuMCA4MjkuNCBDIDMzNi4yIDg0MS41IDMyOS4xIDg2NS4yIDMyMi45IDg4MC4wIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTg4IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0gMzY4LjQgODgwLjAgQyAzNTkuOCA4OTkuNCAzMzMuOCA5MTEuNSAzMjIuMSA5MjkuNyBDIDMxMC40IDk0Ny44IDMxNS43IDk3NC4wIDI5OC4yIDk4OS4wIEMgMjgwLjcgMTAwNC4wIDI0NS45IDEwMTUuNyAyMTcuMSAxMDE5LjggQyAxODguMiAxMDI0LjAgMTUyLjYgMTAyMC40IDEyNC45IDEwMTQuMCBDIDk3LjIgMTAwNy42IDY3LjUgOTk1LjggNTAuOCA5ODEuNCBDIDM0LjEgOTY3LjAgMzguMSA5NDQuNCAyNC41IDkyNy41IEMgMTAuOSA5MTAuNiAtMTkuMiA4OTkuNiAtMzAuNSA4ODAuMCBDIC00MS45IDg2MC40IC01Ni41IDgyNy43IC00My43IDgxMC4yIEMgLTMwLjggNzkyLjcgMTcuOCA3ODMuNSA0Ni42IDc3NS4xIEMgNzUuNSA3NjYuNyAxMDIuMyA3NjIuMiAxMjkuNSA3NTkuOCBDIDE1Ni44IDc1Ny40IDE4My43IDc1Ny4zIDIxMC4yIDc2MC42IEMgMjM2LjYgNzYzLjkgMjYwLjkgNzcwLjcgMjg4LjEgNzc5LjUgQyAzMTUuNCA3ODguMyAzNjAuNCA3OTYuNyAzNzMuOCA4MTMuNCBDIDM4Ny4yIDgzMC4yIDM3Ny4wIDg2MC42IDM2OC40IDg4MC4wIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTcyIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0gNDEyLjAgODgwLjAgQyA0MDIuMCA5MDMuOCAzNzEuMiA5MTguMiAzNTguMyA5NDEuNSBDIDM0NS40IDk2NC44IDM1NS44IDEwMDAuMyAzMzQuNCAxMDE5LjggQyAzMTMuMCAxMDM5LjMgMjY2LjQgMTA1NS4xIDIzMC4wIDEwNTguNCBDIDE5My43IDEwNjEuNiAxNTAuNCAxMDQ4LjYgMTE2LjQgMTAzOS4yIEMgODIuNCAxMDI5LjkgNDguNSAxMDE4LjcgMjYuMCAxMDAyLjUgQyAzLjUgOTg2LjIgMC4xIDk2Mi4xIC0xOC44IDk0MS43IEMgLTM3LjYgOTIxLjIgLTczLjkgOTA0LjggLTg3LjEgODgwLjAgQyAtMTAwLjIgODU1LjIgLTExNS44IDgxMy41IC05Ny42IDc5Mi42IEMgLTc5LjQgNzcxLjYgLTE0LjQgNzYzLjYgMjIuMSA3NTQuMiBDIDU4LjYgNzQ0LjggODguMiA3NDEuMCAxMjEuNSA3MzYuMCBDIDE1NC45IDczMS4xIDE4OC45IDcyMi4xIDIyMi4zIDcyNC42IEMgMjU1LjcgNzI3LjAgMjg5LjQgNzM4LjMgMzIyLjEgNzUwLjcgQyAzNTQuNyA3NjMuMSA0MDMuNCA3NzcuMyA0MTguMyA3OTguOSBDIDQzMy4zIDgyMC40IDQyMi4wIDg1Ni4yIDQxMi4wIDg4MC4wIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTU2IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0gNDU0LjcgODgwLjAgQyA0NDQuOSA5MDguMSA0MTIuMCA5MjUuOSAzOTguMiA5NTQuNSBDIDM4NC40IDk4My4yIDM5Ny45IDEwMjguMiAzNzIuMCAxMDUxLjggQyAzNDYuMSAxMDc1LjQgMjg2LjUgMTA5NC42IDI0Mi43IDEwOTYuMSBDIDE5OC45IDEwOTcuNiAxNDkuNCAxMDcyLjkgMTA5LjIgMTA2MC44IEMgNjkuMCAxMDQ4LjcgMzEuMSAxMDQwLjUgMS41IDEwMjMuNCBDIC0yOC4yIDEwMDYuMiAtNDQuMSA5ODEuOCAtNjguNSA5NTcuOSBDIC05Mi45IDkzNC4wIC0xMzEuOCA5MTAuMyAtMTQ0LjkgODgwLjAgQyAtMTU4LjEgODQ5LjcgLTE3MS43IDgwMC40IC0xNDcuNiA3NzYuMyBDIC0xMjMuNSA3NTIuMSAtNDQuMCA3NDUuNyAtMC41IDczNS4wIEMgNDMuMSA3MjQuMyA3NC4xIDcyMC40IDExMy41IDcxMi4wIEMgMTUyLjggNzAzLjcgMTk1LjEgNjgzLjQgMjM1LjcgNjg0LjkgQyAyNzYuMiA2ODYuNCAzMTkuNyA3MDQuMyAzNTYuNyA3MjEuMiBDIDM5My42IDczOC4xIDQ0MS4wIDc1OS43IDQ1Ny40IDc4Ni4xIEMgNDczLjcgODEyLjYgNDY0LjYgODUxLjkgNDU0LjcgODgwLjAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4xNDAiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTSA0OTguNSA4ODAuMCBDIDQ5MC42IDkxMi4zIDQ1OC4yIDkzNS4zIDQ0My40IDk2OS4zIEMgNDI4LjcgMTAwMy4zIDQ0MS4zIDEwNTYuOSA0MDkuOCAxMDgzLjkgQyAzNzguMyAxMTExLjAgMzA1LjggMTEzMi4zIDI1NC42IDExMzEuNSBDIDIwMy41IDExMzAuOCAxNDkuMyAxMDkzLjggMTAyLjkgMTA3OS40IEMgNTYuNCAxMDY1LjAgMTMuOSAxMDYyLjIgLTI0LjEgMTA0NS4xIEMgLTYyLjEgMTAyNy45IC05NS40IDEwMDMuOSAtMTI1LjEgOTc2LjQgQyAtMTU0LjggOTQ4LjkgLTE5MS4yIDkxNS44IC0yMDIuMyA4ODAuMCBDIC0yMTMuNCA4NDQuMiAtMjIxLjggNzg5LjEgLTE5MS44IDc2MS44IEMgLTE2MS44IDczNC42IC03MS42IDcyOS4xIC0yMi4yIDcxNi41IEMgMjcuMyA3MDQuMCA1OS41IDY5OC43IDEwNC44IDY4Ni4zIEMgMTUwLjIgNjczLjkgMjAyLjMgNjQxLjMgMjUwLjAgNjQyLjIgQyAyOTcuNyA2NDMuMiAzNTAuOCA2NzAuMCAzOTAuOSA2OTIuMSBDIDQzMC45IDcxNC4zIDQ3Mi41IDc0NC4wIDQ5MC40IDc3NS4zIEMgNTA4LjQgODA2LjYgNTA2LjMgODQ3LjcgNDk4LjUgODgwLjAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4xMjQiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTSA1NDUuMSA4ODAuMCBDIDU0MS4yIDkxNi42IDUxMS4zIDk0Ni45IDQ5NC44IDk4Ni4xIEMgNDc4LjQgMTAyNS4zIDQ4NC41IDEwODUuNCA0NDYuMyAxMTE1LjAgQyA0MDguMSAxMTQ0LjYgMzIzLjYgMTE2Ni42IDI2NS40IDExNjMuNSBDIDIwNy4yIDExNjAuNCAxNTAuMCAxMTEyLjMgOTcuMSAxMDk2LjUgQyA0NC4zIDEwODAuNyAtNC4zIDEwODUuMiAtNTEuOCAxMDY4LjYgQyAtOTkuMyAxMDUyLjAgLTE1My43IDEwMjguMyAtMTg3LjkgOTk2LjkgQyAtMjIyLjEgOTY1LjUgLTI1MC4xIDkyMS4yIC0yNTcuMCA4ODAuMCBDIC0yNjMuOCA4MzguOCAtMjY0LjYgNzgwLjAgLTIyOS4yIDc0OS42IEMgLTE5My44IDcxOS4yIC05OC42IDcxMi45IC00NC41IDY5Ny42IEMgOS42IDY4Mi4yIDQzLjYgNjc0LjIgOTUuMSA2NTcuNiBDIDE0Ni43IDY0MS4wIDIxMC4yIDU5Ni44IDI2NC45IDU5Ny45IEMgMzE5LjcgNTk5LjAgMzgxLjMgNjM2LjMgNDIzLjUgNjY0LjQgQyA0NjUuNyA2OTIuNSA0OTcuOCA3MzAuNCA1MTguMSA3NjYuMyBDIDUzOC4zIDgwMi4yIDU0OC45IDg0My40IDU0NS4xIDg4MC4wIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTA4IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0gNTk2LjMgODgwLjAgQyA1OTguMCA5MjEuMCA1NzEuNiA5NjAuOSA1NTIuMiAxMDA0LjggQyA1MzIuOCAxMDQ4LjggNTI2LjEgMTExMi41IDQ3OS45IDExNDMuNiBDIDQzMy43IDExNzQuNyAzMzkuNiAxMTk2LjQgMjc0LjggMTE5MS40IEMgMjEwLjAgMTE4Ni41IDE1MC44IDExMzAuMiA5MS4yIDExMTQuMSBDIDMxLjcgMTA5OC4wIC0yNC44IDExMTAuNyAtODIuNiAxMDk0LjkgQyAtMTQwLjQgMTA3OS4wIC0yMTguMCAxMDU0LjggLTI1NS40IDEwMTkuMCBDIC0yOTIuOCA5ODMuMiAtMzA2LjIgOTI2LjYgLTMwNy4wIDg4MC4wIEMgLTMwNy43IDgzMy40IC0yOTkuNSA3NzMuNSAtMjU5LjggNzM5LjYgQyAtMjIwLjIgNzA1LjcgLTEyNi40IDY5NS43IC02OS4xIDY3Ni43IEMgLTExLjcgNjU3LjYgMjYuMSA2NDUuNSA4NC4yIDYyNS4wIEMgMTQyLjQgNjA0LjUgMjE4LjIgNTUxLjQgMjc5LjggNTUzLjcgQyAzNDEuNCA1NTUuOSA0MTAuMCA2MDQuNiA0NTMuNiA2MzguOCBDIDQ5Ny4zIDY3Mi45IDUxOC4xIDcxOC4zIDU0MS44IDc1OC41IEMgNTY1LjYgNzk4LjggNTk0LjYgODM5LjAgNTk2LjMgODgwLjAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4wOTIiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTSAwLjAgODE3LjcgTCA1MC4wIDgyNC43IEwgMTAwLjAgODIyLjUgTCAxNTAuMCA4MTMuNiBMIDIwMC4wIDgwMy42IEwgMjUwLjAgNzk3LjUgTCAzMDAuMCA3OTUuMyBMIDM1MC4wIDc5My44IEwgNDAwLjAgNzg4LjkgTCA0NTAuMCA3ODAuNSBMIDUwMC4wIDc3Mi44IEwgNTUwLjAgNzcyLjAgTCA2MDAuMCA3ODEuNSBMIDY1MC4wIDc5OC44IEwgNzAwLjAgODE2LjggTCA3NTAuMCA4MjcuOSBMIDgwMC4wIDgyOC44IEwgODUwLjAgODIyLjAgTCA5MDAuMCA4MTMuMiBMIDk1MC4wIDgwNy40IEwgMTAwMC4wIDgwNC45IEwgMTA1MC4wIDgwMi4zIEwgMTEwMC4wIDc5Ni4wIEwgMTE1MC4wIDc4NS43IEwgMTIwMC4wIDc3NS45IEwgMTI1MC4wIDc3Mi41IEwgMTMwMC4wIDc3OC44IEwgMTM1MC4wIDc5Mi41IEwgMTQwMC4wIDgwNi44IEwgMTQ1MC4wIDgxNS4wIEwgMTUwMC4wIDgxNC41IEwgMTU1MC4wIDgwOC40IEwgMTYwMC4wIDgwMi45IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjEyMCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNIDAuMCA4NjUuNiBMIDUwLjAgODU5LjcgTCAxMDAuMCA4NDguNCBMIDE1MC4wIDgzOC4wIEwgMjAwLjAgODMxLjkgTCAyNTAuMCA4MjguOSBMIDMwMC4wIDgyNS4zIEwgMzUwLjAgODE4LjIgTCA0MDAuMCA4MDkuNiBMIDQ1MC4wIDgwNC43IEwgNTAwLjAgODA4LjUgTCA1NTAuMCA4MjEuNyBMIDYwMC4wIDgzOS41IEwgNjUwLjAgODUzLjggTCA3MDAuMCA4NTkuMSBMIDc1MC4wIDg1NS4xIEwgODAwLjAgODQ2LjUgTCA4NTAuMCA4MzkuOCBMIDkwMC4wIDgzNy44IEwgOTUwLjAgODM4LjcgTCAxMDAwLjAgODM3LjggTCAxMDUwLjAgODMyLjIgTCAxMTAwLjAgODIzLjEgTCAxMTUwLjAgODE1LjggTCAxMjAwLjAgODE1LjMgTCAxMjUwLjAgODIzLjAgTCAxMzAwLjAgODM0LjcgTCAxMzUwLjAgODQzLjcgTCAxNDAwLjAgODQ1LjMgTCAxNDUwLjAgODQwLjEgTCAxNTAwLjAgODMzLjMgTCAxNTUwLjAgODMwLjUgTCAxNjAwLjAgODMzLjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMTA2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxwYXRoIGQ9Ik0gMC4wIDg4OS40IEwgNTAuMCA4NzcuNiBMIDEwMC4wIDg2OS4zIEwgMTUwLjAgODY1LjkgTCAyMDAuMCA4NjQuNSBMIDI1MC4wIDg2MC45IEwgMzAwLjAgODUzLjggTCAzNTAuMCA4NDYuMyBMIDQwMC4wIDg0NC4wIEwgNDUwLjAgODUwLjMgTCA1MDAuMCA4NjMuNiBMIDU1MC4wIDg3Ny42IEwgNjAwLjAgODg1LjUgTCA2NTAuMCA4ODQuMyBMIDcwMC4wIDg3Ni45IEwgNzUwLjAgODY5LjUgTCA4MDAuMCA4NjcuMCBMIDg1MC4wIDg2OS45IEwgOTAwLjAgODczLjkgTCA5NTAuMCA4NzMuOSBMIDEwMDAuMCA4NjguMSBMIDEwNTAuMCA4NTkuNCBMIDExMDAuMCA4NTMuOSBMIDExNTAuMCA4NTUuNiBMIDEyMDAuMCA4NjMuOSBMIDEyNTAuMCA4NzMuNSBMIDEzMDAuMCA4NzguNCBMIDEzNTAuMCA4NzYuNCBMIDE0MDAuMCA4NzAuMyBMIDE0NTAuMCA4NjUuOCBMIDE1MDAuMCA4NjYuOCBMIDE1NTAuMCA4NzIuNCBMIDE2MDAuMCA4NzcuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4wOTIiIHN0cm9rZS13aWR0aD0iMS4xIi8+PHBhdGggZD0iTSAwLjAgOTAzLjggTCA1MC4wIDkwMC41IEwgMTAwLjAgOTAxLjggTCAxNTAuMCA5MDIuOCBMIDIwMC4wIDg5OS43IEwgMjUwLjAgODkyLjcgTCAzMDAuMCA4ODYuMiBMIDM1MC4wIDg4NS41IEwgNDAwLjAgODkyLjUgTCA0NTAuMCA5MDMuNyBMIDUwMC4wIDkxMi44IEwgNTUwLjAgOTE0LjcgTCA2MDAuMCA5MDkuNSBMIDY1MC4wIDkwMS44IEwgNzAwLjAgODk3LjcgTCA3NTAuMCA4OTkuOCBMIDgwMC4wIDkwNS42IEwgODUwLjAgOTA5LjQgTCA5MDAuMCA5MDcuMCBMIDk1MC4wIDg5OC43IEwgMTAwMC4wIDg4OS43IEwgMTA1MC4wIDg4Ni4yIEwgMTEwMC4wIDg5MC43IEwgMTE1MC4wIDkwMC43IEwgMTIwMC4wIDkxMC4wIEwgMTI1MC4wIDkxMy45IEwgMTMwMC4wIDkxMS43IEwgMTM1MC4wIDkwNy42IEwgMTQwMC4wIDkwNi40IEwgMTQ1MC4wIDkwOS42IEwgMTUwMC4wIDkxNC4yIEwgMTU1MC4wIDkxNC40IEwgMTYwMC4wIDkwNi43IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjA3OCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNIDAuMCA5MzQuNSBMIDUwLjAgOTM5LjMgTCAxMDAuMCA5NDAuOSBMIDE1MC4wIDkzNi43IEwgMjAwLjAgOTI4LjggTCAyNTAuMCA5MjMuMSBMIDMwMC4wIDkyNC4wIEwgMzUwLjAgOTMxLjggTCA0MDAuMCA5NDEuOCBMIDQ1MC4wIDk0Ny44IEwgNTAwLjAgOTQ2LjcgTCA1NTAuMCA5NDAuNSBMIDYwMC4wIDkzNC45IEwgNjUwLjAgOTM0LjEgTCA3MDAuMCA5MzguMiBMIDc1MC4wIDk0Mi43IEwgODAwLjAgOTQyLjEgTCA4NTAuMCA5MzQuMyBMIDkwMC4wIDkyMi44IEwgOTUwLjAgOTE0LjMgTCAxMDAwLjAgOTE0LjIgTCAxMDUwLjAgOTIzLjEgTCAxMTAwLjAgOTM2LjIgTCAxMTUwLjAgOTQ2LjggTCAxMjAwLjAgOTUxLjEgTCAxMjUwLjAgOTUwLjMgTCAxMzAwLjAgOTQ4LjYgTCAxMzUwLjAgOTQ5LjYgTCAxNDAwLjAgOTUyLjggTCAxNDUwLjAgOTUzLjcgTCAxNTAwLjAgOTQ3LjcgTCAxNTUwLjAgOTMzLjkgTCAxNjAwLjAgOTE2LjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMDY0IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxwYXRoIGQ9Ik0gMC4wIDk3NS41IEwgNTAuMCA5NzQuMSBMIDEwMC4wIDk2Ni43IEwgMTUwLjAgOTU4LjAgTCAyMDAuMCA5NTQuMSBMIDI1MC4wIDk1OC42IEwgMzAwLjAgOTY5LjIgTCAzNTAuMCA5ODAuMCBMIDQwMC4wIDk4NS4zIEwgNDUwLjAgOTgzLjcgTCA1MDAuMCA5NzguNiBMIDU1MC4wIDk3NS4wIEwgNjAwLjAgOTc1LjYgTCA2NTAuMCA5NzguMyBMIDcwMC4wIDk3Ny44IEwgNzUwLjAgOTcwLjUgTCA4MDAuMCA5NTcuNCBMIDg1MC4wIDk0NC40IEwgOTAwLjAgOTM4LjggTCA5NTAuMCA5NDQuMCBMIDEwMDAuMCA5NTcuNyBMIDEwNTAuMCA5NzMuMiBMIDExMDAuMCA5ODMuOSBMIDExNTAuMCA5ODcuNyBMIDEyMDAuMCA5ODcuMiBMIDEyNTAuMCA5ODYuOCBMIDEzMDAuMCA5ODguNiBMIDEzNTAuMCA5OTAuNiBMIDE0MDAuMCA5ODguMCBMIDE0NTAuMCA5NzcuOCBMIDE1MDAuMCA5NjEuNiBMIDE1NTAuMCA5NDYuMCBMIDE2MDAuMCA5MzguMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4wNTAiIHN0cm9rZS13aWR0aD0iMS4xIi8+PHBhdGggZD0iTSAwLjAgMTAwMC4zIEwgNTAuMCA5ODkuOCBMIDEwMC4wIDk4MS45IEwgMTUwLjAgOTgyLjUgTCAyMDAuMCA5OTIuNCBMIDI1MC4wIDEwMDcuMSBMIDMwMC4wIDEwMTkuNCBMIDM1MC4wIDEwMjQuNiBMIDQwMC4wIDEwMjMuMCBMIDQ1MC4wIDEwMTguNyBMIDUwMC4wIDEwMTYuMyBMIDU1MC4wIDEwMTYuNCBMIDYwMC4wIDEwMTUuNyBMIDY1MC4wIDEwMDkuNyBMIDcwMC4wIDk5Ny4wIEwgNzUwLjAgOTgxLjcgTCA4MDAuMCA5NzAuNyBMIDg1MC4wIDk3MC4yIEwgOTAwLjAgOTgwLjYgTCA5NTAuMCA5OTYuOSBMIDEwMDAuMCAxMDExLjQgTCAxMDUwLjAgMTAxOS4wIEwgMTEwMC4wIDEwMTkuOSBMIDExNTAuMCAxMDE4LjMgTCAxMjAwLjAgMTAxOC40IEwgMTI1MC4wIDEwMjAuOSBMIDEzMDAuMCAxMDIyLjUgTCAxMzUwLjAgMTAxOC40IEwgMTQwMC4wIDEwMDcuNCBMIDE0NTAuMCA5OTMuMCBMIDE1MDAuMCA5ODIuMCBMIDE1NTAuMCA5ODAuMCBMIDE2MDAuMCA5ODcuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utb3BhY2l0eT0iMC4wMzYiIHN0cm9rZS13aWR0aD0iMS4xIi8+PHBhdGggZD0iTSAwLjAgMTAxMS40IEwgNTAuMCAxMDA3LjMgTCAxMDAuMCAxMDE0LjAgTCAxNTAuMCAxMDI5LjMgTCAyMDAuMCAxMDQ2LjUgTCAyNTAuMCAxMDU4LjMgTCAzMDAuMCAxMDYxLjYgTCAzNTAuMCAxMDU4LjggTCA0MDAuMCAxMDU0LjcgTCA0NTAuMCAxMDUyLjkgTCA1MDAuMCAxMDUyLjQgTCA1NTAuMCAxMDQ5LjMgTCA2MDAuMCAxMDQwLjIgTCA2NTAuMCAxMDI2LjEgTCA3MDAuMCAxMDEyLjQgTCA3NTAuMCAxMDA2LjIgTCA4MDAuMCAxMDEwLjggTCA4NTAuMCAxMDIzLjggTCA5MDAuMCAxMDM4LjUgTCA5NTAuMCAxMDQ3LjkgTCAxMDAwLjAgMTA0OS43IEwgMTA1MC4wIDEwNDYuNiBMIDExMDAuMCAxMDQ0LjIgTCAxMTUwLjAgMTA0NS43IEwgMTIwMC4wIDEwNDkuOSBMIDEyNTAuMCAxMDUyLjEgTCAxMzAwLjAgMTA0OC4yIEwgMTM1MC4wIDEwMzguMyBMIDE0MDAuMCAxMDI3LjMgTCAxNDUwLjAgMTAyMS40IEwgMTUwMC4wIDEwMjMuOSBMIDE1NTAuMCAxMDMyLjUgTCAxNjAwLjAgMTA0MS4zIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS1vcGFjaXR5PSIwLjAzMCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNIDAuMCAxMDQwLjIgTCA1MC4wIDEwNTIuMSBMIDEwMC4wIDEwNjkuNyBMIDE1MC4wIDEwODUuMiBMIDIwMC4wIDEwOTIuOCBMIDI1MC4wIDEwOTIuMSBMIDMwMC4wIDEwODcuNSBMIDM1MC4wIDEwODQuMiBMIDQwMC4wIDEwODQuMCBMIDQ1MC4wIDEwODQuNiBMIDUwMC4wIDEwODEuMyBMIDU1MC4wIDEwNzIuMiBMIDYwMC4wIDEwNTkuOCBMIDY1MC4wIDEwNTAuMSBMIDcwMC4wIDEwNDguOCBMIDc1MC4wIDEwNTYuNiBMIDgwMC4wIDEwNjguOCBMIDg1MC4wIDEwNzguNCBMIDkwMC4wIDEwODAuOSBMIDk1MC4wIDEwNzcuMSBMIDEwMDAuMCAxMDcxLjkgTCAxMDUwLjAgMTA3MC43IEwgMTEwMC4wIDEwNzQuOSBMIDExNTAuMCAxMDgxLjAgTCAxMjAwLjAgMTA4My40IEwgMTI1MC4wIDEwNzguOSBMIDEzMDAuMCAxMDY5LjUgTCAxMzUwLjAgMTA2MC44IEwgMTQwMC4wIDEwNTguMyBMIDE0NTAuMCAxMDYzLjEgTCAxNTAwLjAgMTA3MS40IEwgMTU1MC4wIDEwNzcuNCBMIDE2MDAuMCAxMDc3LjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLW9wYWNpdHk9IjAuMDMwIiBzdHJva2Utd2lkdGg9IjEuMSIvPjwvc3ZnPg=="),linear-gradient(180deg,#f7f4ec 0%,#f1ebdf 100%)}
@@ -6894,6 +7397,7 @@ body.cozy .alert svg{color:#be123c}
 body.cozy .top-badge{background:rgba(255,255,255,.5)}
 body.cozy .ghost-link:hover{background:rgba(16,25,37,.04)}
 @keyframes bkRise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes bkCardRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes bkPulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
 @media (max-width:980px){
   .wrap{padding:18px 16px 20px;gap:20px}
@@ -9263,6 +9767,509 @@ html body #viewUsage .subs-container-card { padding: 22px !important; border-rad
 }
 
       </style>
+      <style id="reza-motion-pro">
+/* ============================================================
+   REZA PANEL — PRO MOTION LAYER (zero-dependency, GPU-friendly)
+   Hamburger morph, off-canvas drawer stagger, view & card
+   entrances, tactile press, card sheen, modal & toast easing.
+   Only transform / opacity / clip-path are animated.
+   ============================================================ */
+:root {
+  --rz-ease: cubic-bezier(.22, 1, .36, 1);
+  --rz-spring: cubic-bezier(.22, 1.18, .36, 1);
+}
+
+/* ---------- 1. Corner hamburger → crisp × morph ---------- */
+html body .hamburger-btn {
+  position: relative !important;
+  gap: 5px !important;
+  padding: 8px !important;
+  transition: background-color .28s var(--rz-ease), border-color .28s var(--rz-ease), transform .22s var(--rz-ease), box-shadow .3s var(--rz-ease) !important;
+  will-change: transform;
+}
+html body .hamburger-btn:hover {
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, .10) !important;
+}
+html body .hamburger-btn.active {
+  background: var(--rk-acc-soft) !important;
+  border-color: var(--rk-acc-line) !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, .12) !important;
+}
+html body .hamburger-btn:active {
+  transform: scale(.94) !important;
+  transition-duration: .09s !important;
+}
+html body .hamburger-bar {
+  width: 20px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background-color: var(--rk-txt2) !important;
+  transform-origin: center !important;
+  transition: transform .36s var(--rz-ease), opacity .24s ease, width .34s var(--rz-ease), background-color .3s ease !important;
+  will-change: transform, opacity;
+}
+html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(1),
+html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(3) { width: 15px !important; }
+html body .hamburger-btn.active .hamburger-bar { width: 20px !important; background-color: var(--rk-acc2) !important; }
+html body .hamburger-btn.active .hamburger-bar:nth-child(1) { transform: translateY(7px) rotate(45deg) !important; }
+html body .hamburger-btn.active .hamburger-bar:nth-child(2) { opacity: 0 !important; transform: scaleX(.2) !important; }
+html body .hamburger-btn.active .hamburger-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg) !important; }
+
+/* ---------- 2. Mobile off-canvas drawer + blur scrim + item stagger ---------- */
+.rz-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(3, 6, 10, .56);
+  backdrop-filter: blur(7px) saturate(120%);
+  -webkit-backdrop-filter: blur(7px) saturate(120%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .34s var(--rz-ease), visibility 0s linear .36s;
+}
+.rz-drawer-scrim.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .34s var(--rz-ease), visibility 0s;
+}
+@media (min-width: 901px) { .rz-drawer-scrim { display: none !important; } }
+
+@media (max-width: 900px) {
+  html body .mobile-drawer {
+    display: flex !important;
+    flex-direction: column !important;
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+    z-index: 70 !important;
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none !important;
+    transform: translateY(-12px) scaleY(.92);
+    transform-origin: top center;
+    clip-path: inset(0 0 100% 0 round 0 0 18px 18px);
+    transition:
+      transform .42s var(--rz-spring),
+      opacity .3s cubic-bezier(.22, 1, .36, 1),
+      clip-path .42s var(--rz-ease),
+      visibility 0s linear .42s !important;
+  }
+  html body .mobile-drawer.open {
+    opacity: 1 !important;
+    visibility: visible;
+    pointer-events: auto !important;
+    transform: translateY(0) scaleY(1);
+    clip-path: inset(0 0 0 0 round 0 0 18px 18px);
+    transition:
+      transform .46s var(--rz-spring),
+      opacity .32s cubic-bezier(.22, 1, .36, 1),
+      clip-path .44s var(--rz-ease),
+      visibility 0s !important;
+  }
+  html body .mobile-drawer .drawer-nav-item,
+  html body .mobile-drawer .drawer-social-link {
+    opacity: 0 !important;
+    transform: translateY(12px) !important;
+    transition:
+      opacity .26s ease,
+      transform .36s var(--rz-ease),
+      background-color .22s var(--rz-ease),
+      color .22s var(--rz-ease),
+      border-color .22s var(--rz-ease) !important;
+    transition-delay: 0s !important;
+  }
+  html body .mobile-drawer.open .drawer-nav-item,
+  html body .mobile-drawer.open .drawer-social-link {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(1) { transition-delay: .07s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(2) { transition-delay: .115s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(3) { transition-delay: .16s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(4) { transition-delay: .205s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(1) { transition-delay: .25s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(2) { transition-delay: .295s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(3) { transition-delay: .34s !important; }
+  html body .drawer-nav-item .drawer-icon { transition: transform .3s var(--rz-ease), color .25s ease !important; }
+  html body .drawer-nav-item:hover .drawer-icon { transform: translateX(3px) !important; }
+  html body .mobile-drawer.open .drawer-nav-item:active,
+  html body .mobile-drawer.open .drawer-social-link:active {
+    transform: scale(.97) !important;
+    transition-duration: .09s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ---------- 3. View / route transitions + staggered cards ---------- */
+@keyframes rzViewEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rzCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+html body .view-page { animation: none !important; }
+html body .view-page.active > section { animation: none !important; }
+html body .view-page.rz-view-enter.active { animation: rzViewEnter .32s cubic-bezier(.22, 1, .36, 1) both !important; }
+html body .view-page.rz-view-enter.active > section { animation: rzCardIn .46s cubic-bezier(.22, 1, .36, 1) both !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(1) { animation-delay: .02s !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(2) { animation-delay: .08s !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(3) { animation-delay: .14s !important; }
+html body .view-page.rz-view-enter.active > section:nth-child(n+4) { animation-delay: .2s !important; }
+
+/* Home cards */
+html body .view-page.rz-view-enter.active .location-card { animation: rzCardIn .44s var(--rz-ease) .11s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(1) { animation: rzCardIn .42s var(--rz-ease) .17s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(2) { animation: rzCardIn .42s var(--rz-ease) .21s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(3) { animation: rzCardIn .42s var(--rz-ease) .25s both !important; }
+html body .view-page.rz-view-enter.active .features-bar-card .feature-cell:nth-child(4) { animation: rzCardIn .42s var(--rz-ease) .29s both !important; }
+
+/* Usage cards */
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(1) { animation: rzCardIn .44s var(--rz-ease) .06s both !important; }
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(2) { animation: rzCardIn .44s var(--rz-ease) .105s both !important; }
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(3) { animation: rzCardIn .44s var(--rz-ease) .15s both !important; }
+html body .view-page.rz-view-enter.active .rk-kpi-card:nth-child(4) { animation: rzCardIn .44s var(--rz-ease) .195s both !important; }
+html body .view-page.rz-view-enter.active .rk-chart-card { animation: rzCardIn .46s var(--rz-ease) .22s both !important; }
+html body .view-page.rz-view-enter.active .rk-analytics-card:nth-child(1) { animation: rzCardIn .44s var(--rz-ease) .26s both !important; }
+html body .view-page.rz-view-enter.active .rk-analytics-card:nth-child(2) { animation: rzCardIn .44s var(--rz-ease) .3s both !important; }
+
+/* Subscription cards */
+html body .view-page.rz-view-enter.active .proto-selector-wrap { animation: rzCardIn .42s var(--rz-ease) .09s both !important; }
+html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box:nth-child(1) { animation: rzCardIn .42s var(--rz-ease) .13s both !important; }
+html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box:nth-child(2) { animation: rzCardIn .42s var(--rz-ease) .17s both !important; }
+html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box:nth-child(3) { animation: rzCardIn .42s var(--rz-ease) .21s both !important; }
+html body .view-page.rz-view-enter.active .reza-full-sub-card { animation: rzCardIn .46s var(--rz-ease) .24s both !important; }
+
+/* Users cards */
+html body .view-page.rz-view-enter.active .rk-users-head { animation: rzCardIn .42s var(--rz-ease) .06s both !important; }
+html body .view-page.rz-view-enter.active .rk-pills-row { animation: rzCardIn .42s var(--rz-ease) .1s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(1) { animation: rzCardIn .42s var(--rz-ease) .14s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(2) { animation: rzCardIn .42s var(--rz-ease) .185s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(3) { animation: rzCardIn .42s var(--rz-ease) .23s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(4) { animation: rzCardIn .42s var(--rz-ease) .275s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(5) { animation: rzCardIn .42s var(--rz-ease) .32s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(6) { animation: rzCardIn .42s var(--rz-ease) .365s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(7) { animation: rzCardIn .42s var(--rz-ease) .41s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(8) { animation: rzCardIn .42s var(--rz-ease) .455s both !important; }
+html body .view-page.rz-view-enter.active .rk-user-card:nth-child(n+9) { animation: rzCardIn .42s var(--rz-ease) .5s both !important; }
+
+/* ---------- 4. Cards: hover lift + border sheen ---------- */
+html body .location-card,
+html body #viewHome .features-bar-card .feature-cell,
+html body .rk-kpi-card,
+html body .rk-chart-card,
+html body .rk-analytics-card,
+html body .rk-user-card,
+html body .metric-box,
+html body .reza-full-sub-card,
+html body .rk-dl-row,
+html body .panel-card,
+html body .stat-card,
+html body .settings-card,
+html body .content-card,
+html body .bku-card,
+html body .feature-card,
+html body .subscription-card,
+html body .config-card,
+html body .usage-card {
+  position: relative !important;
+  isolation: isolate;
+  transition: transform .32s var(--rz-ease), border-color .32s var(--rz-ease), box-shadow .32s var(--rz-ease), background-color .32s var(--rz-ease) !important;
+}
+html body .location-card::after,
+html body #viewHome .features-bar-card .feature-cell::after,
+html body .rk-kpi-card::after,
+html body .rk-chart-card::after,
+html body .rk-analytics-card::after,
+html body .rk-user-card::after,
+html body .metric-box::after,
+html body .reza-full-sub-card::after,
+html body .rk-dl-row::after,
+html body .panel-card::after,
+html body .stat-card::after,
+html body .settings-card::after,
+html body .content-card::after,
+html body .bku-card::after,
+html body .feature-card::after,
+html body .subscription-card::after,
+html body .config-card::after,
+html body .usage-card::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+  background: linear-gradient(118deg, transparent 24%, rgba(125, 231, 242, .10) 46%, rgba(45, 212, 191, .05) 55%, transparent 76%) !important;
+  opacity: 0 !important;
+  transition: opacity .36s var(--rz-ease) !important;
+}
+html body .location-card:hover::after,
+html body #viewHome .features-bar-card .feature-cell:hover::after,
+html body .rk-kpi-card:hover::after,
+html body .rk-chart-card:hover::after,
+html body .rk-analytics-card:hover::after,
+html body .rk-user-card:hover::after,
+html body .metric-box:hover::after,
+html body .reza-full-sub-card:hover::after,
+html body .rk-dl-row:hover::after,
+html body .panel-card:hover::after,
+html body .stat-card:hover::after,
+html body .settings-card:hover::after,
+html body .content-card:hover::after,
+html body .bku-card:hover::after,
+html body .feature-card:hover::after,
+html body .subscription-card:hover::after,
+html body .config-card:hover::after,
+html body .usage-card:hover::after { opacity: 1 !important; }
+html body .location-card:hover,
+html body .rk-kpi-card:hover,
+html body .rk-chart-card:hover,
+html body .rk-analytics-card:hover,
+html body .rk-user-card:hover,
+html body .metric-box:hover,
+html body .reza-full-sub-card:hover,
+html body .panel-card:hover,
+html body .stat-card:hover,
+html body .settings-card:hover,
+html body .content-card:hover,
+html body .bku-card:hover,
+html body .feature-card:hover,
+html body .subscription-card:hover,
+html body .config-card:hover,
+html body .usage-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(94, 234, 212, .34) !important;
+  box-shadow: var(--rk-shadow-lift), 0 0 0 1px rgba(94, 234, 212, .08) !important;
+}
+
+/* ---------- 5. Tactile buttons, nav indicator & arrow nudges ---------- */
+html body .btn-primary-red .btn-icon,
+html body .btn-secondary-dark .btn-icon,
+html body .rk-btn-primary svg,
+html body .rk-btn-soft svg,
+html body .rk-btn-mini svg,
+html body .nav-icon,
+html body .mob-icon,
+html body .drawer-icon,
+html body .proto-btn .proto-dot,
+html body .theme-toggle-btn svg {
+  transition: transform .3s var(--rz-ease), filter .3s ease, color .25s ease, background-color .25s ease !important;
+}
+html body .btn-primary-red:hover .btn-icon { transform: translateY(2px) scale(1.06) !important; }
+html body .btn-secondary-dark:hover .btn-icon { transform: translateX(3px) !important; }
+html body .rk-btn-primary:hover svg { transform: translateX(2px) !important; }
+html body .rk-btn-soft:hover svg { transform: translateX(2px) !important; }
+html body .rk-btn-mini:not(.danger):hover svg { transform: translateX(1.5px) !important; }
+html body .proto-btn:hover .proto-dot,
+html body .proto-btn.active .proto-dot { transform: scale(1.12) !important; }
+
+html body .rk-btn-primary:hover { transform: translateY(-2px) !important; }
+html body .rk-btn-soft:hover,
+html body .rk-btn-mini:hover,
+html body .rk-icon-btn:hover,
+html body .rk-preset:hover,
+html body .bku-btn:hover { transform: translateY(-1px) !important; }
+
+html body .header-nav .nav-link {
+  transition: background-color .24s var(--rz-ease), color .24s var(--rz-ease), border-color .24s var(--rz-ease), transform .24s var(--rz-ease), box-shadow .24s var(--rz-ease) !important;
+}
+html body .header-nav .nav-link:hover .nav-icon { transform: translateY(-1px) scale(1.06) !important; }
+html body .header-nav .nav-link.active .nav-icon { transform: scale(1.1) !important; }
+html body .mobile-nav-bar .mob-link { transition: color .26s var(--rz-ease), transform .2s var(--rz-ease) !important; }
+html body .mobile-nav-bar .mob-link:hover .mob-icon { transform: translateY(-1px) scale(1.05) !important; }
+html body .mobile-nav-bar .mob-link.active .mob-icon { transform: translateY(-2px) scale(1.1) !important; }
+
+html body .btn-primary-red:active,
+html body .btn-secondary-dark:active,
+html body #viewSubs .reza-full-sub-actions .btn-copy:active,
+html body #viewSubs .reza-full-sub-actions .btn-qr:active,
+html body #viewSubs .proto-btn:active,
+html body .bku-btn:active,
+html body .rk-btn-primary:active,
+html body .rk-btn-soft:active,
+html body .rk-btn-mini:active,
+html body .rk-icon-btn:active,
+html body .rk-preset:active,
+html body .theme-toggle-btn:active,
+html body .header-tg-link:active,
+html body .header-logout-link:active,
+html body .drawer-social-link:active,
+html body .mob-link:active,
+html body .btn-close-modal:active,
+html body .btn-copy:active,
+html body .btn-qr:active {
+  transform: scale(.97) !important;
+  transition-duration: .09s !important;
+}
+
+/* ---------- 6. Modals & toast ---------- */
+html body .cinema-modal-backdrop {
+  display: flex !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  backdrop-filter: blur(0px) !important;
+  -webkit-backdrop-filter: blur(0px) !important;
+  transition: opacity .28s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .3s !important;
+}
+html body .cinema-modal-backdrop.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  transition: opacity .3s cubic-bezier(.22, 1, .36, 1), visibility 0s !important;
+}
+html body .cinema-modal-box {
+  opacity: 0 !important;
+  transform: translateY(8px) scale(.96) !important;
+  transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .34s cubic-bezier(.22, 1, .36, 1) !important;
+  animation: none !important;
+  will-change: transform, opacity;
+}
+html body .cinema-modal-backdrop.active .cinema-modal-box {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+}
+html body .cinema-toast {
+  transform: translateX(-50%) translateY(14px) scale(.96) !important;
+  opacity: 0 !important;
+  transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .34s cubic-bezier(.22, 1, .36, 1) !important;
+  will-change: transform, opacity;
+}
+html body .cinema-toast.show {
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* ---------- 7. Reduced motion: disable gracefully ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html body .hamburger-btn,
+  html body .hamburger-bar,
+  html body .mobile-drawer,
+  html body .mobile-drawer.open,
+  html body .mobile-drawer .drawer-nav-item,
+  html body .mobile-drawer .drawer-social-link,
+  html body .mobile-drawer.open .drawer-nav-item,
+  html body .mobile-drawer.open .drawer-social-link,
+  .rz-drawer-scrim,
+  .rz-drawer-scrim.show,
+  html body .cinema-modal-backdrop,
+  html body .cinema-modal-backdrop.active,
+  html body .cinema-modal-box,
+  html body .cinema-toast,
+  html body .view-page,
+  html body .view-page.rz-view-enter.active,
+  html body .view-page.rz-view-enter.active > section,
+  html body .view-page.rz-view-enter.active .location-card,
+  html body .view-page.rz-view-enter.active .features-bar-card .feature-cell,
+  html body .view-page.rz-view-enter.active .rk-kpi-card,
+  html body .view-page.rz-view-enter.active .rk-chart-card,
+  html body .view-page.rz-view-enter.active .rk-analytics-card,
+  html body .view-page.rz-view-enter.active .proto-selector-wrap,
+  html body .view-page.rz-view-enter.active .server-metrics-strip .metric-box,
+  html body .view-page.rz-view-enter.active .reza-full-sub-card,
+  html body .view-page.rz-view-enter.active .rk-users-head,
+  html body .view-page.rz-view-enter.active .rk-pills-row,
+  html body .view-page.rz-view-enter.active .rk-user-card,
+  html body .location-card::after,
+  html body .feature-cell::after,
+  html body .rk-kpi-card::after,
+  html body .rk-chart-card::after,
+  html body .rk-analytics-card::after,
+  html body .rk-user-card::after,
+  html body .metric-box::after,
+  html body .reza-full-sub-card::after,
+  html body .location-card,
+  html body #viewHome .location-card,
+  html body #viewHome .features-bar-card .feature-cell,
+  html body .rk-kpi-card,
+  html body .rk-chart-card,
+  html body .rk-analytics-card,
+  html body .rk-user-card,
+  html body .metric-box,
+  html body .reza-full-sub-card,
+  html body .btn-primary-red,
+  html body .btn-secondary-dark,
+  html body .btn-copy,
+  html body .btn-qr,
+  html body #viewSubs .proto-btn,
+  html body .proto-btn .proto-dot,
+  html body .bku-btn,
+  html body .rk-btn-primary,
+  html body .rk-btn-soft,
+  html body .rk-btn-mini,
+  html body .rk-icon-btn,
+  html body .rk-preset,
+  html body .theme-toggle-btn,
+  html body .header-tg-link,
+  html body .header-logout-link,
+  html body .drawer-nav-item,
+  html body .drawer-social-link,
+  html body .mob-link,
+  html body .btn-close-modal,
+  html body .header-nav .nav-link,
+  html body .header-nav .nav-link .nav-icon,
+  html body .mobile-nav-bar .mob-link .mob-icon,
+  html body .drawer-nav-item .drawer-icon,
+  html body .btn-primary-red .btn-icon,
+  html body .btn-secondary-dark .btn-icon,
+  html body .btn-icon,
+  html body .rk-btn-primary svg,
+  html body .rk-btn-soft svg,
+  html body .rk-btn-mini svg,
+  html body .nav-icon,
+  html body .mob-icon,
+  html body .drawer-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+  html body .mobile-drawer .drawer-nav-item,
+  html body .mobile-drawer .drawer-social-link { opacity: 1 !important; transform: none !important; }
+  html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(1),
+  html body .hamburger-btn:not(.active):hover .hamburger-bar:nth-child(3) { width: 20px !important; }
+  html body .location-card:hover,
+  html body .feature-cell:hover,
+  html body .rk-kpi-card:hover,
+  html body .rk-user-card:hover,
+  html body .rk-chart-card:hover,
+  html body .rk-analytics-card:hover,
+  html body .metric-box:hover,
+  html body .reza-full-sub-card:hover,
+  html body .btn-primary-red:hover,
+  html body .btn-secondary-dark:hover,
+  html body .rk-btn-primary:hover,
+  html body .rk-btn-soft:hover,
+  html body .rk-btn-mini:hover,
+  html body .rk-icon-btn:hover,
+  html body .rk-preset:hover,
+  html body .bku-btn:hover,
+  html body .btn-primary-red:hover .btn-icon,
+  html body .btn-secondary-dark:hover .btn-icon,
+  html body .rk-btn-primary:hover svg,
+  html body .rk-btn-soft:hover svg,
+  html body .rk-btn-mini:not(.danger):hover svg,
+  html body .proto-btn:hover .proto-dot,
+  html body .proto-btn.active .proto-dot,
+  html body .header-nav .nav-link:hover .nav-icon,
+  html body .header-nav .nav-link.active .nav-icon,
+  html body .mobile-nav-bar .mob-link:hover .mob-icon,
+  html body .mobile-nav-bar .mob-link.active .mob-icon,
+  html body .drawer-nav-item:hover .drawer-icon { transform: none !important; }
+}
+      </style>
       <script id="reza-studio-motion">
 (function () {
   function rkEyebrow() {
@@ -9289,6 +10296,81 @@ html body #viewUsage .subs-container-card { padding: 22px !important; border-rad
   } catch (e) {}
 })();
 
+      </script>
+      <script id="reza-motion-pro-js">
+(function () {
+  'use strict';
+  function initRezaMotion() {
+    var drawer = document.getElementById('mobileDrawer');
+    var burger = document.getElementById('hamburgerBtn');
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+    /* Drawer: blurred scrim sync; open/close motion is pure CSS */
+    if (drawer) {
+      var scrim = document.getElementById('rzDrawerScrim');
+      if (!scrim) {
+        scrim = document.createElement('div');
+        scrim.id = 'rzDrawerScrim';
+        scrim.className = 'rz-drawer-scrim';
+        scrim.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(scrim);
+      }
+      var syncDrawer = function () {
+        var open = drawer.classList.contains('open');
+        scrim.classList.toggle('show', open);
+        if (burger) burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      try {
+        new MutationObserver(syncDrawer).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+      syncDrawer();
+      scrim.addEventListener('click', function () {
+        if (typeof window.toggleDrawer === 'function') {
+          window.toggleDrawer(false);
+        } else {
+          drawer.classList.remove('open');
+          if (burger) {
+            burger.classList.remove('active');
+            burger.setAttribute('aria-expanded', 'false');
+          }
+          drawer.setAttribute('aria-hidden', 'true');
+          syncDrawer();
+        }
+      });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 900 && drawer.classList.contains('open') && typeof window.toggleDrawer === 'function') {
+          window.toggleDrawer(false);
+        }
+      }, { passive: true });
+    }
+
+    /* Route change: re-trigger the crisp view entrance + card stagger */
+    function markViewEnter() {
+      var active = document.querySelector('.view-page.active');
+      if (!active) return;
+      if (active._rzEnterTimer) {
+        clearTimeout(active._rzEnterTimer);
+        active._rzEnterTimer = null;
+      }
+      active.classList.remove('rz-view-enter');
+      if (reduce) return;
+      void active.offsetWidth;
+      active.classList.add('rz-view-enter');
+      active._rzEnterTimer = setTimeout(function () {
+        active.classList.remove('rz-view-enter');
+        active._rzEnterTimer = null;
+      }, 1500);
+    }
+    window.addEventListener('hashchange', markViewEnter);
+    markViewEnter();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRezaMotion, { once: true });
+  } else {
+    initRezaMotion();
+  }
+})();
       </script>`
       .replace('__SESSION_EXPIRY__', String(sessionExpiry))
       .replace('__LOGIN_URL__', JSON.stringify(loginUrl));
