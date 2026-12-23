@@ -2589,12 +2589,12 @@ html body .cinema-toast.show {
 
 /* ============================================================
    REZA PANEL — NAV V2 LAYER
-   Two-stage cyan curtain reveal for the mobile corner menu +
-   floating minimal expanding-pill bottom dock (4 tabs).
+   Bounded radial semicircle wave reveal from the mobile corner
+   hamburger + floating minimal expanding-pill bottom dock (4 tabs).
    Only transform / opacity / clip-path / width are animated.
    ============================================================ */
 
-/* ---------- A. Two-stage curtain (first colored layer) ---------- */
+/* ---------- A. Bounded radial semicircle wave (true circular arc from corner button) ---------- */
 .rz-menu-curtain {
   position: fixed;
   inset: 0;
@@ -2603,29 +2603,34 @@ html body .cinema-toast.show {
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
-  contain: strict;
+  contain: layout style;
   will-change: opacity;
+  --rz-cx: calc(100% - 36px);
+  --rz-cy: 38px;
+  --rz-wave-r: 470px;
 }
 .rz-menu-curtain.show { opacity: 1; visibility: visible; }
+.rz-menu-curtain.opening,
+.rz-menu-curtain.closing { filter: drop-shadow(0 0 22px rgba(34, 211, 238, .42)); }
 @media (min-width: 901px) { .rz-menu-curtain { display: none !important; } }
 
 .rz-menu-curtain .rz-curtain-panel {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -8%;
-  width: 116%;
-  transform: translate3d(108%, 0, 0);
-  will-change: transform;
+  inset: 0;
+  clip-path: circle(0px at var(--rz-cx) var(--rz-cy));
+  will-change: clip-path, opacity;
   backface-visibility: hidden;
 }
 .rz-curtain-panel--b {
   z-index: 1;
-  background: linear-gradient(135deg, rgba(207, 250, 254, .96) 0%, rgba(125, 231, 242, .95) 38%, rgba(45, 212, 191, .93) 100%);
+  background:
+    radial-gradient(circle 260px at var(--rz-cx) var(--rz-cy), rgba(240, 253, 255, .98) 0%, rgba(165, 243, 252, .97) 36%, rgba(94, 234, 212, .95) 70%, rgba(34, 211, 238, .93) 100%);
 }
 .rz-curtain-panel--a {
   z-index: 2;
-  background: linear-gradient(135deg, #083b3e 0%, #0f766e 30%, #0d9488 54%, #06b6d4 100%);
+  background:
+    radial-gradient(circle 150px at var(--rz-cx) var(--rz-cy), rgba(165, 243, 252, .40), transparent 74%),
+    linear-gradient(135deg, #062e33 0%, #0f766e 32%, #0d9488 56%, #06b6d4 100%);
 }
 .rz-curtain-panel--a::before {
   content: "";
@@ -2642,28 +2647,39 @@ html body .cinema-toast.show {
     radial-gradient(520px 360px at 12% 92%, rgba(3, 44, 44, .38), transparent 70%);
 }
 
-@keyframes rzCurtainIn {
-  0%   { transform: translate3d(108%, 0, 0) skewX(-7deg); }
-  43%  { transform: translate3d(0, 0, 0) skewX(0deg); }
-  56%  { transform: translate3d(0, 0, 0) skewX(0deg); }
-  100% { transform: translate3d(-108%, 0, 0) skewX(5deg); }
+@keyframes rzArcOpenFront {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  40%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
+  54%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
 }
-@keyframes rzCurtainClose {
-  0%   { transform: translate3d(-108%, 0, 0) skewX(5deg); }
-  38%  { transform: translate3d(0, 0, 0) skewX(0deg); }
-  100% { transform: translate3d(108%, 0, 0) skewX(-7deg); }
+@keyframes rzArcOpenTrail {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  40%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
+  54%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
+}
+@keyframes rzArcCloseFront {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  32%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
+}
+@keyframes rzArcCloseTrail {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  32%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
 }
 .rz-menu-curtain.opening .rz-curtain-panel--a {
-  animation: rzCurtainIn 520ms cubic-bezier(.77, 0, .175, 1) 0ms both !important;
+  animation: rzArcOpenFront 780ms linear 0ms both !important;
 }
 .rz-menu-curtain.opening .rz-curtain-panel--b {
-  animation: rzCurtainIn 600ms cubic-bezier(.77, 0, .175, 1) 85ms both !important;
+  animation: rzArcOpenTrail 780ms linear 0ms both !important;
 }
 .rz-menu-curtain.closing .rz-curtain-panel--a {
-  animation: rzCurtainClose 400ms cubic-bezier(.77, 0, .175, 1) 70ms both !important;
+  animation: rzArcCloseFront 500ms linear 0ms both !important;
 }
 .rz-menu-curtain.closing .rz-curtain-panel--b {
-  animation: rzCurtainClose 440ms cubic-bezier(.77, 0, .175, 1) 35ms both !important;
+  animation: rzArcCloseTrail 500ms linear 0ms both !important;
 }
 
 /* ---------- B. Mobile drawer: dark glass sheet, staged reveal ---------- */
@@ -10581,12 +10597,12 @@ html body .cinema-toast.show {
 
 /* ============================================================
    REZA PANEL — NAV V2 LAYER
-   Two-stage cyan curtain reveal for the mobile corner menu +
-   floating minimal expanding-pill bottom dock (4 tabs).
+   Bounded radial semicircle wave reveal from the mobile corner
+   hamburger + floating minimal expanding-pill bottom dock (4 tabs).
    Only transform / opacity / clip-path / width are animated.
    ============================================================ */
 
-/* ---------- A. Two-stage curtain (first colored layer) ---------- */
+/* ---------- A. Bounded radial semicircle wave (true circular arc from corner button) ---------- */
 .rz-menu-curtain {
   position: fixed;
   inset: 0;
@@ -10595,29 +10611,34 @@ html body .cinema-toast.show {
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
-  contain: strict;
+  contain: layout style;
   will-change: opacity;
+  --rz-cx: calc(100% - 36px);
+  --rz-cy: 38px;
+  --rz-wave-r: 470px;
 }
 .rz-menu-curtain.show { opacity: 1; visibility: visible; }
+.rz-menu-curtain.opening,
+.rz-menu-curtain.closing { filter: drop-shadow(0 0 22px rgba(34, 211, 238, .42)); }
 @media (min-width: 901px) { .rz-menu-curtain { display: none !important; } }
 
 .rz-menu-curtain .rz-curtain-panel {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -8%;
-  width: 116%;
-  transform: translate3d(108%, 0, 0);
-  will-change: transform;
+  inset: 0;
+  clip-path: circle(0px at var(--rz-cx) var(--rz-cy));
+  will-change: clip-path, opacity;
   backface-visibility: hidden;
 }
 .rz-curtain-panel--b {
   z-index: 1;
-  background: linear-gradient(135deg, rgba(207, 250, 254, .96) 0%, rgba(125, 231, 242, .95) 38%, rgba(45, 212, 191, .93) 100%);
+  background:
+    radial-gradient(circle 260px at var(--rz-cx) var(--rz-cy), rgba(240, 253, 255, .98) 0%, rgba(165, 243, 252, .97) 36%, rgba(94, 234, 212, .95) 70%, rgba(34, 211, 238, .93) 100%);
 }
 .rz-curtain-panel--a {
   z-index: 2;
-  background: linear-gradient(135deg, #083b3e 0%, #0f766e 30%, #0d9488 54%, #06b6d4 100%);
+  background:
+    radial-gradient(circle 150px at var(--rz-cx) var(--rz-cy), rgba(165, 243, 252, .40), transparent 74%),
+    linear-gradient(135deg, #062e33 0%, #0f766e 32%, #0d9488 56%, #06b6d4 100%);
 }
 .rz-curtain-panel--a::before {
   content: "";
@@ -10634,28 +10655,39 @@ html body .cinema-toast.show {
     radial-gradient(520px 360px at 12% 92%, rgba(3, 44, 44, .38), transparent 70%);
 }
 
-@keyframes rzCurtainIn {
-  0%   { transform: translate3d(108%, 0, 0) skewX(-7deg); }
-  43%  { transform: translate3d(0, 0, 0) skewX(0deg); }
-  56%  { transform: translate3d(0, 0, 0) skewX(0deg); }
-  100% { transform: translate3d(-108%, 0, 0) skewX(5deg); }
+@keyframes rzArcOpenFront {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  40%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
+  54%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
 }
-@keyframes rzCurtainClose {
-  0%   { transform: translate3d(-108%, 0, 0) skewX(5deg); }
-  38%  { transform: translate3d(0, 0, 0) skewX(0deg); }
-  100% { transform: translate3d(108%, 0, 0) skewX(-7deg); }
+@keyframes rzArcOpenTrail {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  40%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
+  54%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
+}
+@keyframes rzArcCloseFront {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  32%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
+}
+@keyframes rzArcCloseTrail {
+  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  32%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
 }
 .rz-menu-curtain.opening .rz-curtain-panel--a {
-  animation: rzCurtainIn 520ms cubic-bezier(.77, 0, .175, 1) 0ms both !important;
+  animation: rzArcOpenFront 780ms linear 0ms both !important;
 }
 .rz-menu-curtain.opening .rz-curtain-panel--b {
-  animation: rzCurtainIn 600ms cubic-bezier(.77, 0, .175, 1) 85ms both !important;
+  animation: rzArcOpenTrail 780ms linear 0ms both !important;
 }
 .rz-menu-curtain.closing .rz-curtain-panel--a {
-  animation: rzCurtainClose 400ms cubic-bezier(.77, 0, .175, 1) 70ms both !important;
+  animation: rzArcCloseFront 500ms linear 0ms both !important;
 }
 .rz-menu-curtain.closing .rz-curtain-panel--b {
-  animation: rzCurtainClose 440ms cubic-bezier(.77, 0, .175, 1) 35ms both !important;
+  animation: rzArcCloseTrail 500ms linear 0ms both !important;
 }
 
 /* ---------- B. Mobile drawer: dark glass sheet, staged reveal ---------- */
@@ -11005,6 +11037,7 @@ html body .cinema-toast.show {
       curtain.innerHTML = '<span class="rz-curtain-panel rz-curtain-panel--b"></span><span class="rz-curtain-panel rz-curtain-panel--a"></span>';
       document.body.appendChild(curtain);
     }
+    var burger = document.getElementById('hamburgerBtn');
     var wasOpen = drawer.classList.contains('open');
     var closeTimer = 0;
     var openTimer = 0;
@@ -11012,27 +11045,36 @@ html body .cinema-toast.show {
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
       if (openTimer) { clearTimeout(openTimer); openTimer = 0; }
     }
+    function setArcOrigin() {
+      if (!burger) return;
+      var rect = burger.getBoundingClientRect();
+      if (!rect || (!rect.width && !rect.height)) return;
+      curtain.style.setProperty('--rz-cx', Math.round(rect.left + rect.width / 2) + 'px');
+      curtain.style.setProperty('--rz-cy', Math.round(rect.top + rect.height / 2) + 'px');
+    }
     function playOpen() {
       if (reduce) return;
       clearTimers();
+      setArcOrigin();
       curtain.classList.remove('closing', 'opening', 'show');
       void curtain.offsetWidth;
       curtain.classList.add('show', 'opening');
       openTimer = setTimeout(function () {
         curtain.classList.remove('opening', 'show');
         openTimer = 0;
-      }, 760);
+      }, 920);
     }
     function playClose() {
       if (reduce) return;
       clearTimers();
+      setArcOrigin();
       curtain.classList.remove('opening', 'closing', 'show');
       void curtain.offsetWidth;
       curtain.classList.add('show', 'closing');
       closeTimer = setTimeout(function () {
         curtain.classList.remove('closing', 'show');
         closeTimer = 0;
-      }, 580);
+      }, 620);
     }
     function syncCurtain() {
       var open = drawer.classList.contains('open');
