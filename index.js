@@ -2589,159 +2589,179 @@ html body .cinema-toast.show {
 
 /* ============================================================
    REZA PANEL — NAV V2 LAYER
-   Bounded radial semicircle wave reveal from the mobile corner
-   hamburger + floating minimal expanding-pill bottom dock (4 tabs).
+   Persistent semicircular cyan/teal arc menu: the radial wave
+   expands slowly from the mobile corner hamburger and STAYS
+   OPEN as the menu background + floating minimal expanding-pill
+   bottom dock (4 tabs).
    Only transform / opacity / clip-path / width are animated.
    ============================================================ */
 
-/* ---------- A. Bounded radial semicircle wave (true circular arc from corner button) ---------- */
+/* ---------- A. Persistent radial semicircle from the corner button ---------- */
 .rz-menu-curtain {
   position: fixed;
   inset: 0;
-  z-index: 130;
+  z-index: 58;
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
   contain: layout style;
   will-change: opacity;
-  --rz-cx: calc(100% - 36px);
-  --rz-cy: 38px;
-  --rz-wave-r: 470px;
+  transition: opacity .16s ease, visibility 0s linear .16s;
+  --rz-cx: calc(100% - 42px);
+  --rz-cy: 88px;
+  --rz-wave-r: clamp(530px, 146vw, 620px);
+  --rz-rim: 10px;
 }
-.rz-menu-curtain.show { opacity: 1; visibility: visible; }
-.rz-menu-curtain.opening,
-.rz-menu-curtain.closing { filter: drop-shadow(0 0 22px rgba(34, 211, 238, .42)); }
+.rz-menu-curtain.show {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .1s ease, visibility 0s;
+  filter: drop-shadow(0 0 24px rgba(34, 211, 238, .42));
+}
 @media (min-width: 901px) { .rz-menu-curtain { display: none !important; } }
 
 .rz-menu-curtain .rz-curtain-panel {
   position: absolute;
   inset: 0;
   clip-path: circle(0px at var(--rz-cx) var(--rz-cy));
-  will-change: clip-path, opacity;
+  will-change: clip-path;
   backface-visibility: hidden;
+  transition: clip-path 560ms cubic-bezier(.4, 0, .2, 1);
 }
+/* outer aqua rim — leads the main field by --rz-rim as a bright curved edge */
 .rz-curtain-panel--b {
   z-index: 1;
   background:
-    radial-gradient(circle 260px at var(--rz-cx) var(--rz-cy), rgba(240, 253, 255, .98) 0%, rgba(165, 243, 252, .97) 36%, rgba(94, 234, 212, .95) 70%, rgba(34, 211, 238, .93) 100%);
+    radial-gradient(circle 320px at var(--rz-cx) var(--rz-cy), rgba(236, 254, 255, .98) 0%, rgba(103, 232, 249, .96) 44%, rgba(34, 211, 238, .96) 100%);
 }
+/* deep-teal → cyan field: the persistent menu background */
 .rz-curtain-panel--a {
   z-index: 2;
   background:
-    radial-gradient(circle 150px at var(--rz-cx) var(--rz-cy), rgba(165, 243, 252, .40), transparent 74%),
-    linear-gradient(135deg, #062e33 0%, #0f766e 32%, #0d9488 56%, #06b6d4 100%);
+    radial-gradient(circle 250px at var(--rz-cx) var(--rz-cy), rgba(125, 231, 242, .36), transparent 72%),
+    linear-gradient(150deg, #052a2f 0%, #0a4a50 34%, #0c676d 64%, #0b7f96 88%, #0891b2 100%);
 }
 .rz-curtain-panel--a::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: repeating-linear-gradient(112deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 30px);
+  background-image: repeating-linear-gradient(112deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 30px);
 }
 .rz-curtain-panel--a::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(640px 420px at 78% 12%, rgba(255, 255, 255, .20), transparent 62%),
-    radial-gradient(520px 360px at 12% 92%, rgba(3, 44, 44, .38), transparent 70%);
+    radial-gradient(640px 420px at 78% 12%, rgba(255, 255, 255, .14), transparent 60%),
+    radial-gradient(560px 400px at 8% 92%, rgba(2, 30, 33, .45), transparent 72%);
+}
+/* open: slow, graceful reveal — the arc stays open while .show is held */
+.rz-menu-curtain.show .rz-curtain-panel--a {
+  clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy));
+  transition: clip-path 720ms cubic-bezier(.22, 1, .36, 1);
+}
+.rz-menu-curtain.show .rz-curtain-panel--b {
+  clip-path: circle(calc(var(--rz-wave-r) + var(--rz-rim)) at var(--rz-cx) var(--rz-cy));
+  transition: clip-path 720ms cubic-bezier(.22, 1, .36, 1);
+}
+/* closing: after the items fade, the semicircle slowly shrinks back into the × */
+.rz-menu-curtain.show.closing .rz-curtain-panel--a,
+.rz-menu-curtain.show.closing .rz-curtain-panel--b {
+  clip-path: circle(0px at var(--rz-cx) var(--rz-cy));
+  transition: clip-path 560ms cubic-bezier(.4, 0, .2, 1);
+}
+/* while the arc is open the top-bar glass clears so the arc runs behind the × */
+html.rz-menu-open body .cinema-header {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.rz-menu-open body .hamburger-btn.active {
+  background: rgba(6, 44, 50, .5) !important;
+  border-color: rgba(125, 231, 242, .55) !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, .16), 0 0 22px rgba(34, 211, 238, .55) !important;
 }
 
-@keyframes rzArcOpenFront {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  40%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
-  54%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-@keyframes rzArcOpenTrail {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  40%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
-  54%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-@keyframes rzArcCloseFront {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  32%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-@keyframes rzArcCloseTrail {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  32%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-.rz-menu-curtain.opening .rz-curtain-panel--a {
-  animation: rzArcOpenFront 780ms linear 0ms both !important;
-}
-.rz-menu-curtain.opening .rz-curtain-panel--b {
-  animation: rzArcOpenTrail 780ms linear 0ms both !important;
-}
-.rz-menu-curtain.closing .rz-curtain-panel--a {
-  animation: rzArcCloseFront 500ms linear 0ms both !important;
-}
-.rz-menu-curtain.closing .rz-curtain-panel--b {
-  animation: rzArcCloseTrail 500ms linear 0ms both !important;
-}
-
-/* ---------- B. Mobile drawer: dark glass sheet, staged reveal ---------- */
+/* ---------- B. Mobile drawer: transparent layout sitting directly on the arc ---------- */
 @media (max-width: 900px) {
   html body .mobile-drawer {
-    background: linear-gradient(180deg, rgba(14, 22, 35, .96) 0%, rgba(8, 13, 21, .97) 100%) !important;
-    border: 1px solid rgba(125, 231, 242, .16) !important;
-    border-top-color: rgba(125, 231, 242, .08) !important;
-    border-radius: 0 0 18px 18px !important;
-    box-shadow: 0 34px 64px -30px rgba(0, 0, 0, .92), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
-    backdrop-filter: blur(26px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
-    padding: 14px !important;
-    gap: 12px !important;
-    transform: translateY(-10px) scaleY(.94);
-    clip-path: inset(0 0 100% 0 round 0 0 18px 18px);
-    transition:
-      transform .24s cubic-bezier(.4, 0, .2, 1),
-      opacity .16s ease,
-      clip-path .24s cubic-bezier(.4, 0, .2, 1),
-      visibility 0s linear .26s !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 14px 14px 12px !important;
+    gap: 8px !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    visibility: hidden;
+    pointer-events: none !important;
+    transition: visibility 0s linear .18s !important;
   }
   html body .mobile-drawer.open {
-    transform: translateY(0) scaleY(1);
-    clip-path: inset(0 0 0 0 round 0 0 18px 18px);
-    transition:
-      transform .40s cubic-bezier(.22, 1, .36, 1) .16s,
-      opacity .22s ease .16s,
-      clip-path .36s cubic-bezier(.22, 1, .36, 1) .16s,
-      visibility 0s !important;
+    visibility: visible;
+    pointer-events: auto !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transition: visibility 0s !important;
   }
 
-  html body .drawer-nav { gap: 7px !important; }
+  html body .drawer-nav { gap: 6px !important; }
   html body .drawer-nav-item {
     justify-content: flex-start !important;
     gap: 12px !important;
     padding: 0 16px !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    border-radius: 15px !important;
-    background: rgba(255, 255, 255, .035) !important;
-    border: 1px solid rgba(255, 255, 255, .055) !important;
-    color: var(--rk-txt2) !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, .10) !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
+    color: rgba(240, 253, 255, .95) !important;
     font-family: var(--rk-font) !important;
-    font-size: .92rem !important;
+    font-size: .93rem !important;
     font-weight: 600 !important;
     letter-spacing: .01em !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 22px -18px rgba(0, 0, 0, .55) !important;
+    backdrop-filter: blur(6px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(120%) !important;
   }
   html body .drawer-nav-item > span { display: inline !important; }
-  html body .drawer-nav-item .drawer-icon { width: 20px !important; height: 20px !important; flex: 0 0 20px !important; filter: none !important; }
-  html body .drawer-nav-item:hover { background: rgba(255, 255, 255, .065) !important; border-color: rgba(125, 231, 242, .18) !important; color: var(--rk-head) !important; }
+  html body .drawer-nav-item .drawer-icon { width: 20px !important; height: 20px !important; flex: 0 0 20px !important; color: #a5f3fc !important; filter: drop-shadow(0 0 6px rgba(103, 232, 249, .35)) !important; }
+  html body .drawer-nav-item:hover { background: rgba(255, 255, 255, .17) !important; border-color: rgba(165, 243, 252, .42) !important; color: #ffffff !important; }
   html body .drawer-nav-item.active {
-    background: linear-gradient(135deg, rgba(45, 212, 191, .22), rgba(6, 182, 212, .10)) !important;
-    border-color: rgba(94, 234, 212, .42) !important;
-    color: var(--rk-acc2) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 24px -16px rgba(45, 212, 191, .55) !important;
+    background: linear-gradient(135deg, rgba(103, 232, 249, .30), rgba(34, 211, 238, .16)) !important;
+    border-color: rgba(165, 243, 252, .62) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 12px 26px -14px rgba(34, 211, 238, .65) !important;
   }
-  html body .drawer-nav-item.active .drawer-icon { color: var(--rk-acc2) !important; opacity: 1 !important; }
-  html body .drawer-socials { gap: 7px !important; padding-top: 12px !important; border-top: 1px solid rgba(255, 255, 255, .07) !important; }
-  html body .mobile-drawer .drawer-social-link { border-radius: 14px !important; background: rgba(255, 255, 255, .028) !important; border: 1px solid rgba(255, 255, 255, .05) !important; }
+  html body .drawer-nav-item.active .drawer-icon { color: #cffafe !important; opacity: 1 !important; }
+  html body .drawer-socials { gap: 6px !important; padding-top: 8px !important; border-top: 1px solid rgba(255, 255, 255, .18) !important; }
+  html body .mobile-drawer .drawer-socials { border-top-color: transparent !important; transition: border-top-color .28s ease !important; transition-delay: 0s !important; }
+  html body .mobile-drawer.open .drawer-socials { border-top-color: rgba(255, 255, 255, .18) !important; transition-delay: .42s !important; }
+  html body .mobile-drawer .drawer-social-link {
+    padding: 0 14px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    border-radius: 13px !important;
+    background: rgba(2, 30, 35, .32) !important;
+    border: 1px solid rgba(255, 255, 255, .15) !important;
+    color: rgba(240, 253, 255, .95) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(5px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(5px) saturate(120%) !important;
+  }
+  html body .mobile-drawer .drawer-social-link:hover { background: rgba(255, 255, 255, .17) !important; border-color: rgba(165, 243, 252, .42) !important; color: #ffffff !important; }
+  html body .mobile-drawer .drawer-social-link:not(.drawer-logout-link) svg { color: #7dd3fc !important; }
+  html body .mobile-drawer .drawer-logout-link, html body .mobile-drawer .drawer-logout-link:hover { background: rgba(70, 16, 26, .4) !important; border-color: rgba(251, 113, 133, .48) !important; color: #ffe4e6 !important; }
+  html body .mobile-drawer .drawer-logout-link svg { color: #fb7185 !important; }
 
-  /* staggered items: 45ms steps starting at ~180ms (after curtain sweep) */
+  /* staggered items: 45ms steps starting at ~260ms (as the arc nears full open) */
   html body .mobile-drawer .drawer-nav-item,
   html body .mobile-drawer .drawer-social-link {
     transition:
@@ -2754,19 +2774,19 @@ html body .cinema-toast.show {
   }
   html body .mobile-drawer.open .drawer-nav-item,
   html body .mobile-drawer.open .drawer-social-link {
-    transition-duration: .28s, .36s, .22s, .22s, .22s !important;
+    transition-duration: .30s, .40s, .22s, .22s, .22s !important;
     transition-timing-function: ease, cubic-bezier(.22, 1, .36, 1), ease, ease, ease !important;
   }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(1) { transition-delay: .18s, .18s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(2) { transition-delay: .225s, .225s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(3) { transition-delay: .27s, .27s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(4) { transition-delay: .315s, .315s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(1) { transition-delay: .36s, .36s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(2) { transition-delay: .405s, .405s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(3) { transition-delay: .45s, .45s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(1) { transition-delay: .26s, .26s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(2) { transition-delay: .305s, .305s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(3) { transition-delay: .35s, .35s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(4) { transition-delay: .395s, .395s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(1) { transition-delay: .44s, .44s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(2) { transition-delay: .485s, .485s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(3) { transition-delay: .53s, .53s, 0s, 0s, 0s !important; }
 
   .rz-drawer-scrim { transition: opacity .2s ease, visibility 0s linear .22s !important; }
-  .rz-drawer-scrim.show { transition: opacity .3s ease .14s, visibility 0s !important; }
+  .rz-drawer-scrim.show { transition: opacity .3s ease .1s, visibility 0s !important; }
 }
 
 /* ---------- C. Floating minimal expanding-pill bottom dock ---------- */
@@ -2889,11 +2909,15 @@ html body .cinema-toast.show {
   }
 }
 
-/* ---------- D. Reduced motion: no curtain, no staged delays ---------- */
+/* ---------- D. Reduced motion: no arc, plain glass drawer, no staged delays ---------- */
 @media (prefers-reduced-motion: reduce) {
   .rz-menu-curtain { display: none !important; }
   html body .mobile-drawer,
   html body .mobile-drawer.open {
+    background: linear-gradient(180deg, rgba(14, 22, 35, .96) 0%, rgba(8, 13, 21, .97) 100%) !important;
+    border: 1px solid rgba(125, 231, 242, .16) !important;
+    border-radius: 0 0 18px 18px !important;
+    box-shadow: 0 34px 64px -30px rgba(0, 0, 0, .92) !important;
     transition: none !important;
     transform: none !important;
     clip-path: none !important;
@@ -2901,10 +2925,14 @@ html body .cinema-toast.show {
   html body .mobile-drawer .drawer-nav-item,
   html body .mobile-drawer .drawer-social-link,
   html body .mobile-drawer.open .drawer-nav-item:nth-child(n),
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(n) {
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(n),
+  html body .mobile-drawer .drawer-socials,
+  html body .mobile-drawer.open .drawer-socials {
     transition: none !important;
     transition-delay: 0s !important;
   }
+  html body .mobile-drawer .drawer-socials,
+  html body .mobile-drawer.open .drawer-socials { border-top-color: rgba(255, 255, 255, .18) !important; }
   html body .mobile-nav-bar .mob-link,
   html body .mobile-nav-bar .mob-link span,
   html body .mobile-nav-bar .mob-link .mob-icon { transition: none !important; }
@@ -10597,159 +10625,179 @@ html body .cinema-toast.show {
 
 /* ============================================================
    REZA PANEL — NAV V2 LAYER
-   Bounded radial semicircle wave reveal from the mobile corner
-   hamburger + floating minimal expanding-pill bottom dock (4 tabs).
+   Persistent semicircular cyan/teal arc menu: the radial wave
+   expands slowly from the mobile corner hamburger and STAYS
+   OPEN as the menu background + floating minimal expanding-pill
+   bottom dock (4 tabs).
    Only transform / opacity / clip-path / width are animated.
    ============================================================ */
 
-/* ---------- A. Bounded radial semicircle wave (true circular arc from corner button) ---------- */
+/* ---------- A. Persistent radial semicircle from the corner button ---------- */
 .rz-menu-curtain {
   position: fixed;
   inset: 0;
-  z-index: 130;
+  z-index: 58;
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
   contain: layout style;
   will-change: opacity;
-  --rz-cx: calc(100% - 36px);
-  --rz-cy: 38px;
-  --rz-wave-r: 470px;
+  transition: opacity .16s ease, visibility 0s linear .16s;
+  --rz-cx: calc(100% - 42px);
+  --rz-cy: 88px;
+  --rz-wave-r: clamp(530px, 146vw, 620px);
+  --rz-rim: 10px;
 }
-.rz-menu-curtain.show { opacity: 1; visibility: visible; }
-.rz-menu-curtain.opening,
-.rz-menu-curtain.closing { filter: drop-shadow(0 0 22px rgba(34, 211, 238, .42)); }
+.rz-menu-curtain.show {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .1s ease, visibility 0s;
+  filter: drop-shadow(0 0 24px rgba(34, 211, 238, .42));
+}
 @media (min-width: 901px) { .rz-menu-curtain { display: none !important; } }
 
 .rz-menu-curtain .rz-curtain-panel {
   position: absolute;
   inset: 0;
   clip-path: circle(0px at var(--rz-cx) var(--rz-cy));
-  will-change: clip-path, opacity;
+  will-change: clip-path;
   backface-visibility: hidden;
+  transition: clip-path 560ms cubic-bezier(.4, 0, .2, 1);
 }
+/* outer aqua rim — leads the main field by --rz-rim as a bright curved edge */
 .rz-curtain-panel--b {
   z-index: 1;
   background:
-    radial-gradient(circle 260px at var(--rz-cx) var(--rz-cy), rgba(240, 253, 255, .98) 0%, rgba(165, 243, 252, .97) 36%, rgba(94, 234, 212, .95) 70%, rgba(34, 211, 238, .93) 100%);
+    radial-gradient(circle 320px at var(--rz-cx) var(--rz-cy), rgba(236, 254, 255, .98) 0%, rgba(103, 232, 249, .96) 44%, rgba(34, 211, 238, .96) 100%);
 }
+/* deep-teal → cyan field: the persistent menu background */
 .rz-curtain-panel--a {
   z-index: 2;
   background:
-    radial-gradient(circle 150px at var(--rz-cx) var(--rz-cy), rgba(165, 243, 252, .40), transparent 74%),
-    linear-gradient(135deg, #062e33 0%, #0f766e 32%, #0d9488 56%, #06b6d4 100%);
+    radial-gradient(circle 250px at var(--rz-cx) var(--rz-cy), rgba(125, 231, 242, .36), transparent 72%),
+    linear-gradient(150deg, #052a2f 0%, #0a4a50 34%, #0c676d 64%, #0b7f96 88%, #0891b2 100%);
 }
 .rz-curtain-panel--a::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: repeating-linear-gradient(112deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 30px);
+  background-image: repeating-linear-gradient(112deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 30px);
 }
 .rz-curtain-panel--a::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(640px 420px at 78% 12%, rgba(255, 255, 255, .20), transparent 62%),
-    radial-gradient(520px 360px at 12% 92%, rgba(3, 44, 44, .38), transparent 70%);
+    radial-gradient(640px 420px at 78% 12%, rgba(255, 255, 255, .14), transparent 60%),
+    radial-gradient(560px 400px at 8% 92%, rgba(2, 30, 33, .45), transparent 72%);
+}
+/* open: slow, graceful reveal — the arc stays open while .show is held */
+.rz-menu-curtain.show .rz-curtain-panel--a {
+  clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy));
+  transition: clip-path 720ms cubic-bezier(.22, 1, .36, 1);
+}
+.rz-menu-curtain.show .rz-curtain-panel--b {
+  clip-path: circle(calc(var(--rz-wave-r) + var(--rz-rim)) at var(--rz-cx) var(--rz-cy));
+  transition: clip-path 720ms cubic-bezier(.22, 1, .36, 1);
+}
+/* closing: after the items fade, the semicircle slowly shrinks back into the × */
+.rz-menu-curtain.show.closing .rz-curtain-panel--a,
+.rz-menu-curtain.show.closing .rz-curtain-panel--b {
+  clip-path: circle(0px at var(--rz-cx) var(--rz-cy));
+  transition: clip-path 560ms cubic-bezier(.4, 0, .2, 1);
+}
+/* while the arc is open the top-bar glass clears so the arc runs behind the × */
+html.rz-menu-open body .cinema-header {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.rz-menu-open body .hamburger-btn.active {
+  background: rgba(6, 44, 50, .5) !important;
+  border-color: rgba(125, 231, 242, .55) !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, .16), 0 0 22px rgba(34, 211, 238, .55) !important;
 }
 
-@keyframes rzArcOpenFront {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  40%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
-  54%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-@keyframes rzArcOpenTrail {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  40%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: linear; }
-  54%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-@keyframes rzArcCloseFront {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  32%  { clip-path: circle(var(--rz-wave-r) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-@keyframes rzArcCloseTrail {
-  0%   { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  32%  { clip-path: circle(calc(var(--rz-wave-r) + 26px) at var(--rz-cx) var(--rz-cy)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  100% { clip-path: circle(0px at var(--rz-cx) var(--rz-cy)); opacity: .92; }
-}
-.rz-menu-curtain.opening .rz-curtain-panel--a {
-  animation: rzArcOpenFront 780ms linear 0ms both !important;
-}
-.rz-menu-curtain.opening .rz-curtain-panel--b {
-  animation: rzArcOpenTrail 780ms linear 0ms both !important;
-}
-.rz-menu-curtain.closing .rz-curtain-panel--a {
-  animation: rzArcCloseFront 500ms linear 0ms both !important;
-}
-.rz-menu-curtain.closing .rz-curtain-panel--b {
-  animation: rzArcCloseTrail 500ms linear 0ms both !important;
-}
-
-/* ---------- B. Mobile drawer: dark glass sheet, staged reveal ---------- */
+/* ---------- B. Mobile drawer: transparent layout sitting directly on the arc ---------- */
 @media (max-width: 900px) {
   html body .mobile-drawer {
-    background: linear-gradient(180deg, rgba(14, 22, 35, .96) 0%, rgba(8, 13, 21, .97) 100%) !important;
-    border: 1px solid rgba(125, 231, 242, .16) !important;
-    border-top-color: rgba(125, 231, 242, .08) !important;
-    border-radius: 0 0 18px 18px !important;
-    box-shadow: 0 34px 64px -30px rgba(0, 0, 0, .92), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
-    backdrop-filter: blur(26px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
-    padding: 14px !important;
-    gap: 12px !important;
-    transform: translateY(-10px) scaleY(.94);
-    clip-path: inset(0 0 100% 0 round 0 0 18px 18px);
-    transition:
-      transform .24s cubic-bezier(.4, 0, .2, 1),
-      opacity .16s ease,
-      clip-path .24s cubic-bezier(.4, 0, .2, 1),
-      visibility 0s linear .26s !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 14px 14px 12px !important;
+    gap: 8px !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    visibility: hidden;
+    pointer-events: none !important;
+    transition: visibility 0s linear .18s !important;
   }
   html body .mobile-drawer.open {
-    transform: translateY(0) scaleY(1);
-    clip-path: inset(0 0 0 0 round 0 0 18px 18px);
-    transition:
-      transform .40s cubic-bezier(.22, 1, .36, 1) .16s,
-      opacity .22s ease .16s,
-      clip-path .36s cubic-bezier(.22, 1, .36, 1) .16s,
-      visibility 0s !important;
+    visibility: visible;
+    pointer-events: auto !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transition: visibility 0s !important;
   }
 
-  html body .drawer-nav { gap: 7px !important; }
+  html body .drawer-nav { gap: 6px !important; }
   html body .drawer-nav-item {
     justify-content: flex-start !important;
     gap: 12px !important;
     padding: 0 16px !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    border-radius: 15px !important;
-    background: rgba(255, 255, 255, .035) !important;
-    border: 1px solid rgba(255, 255, 255, .055) !important;
-    color: var(--rk-txt2) !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, .10) !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
+    color: rgba(240, 253, 255, .95) !important;
     font-family: var(--rk-font) !important;
-    font-size: .92rem !important;
+    font-size: .93rem !important;
     font-weight: 600 !important;
     letter-spacing: .01em !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 22px -18px rgba(0, 0, 0, .55) !important;
+    backdrop-filter: blur(6px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(120%) !important;
   }
   html body .drawer-nav-item > span { display: inline !important; }
-  html body .drawer-nav-item .drawer-icon { width: 20px !important; height: 20px !important; flex: 0 0 20px !important; filter: none !important; }
-  html body .drawer-nav-item:hover { background: rgba(255, 255, 255, .065) !important; border-color: rgba(125, 231, 242, .18) !important; color: var(--rk-head) !important; }
+  html body .drawer-nav-item .drawer-icon { width: 20px !important; height: 20px !important; flex: 0 0 20px !important; color: #a5f3fc !important; filter: drop-shadow(0 0 6px rgba(103, 232, 249, .35)) !important; }
+  html body .drawer-nav-item:hover { background: rgba(255, 255, 255, .17) !important; border-color: rgba(165, 243, 252, .42) !important; color: #ffffff !important; }
   html body .drawer-nav-item.active {
-    background: linear-gradient(135deg, rgba(45, 212, 191, .22), rgba(6, 182, 212, .10)) !important;
-    border-color: rgba(94, 234, 212, .42) !important;
-    color: var(--rk-acc2) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 24px -16px rgba(45, 212, 191, .55) !important;
+    background: linear-gradient(135deg, rgba(103, 232, 249, .30), rgba(34, 211, 238, .16)) !important;
+    border-color: rgba(165, 243, 252, .62) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 12px 26px -14px rgba(34, 211, 238, .65) !important;
   }
-  html body .drawer-nav-item.active .drawer-icon { color: var(--rk-acc2) !important; opacity: 1 !important; }
-  html body .drawer-socials { gap: 7px !important; padding-top: 12px !important; border-top: 1px solid rgba(255, 255, 255, .07) !important; }
-  html body .mobile-drawer .drawer-social-link { border-radius: 14px !important; background: rgba(255, 255, 255, .028) !important; border: 1px solid rgba(255, 255, 255, .05) !important; }
+  html body .drawer-nav-item.active .drawer-icon { color: #cffafe !important; opacity: 1 !important; }
+  html body .drawer-socials { gap: 6px !important; padding-top: 8px !important; border-top: 1px solid rgba(255, 255, 255, .18) !important; }
+  html body .mobile-drawer .drawer-socials { border-top-color: transparent !important; transition: border-top-color .28s ease !important; transition-delay: 0s !important; }
+  html body .mobile-drawer.open .drawer-socials { border-top-color: rgba(255, 255, 255, .18) !important; transition-delay: .42s !important; }
+  html body .mobile-drawer .drawer-social-link {
+    padding: 0 14px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    border-radius: 13px !important;
+    background: rgba(2, 30, 35, .32) !important;
+    border: 1px solid rgba(255, 255, 255, .15) !important;
+    color: rgba(240, 253, 255, .95) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(5px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(5px) saturate(120%) !important;
+  }
+  html body .mobile-drawer .drawer-social-link:hover { background: rgba(255, 255, 255, .17) !important; border-color: rgba(165, 243, 252, .42) !important; color: #ffffff !important; }
+  html body .mobile-drawer .drawer-social-link:not(.drawer-logout-link) svg { color: #7dd3fc !important; }
+  html body .mobile-drawer .drawer-logout-link, html body .mobile-drawer .drawer-logout-link:hover { background: rgba(70, 16, 26, .4) !important; border-color: rgba(251, 113, 133, .48) !important; color: #ffe4e6 !important; }
+  html body .mobile-drawer .drawer-logout-link svg { color: #fb7185 !important; }
 
-  /* staggered items: 45ms steps starting at ~180ms (after curtain sweep) */
+  /* staggered items: 45ms steps starting at ~260ms (as the arc nears full open) */
   html body .mobile-drawer .drawer-nav-item,
   html body .mobile-drawer .drawer-social-link {
     transition:
@@ -10762,19 +10810,19 @@ html body .cinema-toast.show {
   }
   html body .mobile-drawer.open .drawer-nav-item,
   html body .mobile-drawer.open .drawer-social-link {
-    transition-duration: .28s, .36s, .22s, .22s, .22s !important;
+    transition-duration: .30s, .40s, .22s, .22s, .22s !important;
     transition-timing-function: ease, cubic-bezier(.22, 1, .36, 1), ease, ease, ease !important;
   }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(1) { transition-delay: .18s, .18s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(2) { transition-delay: .225s, .225s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(3) { transition-delay: .27s, .27s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-nav-item:nth-child(4) { transition-delay: .315s, .315s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(1) { transition-delay: .36s, .36s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(2) { transition-delay: .405s, .405s, 0s, 0s, 0s !important; }
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(3) { transition-delay: .45s, .45s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(1) { transition-delay: .26s, .26s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(2) { transition-delay: .305s, .305s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(3) { transition-delay: .35s, .35s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-nav-item:nth-child(4) { transition-delay: .395s, .395s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(1) { transition-delay: .44s, .44s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(2) { transition-delay: .485s, .485s, 0s, 0s, 0s !important; }
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(3) { transition-delay: .53s, .53s, 0s, 0s, 0s !important; }
 
   .rz-drawer-scrim { transition: opacity .2s ease, visibility 0s linear .22s !important; }
-  .rz-drawer-scrim.show { transition: opacity .3s ease .14s, visibility 0s !important; }
+  .rz-drawer-scrim.show { transition: opacity .3s ease .1s, visibility 0s !important; }
 }
 
 /* ---------- C. Floating minimal expanding-pill bottom dock ---------- */
@@ -10897,11 +10945,15 @@ html body .cinema-toast.show {
   }
 }
 
-/* ---------- D. Reduced motion: no curtain, no staged delays ---------- */
+/* ---------- D. Reduced motion: no arc, plain glass drawer, no staged delays ---------- */
 @media (prefers-reduced-motion: reduce) {
   .rz-menu-curtain { display: none !important; }
   html body .mobile-drawer,
   html body .mobile-drawer.open {
+    background: linear-gradient(180deg, rgba(14, 22, 35, .96) 0%, rgba(8, 13, 21, .97) 100%) !important;
+    border: 1px solid rgba(125, 231, 242, .16) !important;
+    border-radius: 0 0 18px 18px !important;
+    box-shadow: 0 34px 64px -30px rgba(0, 0, 0, .92) !important;
     transition: none !important;
     transform: none !important;
     clip-path: none !important;
@@ -10909,10 +10961,14 @@ html body .cinema-toast.show {
   html body .mobile-drawer .drawer-nav-item,
   html body .mobile-drawer .drawer-social-link,
   html body .mobile-drawer.open .drawer-nav-item:nth-child(n),
-  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(n) {
+  html body .mobile-drawer.open .drawer-socials .drawer-social-link:nth-child(n),
+  html body .mobile-drawer .drawer-socials,
+  html body .mobile-drawer.open .drawer-socials {
     transition: none !important;
     transition-delay: 0s !important;
   }
+  html body .mobile-drawer .drawer-socials,
+  html body .mobile-drawer.open .drawer-socials { border-top-color: rgba(255, 255, 255, .18) !important; }
   html body .mobile-nav-bar .mob-link,
   html body .mobile-nav-bar .mob-link span,
   html body .mobile-nav-bar .mob-link .mob-icon { transition: none !important; }
@@ -11038,12 +11094,13 @@ html body .cinema-toast.show {
       document.body.appendChild(curtain);
     }
     var burger = document.getElementById('hamburgerBtn');
+    var root = document.documentElement;
     var wasOpen = drawer.classList.contains('open');
-    var closeTimer = 0;
-    var openTimer = 0;
+    var fadeTimer = 0;
+    var hideTimer = 0;
     function clearTimers() {
-      if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
-      if (openTimer) { clearTimeout(openTimer); openTimer = 0; }
+      if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = 0; }
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = 0; }
     }
     function setArcOrigin() {
       if (!burger) return;
@@ -11056,25 +11113,27 @@ html body .cinema-toast.show {
       if (reduce) return;
       clearTimers();
       setArcOrigin();
-      curtain.classList.remove('closing', 'opening', 'show');
+      root.classList.add('rz-menu-open');
+      curtain.classList.remove('closing');
+      if (curtain.classList.contains('show')) return;
+      curtain.classList.remove('show');
       void curtain.offsetWidth;
-      curtain.classList.add('show', 'opening');
-      openTimer = setTimeout(function () {
-        curtain.classList.remove('opening', 'show');
-        openTimer = 0;
-      }, 920);
+      curtain.classList.add('show');
     }
     function playClose() {
+      root.classList.remove('rz-menu-open');
       if (reduce) return;
       clearTimers();
-      setArcOrigin();
-      curtain.classList.remove('opening', 'closing', 'show');
-      void curtain.offsetWidth;
-      curtain.classList.add('show', 'closing');
-      closeTimer = setTimeout(function () {
-        curtain.classList.remove('closing', 'show');
-        closeTimer = 0;
-      }, 620);
+      curtain.classList.remove('closing');
+      /* items fade out (~140ms) first, then the semicircle slowly shrinks back (~560ms) */
+      fadeTimer = setTimeout(function () {
+        fadeTimer = 0;
+        curtain.classList.add('closing');
+        hideTimer = setTimeout(function () {
+          hideTimer = 0;
+          curtain.classList.remove('show', 'closing');
+        }, 600);
+      }, 140);
     }
     function syncCurtain() {
       var open = drawer.classList.contains('open');
@@ -11086,7 +11145,8 @@ html body .cinema-toast.show {
     try {
       new MutationObserver(syncCurtain).observe(drawer, { attributes: true, attributeFilter: ['class'] });
     } catch (e) {}
-    if (!wasOpen) curtain.classList.remove('show', 'opening', 'closing');
+    if (!wasOpen) { curtain.classList.remove('show', 'closing'); root.classList.remove('rz-menu-open'); }
+    if (reduce) root.classList.remove('rz-menu-open');
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initNavCurtain, { once: true });
