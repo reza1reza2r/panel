@@ -5192,8 +5192,8 @@ function deriveX25519PublicKey(privBase64) {
   }
 }
 
-const DEFAULT_VPN_HOST = '78.154.103.31';
-const DEFAULT_VPN_PORT = 14892;
+const DEFAULT_VPN_HOST = '78.154.103.54';
+const DEFAULT_VPN_PORT = 9301;
 
 class LinkGenerator {
   constructor(config, state, resolvedHost) {
