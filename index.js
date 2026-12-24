@@ -5192,14 +5192,21 @@ function deriveX25519PublicKey(privBase64) {
   }
 }
 
+const DEFAULT_VPN_HOST = '78.154.103.31';
+const DEFAULT_VPN_PORT = 14892;
+
 class LinkGenerator {
   constructor(config, state, resolvedHost) {
     this.config = config;
     this.state = state;
-    this.host = config.forceHost || resolvedHost || config.domain || '127.0.0.1';
+    // Generated VPN configs always point at the public VPN endpoint (IP:port), not at the panel /
+    // subscription host the visitor used (e.g. rezapanel.freesrv.com). The request host stays in
+    // use for panel, API and subscription URLs via getRequestHost().
+    this.host = normalizeHost(process.env.VPN_HOST || '') || normalizeHost(config.forceHost || '') || DEFAULT_VPN_HOST;
     // BK_FIX2_APPLIED
     const bkOnRailway = bkOnEdgeHost(); // Replit or Railway: only HTTPS on 443 is public
-    this.port = parseInt(process.env.LINK_PORT || '', 10) || (bkOnRailway ? 443 : config.publicPort);
+    const vpnPort = parseInt(process.env.VPN_PORT || process.env.LINK_PORT || '', 10);
+    this.port = (vpnPort > 0 && vpnPort <= 65535) ? vpnPort : DEFAULT_VPN_PORT;
     // Railway's edge only accepts HTTPS on 443 and forwards plain HTTP to $PORT, so on Railway every
     // WS/HTTPUpgrade link is TLS (edge-side) and plain "security=none" links are not generated.
     // LINK_TLS=true|false overrides the detection.
@@ -6033,7 +6040,7 @@ class LinkGenerator {
   generateTrojanGrpcTls() {
     if (!this.config.enable.trojanGrpcTls) return null;
     const name = 't.me/Reza_S86gRPC';
-    const sni = this.config.domain || this.host;
+    const sni = this.tlsOpt.sni;
     const serviceName = this.grpcService;
     const clashProxy = {
       name,
