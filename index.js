@@ -3248,6 +3248,43 @@ const BK_PATHS = {
   grpcService: BK_P.slice(1) + 'grpc'
 };
 const BK_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// BK_USER_STATS: account tag for the panel owner's own UUID (not a BkUsers record).
+const BK_OWNER_TAG = 'owner';
+// Admin sing-box builds compiled with `with_v2ray_api` (the official sing-box releases omit that tag, so they
+// cannot report per-user traffic). Hosted as GitHub release assets of this repo; SHA-256 verified on download.
+const BK_SINGBOX_STATS_RELEASE_TAG = 'sing-box-v2ray-api-1.11.15';
+const BK_SINGBOX_STATS_ASSETS = {
+  'linux-amd64': { file: 'sing-box-1.11.15-linux-amd64-v2ray-api.tar.gz', sha256: 'b00c28ef7c66fbcf9dfaa05a154ac64df064fee271b1be2094baa6fb41e39ab7' },
+  'linux-arm64': { file: 'sing-box-1.11.15-linux-arm64-v2ray-api.tar.gz', sha256: '607f346b8b70683ae10b5b2a4aa491f322fb49f778d44905320f7d4d54b5954e' }
+};
+function bkSingBoxStatsAsset(ver, osType, arch) {
+  const key = `${osType}-${arch}`;
+  const a = BK_SINGBOX_STATS_ASSETS[key];
+  if (!a || String(ver) !== '1.11.15') return null;
+  return {
+    file: a.file,
+    sha256: a.sha256,
+    url: `https://github.com/reza1reza2r/panel/releases/download/${BK_SINGBOX_STATS_RELEASE_TAG}/${a.file}`
+  };
+}
+/** Probe a sing-box binary: version + build tags (used to check for with_v2ray_api stats support). */
+function bkProbeSingBoxBinary(binPath) {
+  try {
+    if (!fs.existsSync(binPath)) return { exists: false, ok: false, version: null, tags: [], hasV2RayApi: false };
+    const r = spawnSync(binPath, ['version'], { encoding: 'utf8', timeout: 10000 });
+    const out = String(r.stdout || '') + String(r.stderr || '');
+    const vm = /sing-box version\s+v?(\d+\.\d+\.\d+)/i.exec(out);
+    const tm = /Tags:\s*([^\r\n]+)/i.exec(out);
+    const tags = tm ? tm[1].split(',').map((s) => s.trim()).filter(Boolean) : [];
+    return { exists: true, ok: r.status === 0 && !!vm, version: vm ? vm[1] : null, tags, hasV2RayApi: tags.includes('with_v2ray_api') };
+  } catch (_) {
+    return { exists: true, ok: false, version: null, tags: [], hasV2RayApi: false };
+  }
+}
+function bkSha256File(filePath) {
+  try { return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex'); }
+  catch (_) { return null; }
+}
 /** Short, non-secret form of a credential for logs. */
 function bkMask(v) { v = String(v || ''); return v ? v.slice(0, 4) + '…' + '(' + v.length + ' chars)' : '(empty)'; }
 /** Shadowsocks 2022 methods need a base64 key of an exact length. */
@@ -3719,6 +3756,12 @@ class StateManager {
     catch (_) { return []; }
   }
 
+  /** Active BkUsers accounts as [{ id, uuid, tag, name }] for per-user engine configs + stats. */
+  getActiveUserAccounts() {
+    try { return (typeof BkUsers !== 'undefined' && BkUsers && BkUsers.activeAccounts) ? BkUsers.activeAccounts() : []; }
+    catch (_) { return []; }
+  }
+
   save() {
     try {
       this.state.updatedAt = new Date().toISOString();
@@ -3860,19 +3903,79 @@ class BinaryManager {
     fs.mkdirSync(this.paths.certDir, { recursive: true });
   }
 
+  _installLinuxSingBoxArchive(archivePath, bin) {
+    const extDir = path.join(this.paths.binDir, `sb_extract_${Date.now()}`);
+    fs.mkdirSync(extDir, { recursive: true });
+    try {
+      const tarRes = spawnSync('tar', ['-xzf', archivePath, '-C', extDir]);
+      if (tarRes.status !== 0) throw new Error(`tar extraction failed: ${tarRes.stderr}`);
+      const files = fs.readdirSync(extDir);
+      let foundBin = null;
+      for (const f of files) {
+        const sub = path.join(extDir, f);
+        if (fs.statSync(sub).isDirectory()) {
+          const candidate = path.join(sub, 'sing-box');
+          if (fs.existsSync(candidate)) { foundBin = candidate; break; }
+        }
+      }
+      if (!foundBin && fs.existsSync(path.join(extDir, 'sing-box'))) foundBin = path.join(extDir, 'sing-box');
+      if (!foundBin) throw new Error('sing-box binary not found in archive');
+      fs.copyFileSync(foundBin, bin);
+      fs.chmodSync(bin, 0o755);
+    } finally {
+      try { fs.rmSync(extDir, { recursive: true, force: true }); } catch {}
+    }
+  }
+
   async ensureSingBox() {
     this.ensureDirectories();
     const bin = this.paths.singboxBin;
+    const ver = this.config.singBoxVersion || '1.11.15';
+    const osType = os.platform() === 'win32' ? 'windows' : 'linux';
+    const statsAsset = (!process.env.SB_URL && process.env.SB_DISABLE_STATS_BIN !== '1')
+      ? bkSingBoxStatsAsset(ver, osType, this.arch.sb) : null;
 
-    // Check if valid executable already exists
+    // Check if a valid executable already exists
+    let existing = null;
     if (fs.existsSync(bin)) {
       try {
         const stat = fs.statSync(bin);
         if (stat.size > 1024 * 1024) {
           if (os.platform() !== 'win32') fs.chmodSync(bin, 0o755);
-          return true;
+          existing = bkProbeSingBoxBinary(bin);
+          if (existing.ok && (existing.hasV2RayApi || !statsAsset)) return true;
         }
       } catch {}
+    }
+
+    // Prefer the stats-enabled build (with_v2ray_api) so per-user usage works for sing-box protocols too.
+    if (statsAsset) {
+      const freeMb = checkDiskSpaceMb(this.paths.binDir);
+      if (freeMb !== null && freeMb < 40) {
+        Logger.warn(`Low disk space (~${freeMb}MB free). sing-box download might fail with ENOSPC.`);
+      }
+      const url = process.env.SB_STATS_URL || statsAsset.url;
+      const archivePath = path.join(this.paths.binDir, statsAsset.file);
+      Logger.step(`Downloading stats-enabled sing-box v${ver} (${osType}-${this.arch.sb})...`);
+      try {
+        await downloadToFile(url, archivePath);
+        if (!process.env.SB_STATS_URL) {
+          const got = bkSha256File(archivePath);
+          if (!got || got !== statsAsset.sha256) throw new Error('SHA-256 mismatch');
+        }
+        if (osType === 'linux') {
+          this._installLinuxSingBoxArchive(archivePath, bin);
+        }
+        try { fs.unlinkSync(archivePath); } catch {}
+        Logger.success('sing-box engine installed with per-user stats support (v2ray_api).');
+        return true;
+      } catch (err) {
+        try { fs.unlinkSync(archivePath); } catch {}
+        Logger.warn(`Stats-enabled sing-box download failed (${err.message}); falling back to the official build (sing-box per-user stats will be off).`);
+        if (existing && existing.ok) return true;
+      }
+    } else if (existing && existing.ok) {
+      return true;
     }
 
     const freeMb = checkDiskSpaceMb(this.paths.binDir);
@@ -3880,8 +3983,6 @@ class BinaryManager {
       Logger.warn(`Low disk space (~${freeMb}MB free). sing-box download might fail with ENOSPC.`);
     }
 
-    const ver = this.config.singBoxVersion || '1.11.15';
-    const osType = os.platform() === 'win32' ? 'windows' : 'linux';
     const ext = osType === 'windows' ? 'zip' : 'tar.gz';
     const tarName = `sing-box-${ver}-${osType}-${this.arch.sb}.${ext}`;
     const url = process.env.SB_URL || `https://github.com/SagerNet/sing-box/releases/download/v${ver}/${tarName}`;
@@ -3893,39 +3994,8 @@ class BinaryManager {
       await downloadToFile(url, archivePath);
 
       if (osType === 'linux') {
-        const extDir = path.join(this.paths.binDir, `sb_extract_${Date.now()}`);
-        fs.mkdirSync(extDir, { recursive: true });
-        const tarRes = spawnSync('tar', ['-xzf', archivePath, '-C', extDir]);
-        if (tarRes.status !== 0) throw new Error(`tar extraction failed: ${tarRes.stderr}`);
-
-        // Locate sing-box inside extracted directory
-        const files = fs.readdirSync(extDir);
-        let foundBin = null;
-        for (const f of files) {
-          const sub = path.join(extDir, f);
-          if (fs.statSync(sub).isDirectory()) {
-            const candidate = path.join(sub, 'sing-box');
-            if (fs.existsSync(candidate)) {
-              foundBin = candidate;
-              break;
-            }
-          }
-        }
-
-        if (!foundBin && fs.existsSync(path.join(extDir, 'sing-box'))) {
-          foundBin = path.join(extDir, 'sing-box');
-        }
-
-        if (!foundBin) throw new Error('sing-box binary not found in archive');
-
-        fs.copyFileSync(foundBin, bin);
-        fs.chmodSync(bin, 0o755);
-
-        // Cleanup
-        try {
-          fs.unlinkSync(archivePath);
-          fs.rmSync(extDir, { recursive: true, force: true });
-        } catch {}
+        this._installLinuxSingBoxArchive(archivePath, bin);
+        try { fs.unlinkSync(archivePath); } catch {}
       }
 
       Logger.success('sing-box engine installed successfully.');
@@ -4161,6 +4231,8 @@ class SingBoxEngine {
     this.paths = config.paths;
     this.stateManager = stateManager;
     this.ports = allocatedPorts;
+    this.statsPort = (allocatedPorts && allocatedPorts.statsSingbox) || (parseInt(process.env.SINGBOX_STATS_PORT, 10) || null);
+    this.statsSupported = false;
     this.process = null;
   }
 
@@ -4506,27 +4578,28 @@ class SingBoxEngine {
     }
 
     // BK_USERS_APPLIED: add enabled, non-expired user UUIDs to every uuid/password inbound.
+    // BK_USER_STATS: each user entry carries a stable `name` (the BkUsers id; owner = BK_OWNER_TAG) so the
+    // sing-box v2ray_api StatsService reports user>>>TAG>>>traffic>>>uplink|downlink per account.
+    const ownerTag = BK_OWNER_TAG;
+    const accounts = (this.stateManager && typeof this.stateManager.getActiveUserAccounts === 'function')
+      ? this.stateManager.getActiveUserAccounts().filter((a) => a && a.uuid && a.tag && a.uuid !== state.uuid) : [];
     try {
-      const extraUuids = (this.stateManager && typeof this.stateManager.getActiveUserUuids === 'function')
-        ? this.stateManager.getActiveUserUuids().filter((u) => u && u !== state.uuid) : [];
-      if (extraUuids.length) {
-        for (const ib of inbounds) {
-          if (!Array.isArray(ib.users)) continue;
-          const extraUsers = [];
-          for (const u of ib.users) {
-            if (!u) continue;
-            if (u.uuid === state.uuid) {
-              for (const x of extraUuids) {
-                const copy = { ...u, uuid: x };
-                if (typeof copy.password === 'string' && copy.password === state.uuid) copy.password = x;
-                extraUsers.push(copy);
-              }
-            } else if (typeof u.password === 'string' && u.password === state.uuid) {
-              for (const x of extraUuids) extraUsers.push({ ...u, password: x });
-            }
+      for (const ib of inbounds) {
+        if (!Array.isArray(ib.users)) continue;
+        const nextUsers = [];
+        for (const u of ib.users) {
+          if (!u) continue;
+          const matchesOwner = (u.uuid === state.uuid) || (typeof u.password === 'string' && u.password === state.uuid);
+          if (!matchesOwner) { nextUsers.push(u); continue; }
+          nextUsers.push(Object.assign({}, u, { name: ownerTag }));
+          for (const a of accounts) {
+            const copy = Object.assign({}, u, { name: a.tag });
+            if (u.uuid === state.uuid) copy.uuid = a.uuid;
+            if (typeof u.password === 'string' && u.password === state.uuid) copy.password = a.uuid;
+            nextUsers.push(copy);
           }
-          if (extraUsers.length) ib.users = ib.users.concat(extraUsers);
         }
+        ib.users = nextUsers;
       }
     } catch (_) {}
 
@@ -4566,6 +4639,18 @@ class SingBoxEngine {
           ]
         }
       ];
+    }
+
+    // BK_USER_STATS: sing-box v2ray_api stats server (needs a build compiled with `with_v2ray_api`).
+    if (this.statsSupported && this.statsPort) {
+      const accountTags = [ownerTag].concat(accounts.map((a) => a.tag))
+        .filter((t, i, arr) => !!t && arr.indexOf(t) === i);
+      cfg.experimental = {
+        v2ray_api: {
+          listen: `127.0.0.1:${this.statsPort}`,
+          stats: { enabled: true, users: accountTags }
+        }
+      };
     }
 
     return cfg;
@@ -4637,6 +4722,13 @@ class SingBoxEngine {
     if (!fs.existsSync(this.paths.singboxBin)) {
       Logger.warn('sing-box executable missing. Core engine skipped.');
       return false;
+    }
+
+    // BK_USER_STATS: only stats-enabled builds expose the v2ray_api StatsService.
+    const probe = bkProbeSingBoxBinary(this.paths.singboxBin);
+    this.statsSupported = probe.hasV2RayApi === true;
+    if (!this.statsSupported && this.statsPort) {
+      Logger.warn('sing-box build lacks with_v2ray_api; per-user usage stats for sing-box protocols are disabled.');
     }
 
     // Setup certs
@@ -4738,6 +4830,7 @@ class XrayEngine {
     this.stateManager = stateManager;
     this.ports = (ports && typeof ports === 'object') ? ports : { xhttp: ports };
     this.port = this.ports.xhttp || null;
+    this.statsPort = this.ports.stats || (parseInt(process.env.XRAY_STATS_PORT, 10) || null);
     this.process = null;
   }
 
@@ -4747,9 +4840,13 @@ class XrayEngine {
 
   buildConfig() {
     const state = this.stateManager.state;
-    const extraUuids = (this.stateManager && typeof this.stateManager.getActiveUserUuids === 'function')
-      ? this.stateManager.getActiveUserUuids().filter((u) => u && u !== state.uuid) : [];
-    const xrayClients = [{ id: state.uuid, level: 0 }].concat(extraUuids.map((u) => ({ id: u, level: 0 })));
+    const accounts = (this.stateManager && typeof this.stateManager.getActiveUserAccounts === 'function')
+      ? this.stateManager.getActiveUserAccounts() : [];
+    const extraAccounts = accounts.filter((a) => a && a.uuid && a.tag && a.uuid !== state.uuid);
+    // BK_USER_STATS: every client carries a stable unique email; Xray reports stats as
+    // user>>>email>>>traffic>>>uplink|downlink and the poller maps email back to the BkUsers id.
+    const xrayClients = [{ id: state.uuid, level: 0, email: BK_OWNER_TAG }]
+      .concat(extraAccounts.map((a) => ({ id: a.uuid, level: 0, email: a.tag })));
     const inbounds = [];
     if (this.ports.xhttp) {
       inbounds.push({
@@ -4775,7 +4872,7 @@ class XrayEngine {
         streamSettings: { network: 'ws', security: 'none', wsSettings: { path: BK_PATHS.ssWs } }
       });
     }
-    return {
+    const cfg = {
       log: { loglevel: 'warning' },
       inbounds,
       outbounds: [
@@ -4783,6 +4880,24 @@ class XrayEngine {
         { protocol: 'blackhole', tag: 'block' }
       ]
     };
+    // BK_USER_STATS: per-user StatsService API on a loopback-only dokodemo-door inbound.
+    if (this.statsPort) {
+      inbounds.push({
+        tag: 'api',
+        listen: '127.0.0.1',
+        port: this.statsPort,
+        protocol: 'dokodemo-door',
+        settings: { address: '127.0.0.1' }
+      });
+      cfg.stats = {};
+      cfg.policy = {
+        levels: { '0': { statsUserUplink: true, statsUserDownlink: true } },
+        system: { statsInboundUplink: true, statsInboundDownlink: true }
+      };
+      cfg.api = { tag: 'api', services: ['StatsService'] };
+      cfg.routing = { rules: [{ type: 'field', inboundTag: ['api'], outboundTag: 'api' }] };
+    }
+    return cfg;
   }
 
   start() {
@@ -4842,7 +4957,7 @@ class XrayEngine {
 
   _probe() {
     setTimeout(() => {
-      for (const [tag, port] of [['vless-xhttp-in', this.ports.xhttp], ['ss-ws-in', this.ports.ssWs]]) {
+      for (const [tag, port] of [['vless-xhttp-in', this.ports.xhttp], ['ss-ws-in', this.ports.ssWs], ['api', this.statsPort]]) {
         if (!port) continue;
         const sock = net.connect(port, '127.0.0.1');
         sock.setTimeout(3000);
@@ -7034,11 +7149,7 @@ const BK_SUB_PORTAL_HTML = `<!doctype html>
           <button type="button" data-period="week" data-i18n="week">هفته</button>
         </div>
       </div>
-      <div class="chart-empty">
-        <span class="ce-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h15M7 16v-4.5M12 16V7.5M17 16v-7"/></svg></span>
-        <b data-i18n="usageEmptyTitle">داده‌ای برای نمایش نیست</b>
-        <span data-i18n="usageEmptyBody">به‌محض اتصال آمار مصرف هر کاربر به Xray Stats API، مصرف واقعی همین‌جا نمایش داده می‌شود.</span>
-      </div>
+      __BK_USAGE_HTML__
     </article>
   </section>
 
@@ -7212,6 +7323,14 @@ function bkSubFmtNumFa(n) {
   try { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(Number(n)); }
   catch (_) { return String(n); }
 }
+function bkSubFmtBytes(n) {
+  n = Math.max(0, Number(n) || 0);
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  const v = i === 0 ? Math.round(n) : Math.round(n * 100) / 100;
+  return bkSubFmtNumFa(v) + ' ' + units[i];
+}
 function bkSubFmtDateFa(iso) {
   if (!iso) return '—';
   try {
@@ -7284,11 +7403,30 @@ function bkRenderSubPortal(model) {
     '__BK_STAT_PROTOCOLS_TITLE__': esc(model.protocols.list.join(' · ') || '—'),
     '__BK_STAT_PROTOCOLS_CLASS__': fa.protocols.length > 11 ? 'sm' : '',
     '__BK_CONFIGS_HTML__': configsHtml,
+    '__BK_USAGE_HTML__': bkSubUsageHtml(model.usage),
     '__BK_CSS__': bkSubPortalTokens().css,
     '__BK_JSON__': bkSubJson(model.payload),
     '__BK_SCRIPT__': BK_SUB_QR_LIB + '\n' + BK_SUB_APP_JS
   };
   return bkSubFillTemplate(BK_SUB_PORTAL_HTML, tokens);
+}
+function bkSubUsageHtml(usage) {
+  const esc = bkSubEsc;
+  const u = usage || {};
+  if (!(Number(u.usedBytes) > 0)) {
+    return '<div class="chart-empty">' +
+      '<span class="ce-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h15M7 16v-4.5M12 16V7.5M17 16v-7"/></svg></span>' +
+      '<b data-i18n="usageEmptyTitle">داده‌ای برای نمایش نیست</b>' +
+      '<span data-i18n="usageEmptyBody">به‌محض اتصال آمار مصرف هر کاربر به Xray Stats API، مصرف واقعی همین‌جا نمایش داده می‌شود.</span>' +
+    '</div>';
+  }
+  const row = (label, val, bold) => '<div style="display:flex;justify-content:space-between;gap:12px;font-size:' + (bold ? '13px' : '12px') + ';' + (bold ? 'font-weight:700;' : 'opacity:.82;') + '"><span>' + label + '</span><span dir="ltr">' + esc(bkSubFmtBytes(val)) + '</span></div>';
+  return '<div class="usage-real" style="display:grid;gap:8px;padding:14px 4px 4px">' +
+    row('مصرف واقعی', u.usedBytes, true) +
+    row('آپلود', u.usedUpBytes, false) +
+    row('دانلود', u.usedDownBytes, false) +
+    (u.lastUsedAt ? '<div style="font-size:11px;opacity:.65">آخرین به‌روزرسانی: ' + esc(bkSubFmtDateFa(u.lastUsedAt)) + '</div>' : '') +
+  '</div>';
 }
 function bkRenderSubStatus(opts) {
   const esc = bkSubEsc;
@@ -7356,6 +7494,9 @@ function bkSubBuildModel(user, nodes, opts) {
     : '—';
   const quotaGB = (user.quotaGB === undefined ? null : user.quotaGB);
   const quotaFa = (quotaGB === null || quotaGB === undefined || Number(quotaGB) <= 0) ? 'نامحدود' : (bkSubFmtNumFa(quotaGB) + ' گیگابایت');
+  // BK_USER_STATS: real usage from the engine stats poller (BkUsers.getTraffic).
+  const usageRaw = (typeof BkUsers !== 'undefined' && BkUsers && BkUsers.getTraffic) ? BkUsers.getTraffic(user) : { usedUpBytes: 0, usedDownBytes: 0, usedBytes: 0, lastUsedAt: null };
+  const usage = { usedUpBytes: usageRaw.usedUpBytes || 0, usedDownBytes: usageRaw.usedDownBytes || 0, usedBytes: usageRaw.usedBytes || 0, lastUsedAt: usageRaw.lastUsedAt || null };
   const daysFa = (expiresAt && daysLeft !== null) ? (bkSubFmtNumFa(Math.max(1, daysLeft)) + ' روز') : 'نامحدود';
   const countFa = bkSubFmtNumFa(configs.length) + ' کانفیگ';
   const statusFa = status === 'active' ? 'فعال' : (status === 'expired' ? 'منقضی' : (status === 'disabled' ? 'غیرفعال' : 'نامشخص'));
@@ -7385,7 +7526,11 @@ function bkSubBuildModel(user, nodes, opts) {
       updatedAt: updatedAt || null,
       expiresAt: expiresAt || null,
       quotaGB: (quotaGB === undefined ? null : quotaGB),
-      note: String(user.note || '')
+      note: String(user.note || ''),
+      usedUpBytes: usage.usedUpBytes,
+      usedDownBytes: usage.usedDownBytes,
+      usedBytes: usage.usedBytes,
+      lastUsedAt: usage.lastUsedAt
     },
     configs: configs.map((c) => ({ name: c.name, label: c.label, type: c.type, proto: c.proto, uri: c.uri })),
     protocols: { list: protos, summaryFa: protoSummaryFa, summaryEn: protoSummaryEn }
@@ -7393,6 +7538,7 @@ function bkSubBuildModel(user, nodes, opts) {
   return {
     brandRaw, brandUpper, channelUrl, subUrl, status,
     user: payload.user,
+    usage,
     configs,
     protocols: { list: protos, summaryFa: protoSummaryFa, summaryEn: protoSummaryEn },
     fa,
@@ -11222,6 +11368,18 @@ html.rz-menu-open body .hamburger-btn.active {
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true, summary: BkUsers.summary() });
   });
+  app.post(`/${panelPath}/api/users/:id/reset-traffic`, bkSessionOnly, bkSameOrigin, (req, res) => {
+    const user = BkUsers.get(req.params.id);
+    if (!user) return res.status(404).json({ ok: false, error: 'user not found' });
+    BkUsers.resetTraffic(user.id);
+    Logger.info(`Traffic counter reset for user ${user.name} (${user.id}).`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      user: BkUsers.list({ origin: bkUsersOrigin(req), panelPath }).find((u) => u.id === user.id),
+      summary: BkUsers.summary()
+    });
+  });
 
   // Per-user subscription endpoints: GET /${panelPath}/u/:token[/base64|/raw|/clash|/sb|/sb/raw|/sb/base64]
   // Active users get configs with THEIR UUID; disabled/expired return 403; unknown tokens return 404.
@@ -11230,13 +11388,24 @@ html.rz-menu-open body .hamburger-btn.active {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Profile-Update-Interval', '24');
     try {
+      // BK_USER_STATS: real accumulated upload/download for this user (persisted in user-traffic.json).
+      const tr = BkUsers.getTraffic(user);
+      const up = Math.max(0, Math.round(Number(tr.usedUpBytes) || 0));
+      const down = Math.max(0, Math.round(Number(tr.usedDownBytes) || 0));
       const total = (user.quotaGB && Number(user.quotaGB) > 0) ? Math.round(Number(user.quotaGB) * 1024 * 1024 * 1024) : 0;
       const expire = user.expiresAt ? Math.floor(Date.parse(user.expiresAt) / 1000) : 0;
-      res.setHeader('Subscription-Userinfo', `upload=0; download=0; total=${total}; expire=${expire}`);
+      res.setHeader('Subscription-Userinfo', `upload=${up}; download=${down}; total=${total}; expire=${expire}`);
       res.setHeader('X-Subscription-User', encodeURIComponent(String(user.name || '')).slice(0, 120));
     } catch (_) {}
   };
-  const bkUserSubHandler = (req, res) => {
+  const bkUserSubHandler = async (req, res) => {
+    try { await bkUserSubHandlerImpl(req, res); }
+    catch (err) {
+      Logger.warn('Subscription handler error: ' + err.message);
+      if (!res.headersSent) res.status(500).type('text/plain; charset=utf-8').send('Internal error');
+    }
+  };
+  const bkUserSubHandlerImpl = async (req, res) => {
     const token = String(req.params.token || '');
     const user = BkUsers.findByToken(token);
     const rawSub = String(req.params[0] || '').replace(/^\/+/, '').replace(/\/+$/, '').toLowerCase();
@@ -11271,6 +11440,9 @@ html.rz-menu-open body .hamburger-btn.active {
       res.status(403).type('text/plain; charset=utf-8').send(status === 'expired' ? 'Subscription expired' : 'Subscription disabled');
       return;
     }
+    // BK_USER_STATS: a client refreshing its subscription triggers a quick stats poll (10s cooldown,
+    // waits at most ~1.2s) so the header below carries fresh numbers immediately.
+    try { await BkUserStats.pollSoon(10000, 1200); } catch (_) {}
     if (wantsHtml) {
       let portalNodes = [];
       try {
@@ -11578,12 +11750,56 @@ const BkUsers = (() => {
   let file = null;
   let initDir = null;
   let st = { v: 1, users: [] };
+  // BK_USER_STATS: persistent per-account traffic (user-traffic.json in the data directory, atomic + debounced).
+  let trafficFile = null;
+  let traffic = { v: 1, updatedAt: null, users: {} };
+  let trafficDirty = false;
+  let trafficTimer = null;
   const nowIso = () => new Date().toISOString();
   const clone = (u) => ({ ...u });
   const ensure = () => {
     if (!st || typeof st !== 'object') st = { v: 1, users: [] };
     if (!Array.isArray(st.users)) st.users = [];
   };
+  const ensureTraffic = () => {
+    if (!traffic || typeof traffic !== 'object') traffic = { v: 1, updatedAt: null, users: {} };
+    if (!traffic.users || typeof traffic.users !== 'object' || Array.isArray(traffic.users)) traffic.users = {};
+    for (const k of Object.keys(traffic.users)) {
+      const e = traffic.users[k];
+      if (!e || typeof e !== 'object') { delete traffic.users[k]; continue; }
+      e.up = Math.max(0, Math.round(Number(e.up) || 0));
+      e.down = Math.max(0, Math.round(Number(e.down) || 0));
+    }
+  };
+  const trafficSummary = (tag) => {
+    ensureTraffic();
+    const e = traffic.users[tag];
+    const up = Math.max(0, Math.round(Number(e && e.up) || 0));
+    const down = Math.max(0, Math.round(Number(e && e.down) || 0));
+    return { usedUpBytes: up, usedDownBytes: down, usedBytes: up + down, lastUsedAt: (e && e.lastAt) || null };
+  };
+  function saveTraffic(force) {
+    if (!trafficFile) return false;
+    ensureTraffic();
+    if (!force && !trafficDirty) return true;
+    const tmp = trafficFile + '.' + process.pid + '.' + Date.now() + '.tmp';
+    try {
+      fs.mkdirSync(path.dirname(trafficFile), { recursive: true });
+      fs.writeFileSync(tmp, JSON.stringify({ v: 1, updatedAt: nowIso(), users: traffic.users }), 'utf8');
+      fs.renameSync(tmp, trafficFile);
+      trafficDirty = false;
+      return true;
+    } catch (err) {
+      try { fs.unlinkSync(tmp); } catch (_) {}
+      Logger.warn('Could not save user-traffic.json: ' + err.message);
+      return false;
+    }
+  }
+  function scheduleTrafficSave() {
+    if (trafficTimer) return;
+    trafficTimer = setTimeout(() => { trafficTimer = null; saveTraffic(false); }, 3000);
+    if (trafficTimer.unref) trafficTimer.unref();
+  }
   const safeEq = (a, b) => {
     try {
       const ba = Buffer.from(String(a || ''));
@@ -11626,6 +11842,7 @@ const BkUsers = (() => {
   const publicUser = (u, origin, panelPath) => {
     const pp = panelPath || 'reza';
     const base = origin ? String(origin).replace(/\/+$/, '') + '/' + pp + '/u/' + encodeURIComponent(u.token) : '';
+    const tr = trafficSummary(u.id);
     return {
       id: u.id,
       name: u.name,
@@ -11638,6 +11855,10 @@ const BkUsers = (() => {
       quotaGB: (u.quotaGB === undefined ? null : u.quotaGB),
       note: u.note || '',
       status: statusOf(u),
+      usedUpBytes: tr.usedUpBytes,
+      usedDownBytes: tr.usedDownBytes,
+      usedBytes: tr.usedBytes,
+      lastUsedAt: tr.lastUsedAt,
       urls: base ? { sub: base, base64: base + '/base64', raw: base + '/raw', clash: base + '/clash', sb: base + '/sb/raw' } : undefined
     };
   };
@@ -11670,7 +11891,18 @@ const BkUsers = (() => {
       } catch (_) { st = { v: 1, users: [] }; }
       ensure();
       st.users = st.users.filter((u) => u && typeof u === 'object' && u.id && u.uuid && u.token);
+      // BK_USER_STATS: load persisted per-account traffic counters.
+      trafficFile = path.join(dataDir, 'user-traffic.json');
+      try {
+        const rawT = JSON.parse(fs.readFileSync(trafficFile, 'utf8'));
+        if (rawT && rawT.users && typeof rawT.users === 'object' && !Array.isArray(rawT.users)) {
+          traffic = { v: 1, updatedAt: rawT.updatedAt || null, users: rawT.users };
+        } else traffic = { v: 1, updatedAt: null, users: {} };
+      } catch (_) { traffic = { v: 1, updatedAt: null, users: {} }; }
+      ensureTraffic();
+      process.once('exit', () => { try { if (trafficDirty) saveTraffic(true); } catch (_) {} });
       Logger.info('Multi-user store: ' + file + ' (' + st.users.length + ' user' + (st.users.length === 1 ? '' : 's') + ')');
+      Logger.info('User traffic store: ' + trafficFile + ' (' + Object.keys(traffic.users).length + ' account' + (Object.keys(traffic.users).length === 1 ? '' : 's') + ')');
     },
     ready() { return !!file; },
     list(opts = {}) {
@@ -11690,6 +11922,48 @@ const BkUsers = (() => {
         .filter((u) => statusOf(u, now) === 'active' && BK_UUID_RE.test(String(u.uuid || '')))
         .map((u) => String(u.uuid).toLowerCase());
     },
+    /** Active accounts used as engine user entries / stats tags. */
+    activeAccounts() {
+      ensure();
+      const now = Date.now();
+      return st.users
+        .filter((u) => statusOf(u, now) === 'active' && BK_UUID_RE.test(String(u.uuid || '')) && /^[A-Za-z0-9_.-]{1,64}$/.test(String(u.id || '')))
+        .map((u) => ({ id: u.id, uuid: String(u.uuid).toLowerCase(), tag: u.id, name: u.name }));
+    },
+    /** Traffic summary for a user record or id. */
+    getTraffic(userOrId) {
+      const id = typeof userOrId === 'string' ? userOrId : (userOrId && (userOrId.id || userOrId.tag));
+      return id ? trafficSummary(String(id)) : { usedUpBytes: 0, usedDownBytes: 0, usedBytes: 0, lastUsedAt: null };
+    },
+    /** Accumulate traffic polled from the engine stats API (tag = BkUsers id or BK_OWNER_TAG). */
+    addTraffic(tag, upBytes, downBytes) {
+      ensure();
+      ensureTraffic();
+      const t = String(tag || '');
+      if (!t) return false;
+      if (t !== BK_OWNER_TAG && !st.users.some((u) => u.id === t)) return false;
+      const up = Math.max(0, Math.round(Number(upBytes) || 0));
+      const down = Math.max(0, Math.round(Number(downBytes) || 0));
+      if (!up && !down) return true;
+      const e = traffic.users[t] || (traffic.users[t] = { up: 0, down: 0, lastAt: null });
+      e.up += up; e.down += down; e.lastAt = nowIso();
+      trafficDirty = true;
+      scheduleTrafficSave();
+      return true;
+    },
+    /** Reset one user's traffic counter (persisted immediately); does not affect other users. */
+    resetTraffic(id) {
+      ensure();
+      ensureTraffic();
+      const u = st.users.find((x) => x.id === id);
+      if (!u) return null;
+      delete traffic.users[id];
+      trafficDirty = true;
+      saveTraffic(true);
+      return trafficSummary(id);
+    },
+    saveTraffic(force) { return saveTraffic(force !== false); },
+    flushTraffic() { return saveTraffic(true); },
     get(id) { ensure(); const u = st.users.find((x) => x.id === id); return u ? clone(u) : null; },
     findByToken(token) {
       ensure();
@@ -11753,8 +12027,253 @@ const BkUsers = (() => {
       const i = st.users.findIndex((x) => x.id === id);
       if (i < 0) return false;
       st.users.splice(i, 1);
+      ensureTraffic();
+      if (traffic.users[id]) { delete traffic.users[id]; trafficDirty = true; saveTraffic(true); }
       save();
       return true;
+    }
+  };
+})();
+
+// ===== BK_USER_STATS: per-account traffic poller for Xray StatsService and sing-box v2ray_api =====
+// Both engines expose the v2ray.core.app.stats.command.StatsService gRPC API on loopback; we speak the tiny
+// QueryStats unary call directly over Node http2 (no external binary / dependency needed) with reset=true,
+// so every read returns the bytes since the previous poll and zeroes the engine counters.
+const BkUserStats = (() => {
+  const DEFAULT_INTERVAL_MS = 20000;
+  const DEFAULT_COOLDOWN_MS = 10000;
+  let endpoints = [];
+  let timer = null;
+  let initialTimer = null;
+  let polling = false;
+  let started = false;
+  let lastPollAt = 0;
+  let lastPollOk = 0;
+  let lastResult = null;
+  const lastErrLog = {};
+
+  // --- minimal protobuf for v2ray.core.app.stats.command ---
+  function pbVarint(n) {
+    let x = BigInt(Math.max(0, Math.floor(Number(n) || 0)));
+    const out = [];
+    while (x >= 0x80n) { out.push(Number((x & 0x7fn) | 0x80n)); x >>= 7n; }
+    out.push(Number(x));
+    return Buffer.from(out);
+  }
+  function pbBytes(field, buf) {
+    return Buffer.concat([pbVarint((field << 3) | 2), pbVarint(buf.length), buf]);
+  }
+  function pbBool(field, val) {
+    return Buffer.concat([pbVarint(field << 3), pbVarint(val ? 1 : 0)]);
+  }
+  function pbReadVarint(buf, pos) {
+    let r = 0n; let s = 0n;
+    while (pos < buf.length) {
+      const b = buf[pos++];
+      r |= BigInt(b & 0x7f) << s;
+      if (!(b & 0x80)) return [Number(r), pos];
+      s += 7n;
+      if (s > 70n) throw new Error('varint too long');
+    }
+    throw new Error('truncated varint');
+  }
+  function encodeQueryStats(opts = {}) {
+    const parts = [];
+    // Wire-compat note: sing-box (v2ray proto) has repeated patterns=1, regexp=2, reset=3; Xray >= 26.12
+    // has pattern=1 (singular), reset=2. Sending ONE pattern + regexp=true + reset=true works for both:
+    // sing-box sees regexp=true + reset=true; Xray >= 26.12 sees pattern + reset=true (field 3 ignored).
+    for (const p of (opts.patterns || [])) parts.push(pbBytes(1, Buffer.from(String(p), 'utf8')));
+    if (opts.regexp) parts.push(pbBool(2, true));
+    if (opts.reset) parts.push(pbBool(3, true));
+    return Buffer.concat(parts);
+  }
+  function decodeStatsResponse(buf) {
+    const out = [];
+    let pos = 0;
+    while (pos < buf.length) {
+      let tag; [tag, pos] = pbReadVarint(buf, pos);
+      const field = tag >> 3; const wire = tag & 7;
+      if (wire === 2) {
+        let len; [len, pos] = pbReadVarint(buf, pos);
+        const sub = buf.subarray(pos, pos + len); pos += len;
+        if (field === 1) {
+          let sp = 0; let name = ''; let value = 0;
+          while (sp < sub.length) {
+            let t; [t, sp] = pbReadVarint(sub, sp);
+            const f = t >> 3; const w = t & 7;
+            if (w === 2) { let l; [l, sp] = pbReadVarint(sub, sp); const sv = sub.subarray(sp, sp + l); sp += l; if (f === 1) name = sv.toString('utf8'); }
+            else if (w === 0) { let v; [v, sp] = pbReadVarint(sub, sp); if (f === 2) value = v; }
+            else if (w === 1) sp += 8;
+            else if (w === 5) sp += 4;
+            else throw new Error('bad protobuf wire ' + w);
+          }
+          out.push({ name, value });
+        }
+      } else if (wire === 0) { let v; [v, pos] = pbReadVarint(buf, pos); }
+      else if (wire === 1) pos += 8;
+      else if (wire === 5) pos += 4;
+      else throw new Error('bad protobuf wire ' + wire);
+    }
+    return out;
+  }
+  function queryStatsGrpc(port, opts = {}, timeoutMs = 4000) {
+    return new Promise((resolve, reject) => {
+      let client;
+      try { client = http2.connect('http://127.0.0.1:' + port); } catch (err) { reject(err); return; }
+      let settled = false;
+      const done = (fn, arg) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        try { client.close(); } catch (_) {}
+        fn(arg);
+      };
+      const timer = setTimeout(() => done(reject, new Error('timeout')), timeoutMs);
+      if (timer.unref) timer.unref();
+      client.on('error', (err) => done(reject, err));
+      const body = encodeQueryStats(opts);
+      const frame = Buffer.alloc(5 + body.length);
+      frame[0] = 0; frame.writeUInt32BE(body.length, 1); body.copy(frame, 5);
+      let req;
+      try {
+        req = client.request({
+          ':method': 'POST',
+          ':path': '/v2ray.core.app.stats.command.StatsService/QueryStats',
+          'content-type': 'application/grpc',
+          'te': 'trailers'
+        });
+      } catch (err) { done(reject, err); return; }
+      const chunks = [];
+      let grpcStatus = null; let grpcMessage = null;
+      req.on('response', (h) => {
+        if (h['grpc-status'] !== undefined) grpcStatus = String(h['grpc-status']);
+        if (h['grpc-message']) grpcMessage = String(h['grpc-message']);
+      });
+      req.on('trailers', (h) => {
+        if (h['grpc-status'] !== undefined) grpcStatus = String(h['grpc-status']);
+        if (h['grpc-message']) grpcMessage = String(h['grpc-message']);
+      });
+      req.on('data', (c) => chunks.push(c));
+      req.on('error', (err) => done(reject, err));
+      req.on('end', () => {
+        const resp = Buffer.concat(chunks);
+        if (grpcStatus !== null && grpcStatus !== '0') return done(reject, new Error('grpc-status=' + grpcStatus + (grpcMessage ? ' ' + grpcMessage : '')));
+        if (resp.length < 5) return done(reject, new Error('empty grpc response' + (grpcStatus !== null ? ' (status=' + grpcStatus + ')' : '')));
+        const flen = resp.readUInt32BE(1);
+        const pb = resp.subarray(5, 5 + flen);
+        try { done(resolve, decodeStatsResponse(pb)); } catch (err) { done(reject, err); }
+      });
+      req.end(frame);
+    });
+  }
+
+  /** Parse user>>>TAG>>>traffic>>>uplink|downlink rows into Map<tag, {up, down}>. */
+  function parseUserStats(list) {
+    const per = new Map();
+    for (const s of (list || [])) {
+      const m = /^user>>>(.+?)>>>traffic>>>(uplink|downlink)$/.exec(String((s && s.name) || ''));
+      if (!m) continue;
+      const tag = m[1];
+      const v = Math.max(0, Math.round(Number(s && s.value) || 0));
+      if (!v) continue;
+      const e = per.get(tag) || { up: 0, down: 0 };
+      if (m[2] === 'uplink') e.up += v; else e.down += v;
+      per.set(tag, e);
+    }
+    return per;
+  }
+
+  async function pollOnce() {
+    if (polling) return { ok: false, skipped: true };
+    if (!endpoints.length) return { ok: false, skipped: true };
+    polling = true;
+    lastPollAt = Date.now();
+    let okCount = 0;
+    const added = {};
+    try {
+      for (const ep of endpoints) {
+        try {
+          const stats = await queryStatsGrpc(ep.port, { patterns: ['user>>>'], regexp: true, reset: true }, 4000);
+          const per = parseUserStats(stats);
+          for (const [tag, b] of per) {
+            if (BkUsers.addTraffic(tag, b.up, b.down)) {
+              const a = added[tag] || (added[tag] = { up: 0, down: 0 });
+              a.up += b.up; a.down += b.down;
+            }
+          }
+          okCount++;
+          lastPollOk = Date.now();
+          delete lastErrLog[ep.name];
+        } catch (err) {
+          const now = Date.now();
+          if (!lastErrLog[ep.name] || now - lastErrLog[ep.name] > 60000) {
+            lastErrLog[ep.name] = now;
+            Logger.info(`Usage stats: ${ep.name} stats endpoint on 127.0.0.1:${ep.port} not ready (${err.message})`);
+          }
+        }
+      }
+    } finally {
+      polling = false;
+    }
+    lastResult = { at: new Date().toISOString(), okCount, added };
+    return { ok: okCount > 0, okCount, added };
+  }
+
+  function intervalFromEnv(fallback) {
+    const s = Number(process.env.USER_STATS_INTERVAL_SEC);
+    if (!isFinite(s) || s <= 0) return fallback;
+    return Math.max(5000, Math.min(300000, Math.round(s * 1000)));
+  }
+
+  return {
+    start(opts = {}) {
+      this.stop();
+      endpoints = (Array.isArray(opts.endpoints) ? opts.endpoints : [])
+        .filter((e) => e && Number(e.port) > 0)
+        .map((e) => ({ name: String(e.name || 'engine'), port: Number(e.port) }));
+      if (!endpoints.length) {
+        Logger.info('Usage stats: no stats-enabled engine endpoints; per-user usage will stay at zero.');
+        return false;
+      }
+      started = true;
+      const intervalMs = intervalFromEnv(Number(opts.intervalMs) > 0 ? Number(opts.intervalMs) : DEFAULT_INTERVAL_MS);
+      timer = setInterval(() => { pollOnce().catch(() => {}); }, intervalMs);
+      if (timer.unref) timer.unref();
+      initialTimer = setTimeout(() => { pollOnce().catch(() => {}); }, 3000);
+      if (initialTimer.unref) initialTimer.unref();
+      Logger.info(`Usage stats: polling ${endpoints.map((e) => `${e.name}@127.0.0.1:${e.port}`).join(', ')} every ${Math.round(intervalMs / 1000)}s`);
+      return true;
+    },
+    stop() {
+      if (timer) clearInterval(timer);
+      if (initialTimer) clearTimeout(initialTimer);
+      timer = null; initialTimer = null; started = false; endpoints = [];
+    },
+    /** Non-blocking quick poll for subscription refreshes (cooldown avoids hammering the engines). */
+    poke(cooldownMs = DEFAULT_COOLDOWN_MS) {
+      if (!started || polling) return false;
+      if (Date.now() - lastPollAt < cooldownMs) return false;
+      pollOnce().catch(() => {});
+      return true;
+    },
+    /** Quick poll for subscription refreshes; waits at most budgetMs so the header carries fresh numbers. */
+    async pollSoon(cooldownMs = DEFAULT_COOLDOWN_MS, budgetMs = 1200) {
+      if (!started || polling) return false;
+      if (Date.now() - lastPollAt < cooldownMs) return false;
+      const budget = Math.max(0, Number(budgetMs) || 0);
+      await Promise.race([
+        pollOnce().catch(() => {}),
+        new Promise((resolve) => { const t = setTimeout(resolve, budget); if (t.unref) t.unref(); })
+      ]);
+      return true;
+    },
+    pollOnce,
+    queryStatsGrpc,
+    parseUserStats,
+    encodeQueryStats,
+    decodeStatsResponse,
+    status() {
+      return { started, polling, endpoints: endpoints.slice(), lastPollAt, lastPollOk, lastResult };
     }
   };
 })();
@@ -12240,6 +12759,9 @@ async function startGate(userConfig = {}) {
   if (config.enable.socks) allocatedPorts.socks = await allocatePorts();
   if (config.enable.httpProxy) allocatedPorts.httpProxy = await allocatePorts();
   if (config.enable.vlessXhttp) allocatedPorts.xray = await allocatePorts();
+  // BK_USER_STATS: loopback StatsService ports (Xray api inbound + sing-box v2ray_api).
+  allocatedPorts.statsSingbox = parseInt(process.env.SINGBOX_STATS_PORT, 10) || await allocatePorts();
+  allocatedPorts.statsXray = parseInt(process.env.XRAY_STATS_PORT, 10) || await allocatePorts();
 
   // 6. Manage Binaries
   Logger.section('Engines & Binaries');
@@ -12268,7 +12790,7 @@ async function startGate(userConfig = {}) {
   config.xhttpPort = null;
   config.ssWsPort = null;
   if (hasXray && (allocatedPorts.xray || allocatedPorts.ssWs)) {
-    xrayInstance = new XrayEngine(config, stateMgr, { xhttp: allocatedPorts.xray, ssWs: allocatedPorts.ssWs });
+    xrayInstance = new XrayEngine(config, stateMgr, { xhttp: allocatedPorts.xray, ssWs: allocatedPorts.ssWs, stats: allocatedPorts.statsXray });
     if (xrayInstance.start()) {
       config.xhttpPort = allocatedPorts.xray || null;
       config.ssWsPort = allocatedPorts.ssWs || null;
@@ -12277,6 +12799,20 @@ async function startGate(userConfig = {}) {
     }
   } else if (config.enable.vlessXhttp || config.enable.ssWs) {
     Logger.warn('VLESS-XHTTP / Shadowsocks-WS enabled but Xray-core is not available; their links are hidden.');
+  }
+
+  // BK_USER_STATS: poll per-user traffic from whichever stats-enabled engines are running.
+  try {
+    const statEndpoints = [];
+    if (singboxInstance && singboxInstance.process && singboxInstance.statsSupported && singboxInstance.statsPort) {
+      statEndpoints.push({ name: 'sing-box', port: singboxInstance.statsPort });
+    }
+    if (xrayInstance && xrayInstance.process && xrayInstance.statsPort) {
+      statEndpoints.push({ name: 'xray', port: xrayInstance.statsPort });
+    }
+    BkUserStats.start({ endpoints: statEndpoints });
+  } catch (err) {
+    Logger.warn('Usage stats poller failed to start: ' + err.message);
   }
 
   let argoInstance = null;
@@ -12320,11 +12856,13 @@ async function startGate(userConfig = {}) {
   // Graceful shutdown
   const shutdown = () => {
     Logger.info('Stopping Reza Panel...');
+    try { BkUserStats.stop(); } catch (_) {}
     if (singboxInstance) singboxInstance.stop();
     if (xrayInstance) xrayInstance.stop();
     if (argoInstance) argoInstance.stop();
     if (tcpRouter) tcpRouter.stop();
     try { BkTraffic.save(); } catch (_) {}
+    try { BkUsers.flushTraffic(); } catch (_) {}
     process.exit(0);
   };
 
@@ -12356,5 +12894,6 @@ if (require.main === module) {
 
 module.exports = {
   BK_CONFIG,
-  startGate
+  startGate,
+  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, bkSubBuildModel, bkRenderSubPortal, bkProbeSingBoxBinary, bkSingBoxStatsAsset }
 };
