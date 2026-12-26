@@ -833,6 +833,10 @@ html.rzs-on body { color: #e8f6ff !important; }
   --rzs-line: rgba(140, 208, 255, .26);
   --rzs-line2: rgba(160, 220, 255, .5);
   --rzs-glow: rgba(56, 168, 255, .45);
+  --rzs-a-rgb: 56, 168, 255;
+  --rzs-b-rgb: 34, 211, 238;
+  --rzs-px: 0;
+  --rzs-py: 0;
   --rzs-glass: rgba(4, 10, 20, .74);
   --rzs-glass2: rgba(3, 8, 16, .9);
   --rzs-font: 'Inter', 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -876,11 +880,32 @@ html.rzs-on body { color: #e8f6ff !important; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   display: block; pointer-events: none;
 }
-.rzs-nebula { z-index: 0; }
+.rzs-nebula { z-index: 0; transform: translate3d(calc(var(--rzs-px, 0) * -12px), calc(var(--rzs-py, 0) * -8px), 0) scale(1.06); will-change: transform; }
 .rzs-gl { z-index: 2; }
+.rzs-horizon {
+  position: absolute; left: -4%; right: -4%; bottom: -12vh; height: 58vh; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(52% 62% at 50% 100%, rgba(var(--rzs-b-rgb, 34, 211, 238), .22) 0%, rgba(var(--rzs-b-rgb, 34, 211, 238), .08) 34%, rgba(var(--rzs-b-rgb, 34, 211, 238), 0) 68%),
+    linear-gradient(180deg, transparent 36%, rgba(var(--rzs-a-rgb, 56, 168, 255), .05) 68%, rgba(var(--rzs-a-rgb, 56, 168, 255), .15) 100%);
+  transform: translate3d(calc(var(--rzs-px, 0) * -6px), 0, 0);
+  will-change: transform;
+  opacity: .92;
+}
+#rzs-halo {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1;
+  border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 50%, rgba(232, 246, 255, .20) 0%, rgba(var(--rzs-a-rgb, 56, 168, 255), .16) 22%, rgba(var(--rzs-b-rgb, 34, 211, 238), .07) 46%, rgba(var(--rzs-b-rgb, 34, 211, 238), 0) 68%);
+  will-change: transform, opacity;
+}
 #rzs-bloom {
   position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1;
   border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+#rzs-sheen {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; pointer-events: none;
+  opacity: 0; mix-blend-mode: screen; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(245, 252, 255, .68) 0%, rgba(180, 232, 255, .34) 30%, rgba(130, 210, 255, .12) 58%, rgba(130, 210, 255, 0) 100%);
   will-change: transform, opacity;
 }
 .rzs-hole {
@@ -891,18 +916,22 @@ html.rzs-on body { color: #e8f6ff !important; }
   will-change: transform, opacity;
 }
 .rzs-base {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  position: absolute; inset: -3%; z-index: 0; pointer-events: none;
+  transform: translate3d(calc(var(--rzs-px, 0) * -9px), calc(var(--rzs-py, 0) * -6px), 0);
+  will-change: transform;
   background:
-    radial-gradient(60% 50% at 68% 24%, rgba(18, 62, 128, .30), transparent 70%),
-    radial-gradient(55% 48% at 22% 66%, rgba(10, 40, 96, .32), transparent 72%),
-    radial-gradient(70% 60% at 52% 104%, rgba(8, 46, 102, .28), transparent 70%),
+    radial-gradient(60% 50% at 68% 24%, rgba(18, 62, 128, .34), transparent 70%),
+    radial-gradient(55% 48% at 22% 66%, rgba(10, 40, 96, .34), transparent 72%),
+    radial-gradient(70% 60% at 52% 104%, rgba(8, 46, 102, .32), transparent 70%),
+    linear-gradient(116deg, transparent 26%, rgba(20, 70, 130, .10) 46%, rgba(24, 90, 150, .05) 54%, transparent 70%),
     #02050a;
 }
 .rzs-vignette {
   position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background:
-    radial-gradient(120% 96% at 50% 48%, transparent 46%, rgba(1, 3, 7, .42) 82%, rgba(1, 3, 7, .78) 100%),
-    linear-gradient(180deg, rgba(1, 3, 8, .42) 0%, transparent 18%, transparent 78%, rgba(1, 3, 8, .5) 100%);
+    radial-gradient(118% 94% at 50% 48%, transparent 44%, rgba(1, 3, 7, .38) 80%, rgba(1, 3, 7, .84) 100%),
+    linear-gradient(180deg, rgba(1, 3, 8, .5) 0%, transparent 20%, transparent 74%, rgba(1, 3, 8, .58) 100%),
+    radial-gradient(64% 24% at 50% 103%, rgba(var(--rzs-b-rgb, 34, 211, 238), .10), transparent 70%);
 }
 
 /* ---------- PINPOINT CALLOUT PINS + HAIRLINE LEADER LINES ---------- */
@@ -931,46 +960,73 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-pin-line {
   position: absolute; left: 0; top: 0; height: 1px; width: 0;
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, rgba(235, 250, 255, .78), rgba(170, 226, 255, .32));
-  box-shadow: 0 0 6px rgba(130, 205, 255, .35);
+  background: linear-gradient(90deg, rgba(235, 250, 255, .82), rgba(170, 226, 255, .34));
+  box-shadow: 0 0 7px rgba(130, 205, 255, .4);
 }
 .rzs-pin-label {
   position: absolute; left: 0; top: 0;
   pointer-events: auto; cursor: pointer;
-  display: block; padding: 3px 7px 4px; margin: 0;
-  background: rgba(3, 8, 16, .34);
-  border: 0; border-radius: 2px;
-  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  display: grid; grid-template-columns: 15px auto 5px; align-items: center; column-gap: 6px;
+  width: max-content; max-width: 260px;
+  padding: 4px 8px 5px; margin: 0;
+  background: linear-gradient(180deg, rgba(8, 18, 33, .80), rgba(3, 8, 16, .72));
+  border: 1px solid rgba(160, 220, 255, .13); border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 12px 26px -18px rgba(0, 0, 0, .9);
   color: #eef8ff; text-align: left; white-space: nowrap;
-  transition: background .2s ease, color .2s ease;
+  transition: background .22s ease, color .2s ease, border-color .22s ease, box-shadow .25s ease;
   font: inherit;
 }
 .rzs-pin-label:hover, .rzs-pin-label:focus-visible {
-  background: rgba(20, 62, 118, .52); outline: none;
+  background: linear-gradient(180deg, rgba(18, 56, 106, .86), rgba(7, 22, 42, .80));
+  border-color: rgba(190, 236, 255, .38); outline: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 26px -16px rgba(0, 0, 0, .9), 0 0 20px -6px var(--rzs-glow);
 }
+.rzs-pin-ic {
+  width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--rzs-b); filter: drop-shadow(0 0 6px rgba(56, 168, 255, .45));
+}
+.rzs-pin-ic svg { width: 13px; height: 13px; display: block; }
+.rzs-pin-tx { min-width: 0; }
+.rzs-pin-st {
+  width: 5px; height: 5px; border-radius: 50%; justify-self: center;
+  background: #59f0d0; box-shadow: 0 0 8px rgba(89, 240, 208, .9);
+}
+.rzs-pin-st.warn { background: #ffbe6b; box-shadow: 0 0 8px rgba(255, 190, 107, .9); }
+.rzs-pin-st.off { background: #8fa3b8; box-shadow: 0 0 5px rgba(143, 163, 184, .5); }
+.rzs-pin-st.live { background: #9df6ff; box-shadow: 0 0 9px rgba(157, 246, 255, .95);}
 .rzs-pin-label b {
   display: block; font-size: 11.5px; font-weight: 600; letter-spacing: -.005em;
-  text-shadow: 0 0 14px rgba(90, 180, 255, .55); line-height: 1.25;
+  text-shadow: 0 0 14px rgba(90, 180, 255, .55), 0 1px 2px rgba(0, 0, 0, .9); line-height: 1.25;
+  max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .rzs-pin-label small {
-  display: block; margin-top: 3px; padding-top: 2px;
-  border-top: 1px solid rgba(190, 230, 255, .24);
+  display: block; margin-top: 2px; padding-top: 2px;
+  border-top: 1px solid rgba(190, 230, 255, .20);
   font-size: 9px; font-weight: 500; letter-spacing: .02em; line-height: 1.25;
-  color: rgba(214, 238, 255, .66); font-variant-numeric: tabular-nums;
+  color: rgba(214, 238, 255, .72); font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+  max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .rzs-pin.rzs-pin-extra { display: block; }
 @media (max-width: 760px) {
   .rzs-pin.rzs-pin-extra { display: none; }
-  .rzs-pin-label b { font-size: 10px; }
-  .rzs-pin-label small { font-size: 8px; }
-  .rzs-pin-label { padding: 2px 6px 3px; background: rgba(3, 8, 16, .42); }
+  .rzs-pin-label { grid-template-columns: 12px auto 5px; column-gap: 5px; padding: 3px 6px 4px; background: linear-gradient(180deg, rgba(8, 18, 33, .84), rgba(3, 8, 16, .78)); max-width: 210px; }
+  .rzs-pin-ic { width: 12px; height: 12px; }
+  .rzs-pin-ic svg { width: 11px; height: 11px; }
+  .rzs-pin-label b { font-size: 10px; max-width: 150px; }
+  .rzs-pin-label small { font-size: 8px; max-width: 150px; }
 }
 
 /* ---------- TOP LEFT HUD : title + borderless stat rows ---------- */
 .rzs-tl {
   position: absolute; z-index: 20; pointer-events: none;
   left: clamp(16px, 2.3vw, 36px); top: clamp(14px, 2.6vh, 30px);
-  width: 228px;
+  width: 236px;
+}
+.rzs-tl::before {
+  content: ""; position: absolute; left: -14px; top: 2px; bottom: 32px; width: 1px;
+  background: linear-gradient(180deg, rgba(160, 225, 255, .30), rgba(160, 225, 255, .05) 55%, transparent);
+  box-shadow: 0 0 10px rgba(56, 168, 255, .22);
 }
 .rzs-brand {
   display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
@@ -1000,12 +1056,36 @@ html.rzs-on body { color: #e8f6ff !important; }
   color: rgba(186, 226, 255, .42); margin-left: 1px; transform: translateY(1px);
   white-space: nowrap;
 }
-.rzs-stats { display: flex; flex-direction: column; gap: 1px; width: 100%; }
+.rzs-stats { display: flex; flex-direction: column; gap: 0; width: 100%; }
 .rzs-stat {
-  display: grid; grid-template-columns: 12px 1fr auto; align-items: center;
-  column-gap: 4px; font-size: 11.5px; line-height: 1.95;
+  position: relative;
+  display: grid; grid-template-columns: 16px 1fr auto; align-items: center;
+  column-gap: 6px; font-size: 11.5px; line-height: 1.55;
+  padding: 3px 0 4px;
   color: var(--rzs-soft);
 }
+.rzs-stat::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(140, 208, 255, .16), rgba(140, 208, 255, .04) 70%, transparent);
+}
+.rzs-stat:last-child::after { opacity: .45; }
+.rzs-sic {
+  width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--rzs-b); opacity: .95; justify-self: start;
+  filter: drop-shadow(0 0 6px rgba(56, 168, 255, .4));
+}
+.rzs-sic svg { width: 13px; height: 13px; display: block; }
+.rzs-sbar {
+  grid-column: 2 / -1; display: block; height: 2px; margin: 3px 0 0;
+  border-radius: 2px; background: rgba(140, 208, 255, .12); overflow: hidden;
+}
+.rzs-sbar i {
+  display: block; height: 100%; width: 0; border-radius: 2px;
+  background: linear-gradient(90deg, var(--rzs-b), var(--rzs-a));
+  box-shadow: 0 0 8px var(--rzs-glow);
+  transition: width .7s cubic-bezier(.22, 1, .36, 1);
+}
+.rzs-sbar.warn i { background: linear-gradient(90deg, #ffbe6b, #ffd28a); box-shadow: 0 0 8px rgba(255, 190, 107, .5); }
 .rzs-sq {
   width: 4px; height: 4px; border-radius: 1px; background: var(--rzs-ink);
   box-shadow: 0 0 7px var(--rzs-glow); justify-self: center;
@@ -1020,10 +1100,30 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-stat b.rzs-ok { color: #b9f6ff; }
 .rzs-stat b.rzs-warn { color: #ffd28a; }
 .rzs-caption {
-  margin-top: 12px; font-size: 9.5px; letter-spacing: .08em;
+  margin-top: 11px; font-size: 9.5px; letter-spacing: .08em;
   color: var(--rzs-dim); line-height: 1.6; font-variant-numeric: tabular-nums;
+  display: flex; align-items: center;
 }
-.rzs-caption b { font-weight: 500; color: rgba(210, 235, 255, .55); }
+.rzs-caption b { font-weight: 500; color: rgba(210, 235, 255, .55); margin-right: 4px; }
+.rzs-live {
+  display: inline-flex; align-items: center; gap: 5px; margin-right: 8px;
+  font-size: 8.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: #9df6ff; text-shadow: 0 0 10px rgba(89, 240, 208, .4);
+}
+.rzs-live i {
+  width: 5px; height: 5px; border-radius: 50%; background: #59f0d0;
+  box-shadow: 0 0 8px #59f0d0; animation: rzsLive 2.1s ease-in-out infinite;
+}
+.rzs-live-dot {
+  display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%;
+  background: #59f0d0; box-shadow: 0 0 8px #59f0d0;
+  animation: rzsLive 2.1s ease-in-out infinite;
+  vertical-align: 1px;
+}
+@keyframes rzsLive {
+  0%, 100% { opacity: .38; transform: scale(.78); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
 
 /* ---------- TOP RIGHT HUD : outline pills + icon buttons ---------- */
 .rzs-tr {
@@ -1036,33 +1136,36 @@ html.rzs-on body { color: #e8f6ff !important; }
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 30px; padding: 0 13px; border-radius: 999px;
   border: 1px solid rgba(196, 230, 255, .28);
-  background: rgba(6, 14, 26, .34);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(11, 24, 42, .44), rgba(5, 12, 24, .34));
+  -webkit-backdrop-filter: blur(10px) saturate(130%); backdrop-filter: blur(10px) saturate(130%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 24px -18px rgba(0, 0, 0, .9);
   color: #e9f6ff; font-size: 11px; font-weight: 600; letter-spacing: .005em;
   cursor: pointer; white-space: nowrap;
-  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, color .2s ease;
+  transition: border-color .22s ease, background .22s ease, box-shadow .22s ease, color .22s ease, transform .35s cubic-bezier(.22, 1.2, .36, 1);
 }
 .rzs-pill:hover, .rzs-pill:focus-visible {
   border-color: rgba(210, 240, 255, .62);
-  background: rgba(24, 74, 136, .34);
-  box-shadow: 0 0 22px -6px var(--rzs-glow);
+  background: linear-gradient(180deg, rgba(28, 82, 146, .42), rgba(12, 40, 82, .34));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 0 22px -6px var(--rzs-glow);
   outline: none;
 }
-.rzs-pill:active { transform: translateY(.5px); }
+.rzs-pill:active { transform: translateY(.5px) scale(.985); }
 .rzs-pill svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.rzs-pill-ic { display: inline-flex; align-items: center; justify-content: center; color: var(--rzs-b); filter: drop-shadow(0 0 6px rgba(56, 168, 255, .35)); }
 .rzs-pill .rzs-pl-m { display: none; }
 .rzs-icons { display: flex; align-items: center; gap: 6px; margin-left: 2px; }
 .rzs-ic {
   width: 30px; height: 30px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid rgba(196, 230, 255, .2);
-  background: rgba(6, 14, 26, .28);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  color: rgba(220, 242, 255, .8); text-decoration: none; cursor: pointer;
-  transition: border-color .2s ease, color .2s ease, background .2s ease;
+  background: linear-gradient(180deg, rgba(11, 24, 42, .4), rgba(5, 12, 24, .3));
+  -webkit-backdrop-filter: blur(10px) saturate(130%); backdrop-filter: blur(10px) saturate(130%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 22px -18px rgba(0, 0, 0, .9);
+  color: rgba(220, 242, 255, .82); text-decoration: none; cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, background .2s ease, transform .35s cubic-bezier(.22, 1.2, .36, 1), box-shadow .22s ease;
 }
-.rzs-ic:hover, .rzs-ic:focus-visible { border-color: rgba(210, 240, 255, .55); color: #fff; background: rgba(24, 74, 136, .32); outline: none; }
-.rzs-ic svg { width: 14px; height: 14px; }
+.rzs-ic:hover, .rzs-ic:focus-visible { border-color: rgba(210, 240, 255, .55); color: #fff; background: linear-gradient(180deg, rgba(30, 88, 152, .42), rgba(12, 38, 78, .32)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 0 18px -6px var(--rzs-glow); outline: none; transform: translateY(-1px); }
+.rzs-ic svg { width: 15px; height: 15px; }
 
 /* ---------- BOTTOM LEFT HUD : bare text tab bar ---------- */
 .rzs-tabs {
@@ -1077,20 +1180,30 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-tabs::-webkit-scrollbar { display: none; }
 .rzs-tab {
   position: relative; flex: 0 0 auto;
-  background: none; border: 0; padding: 2px 0 5px; margin: 0;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: none; border: 0; padding: 4px 1px 7px; margin: 0;
   color: rgba(206, 230, 250, .52); font-size: 12.5px; font-weight: 500;
   letter-spacing: .005em; cursor: pointer; white-space: nowrap;
-  transition: color .25s ease;
+  transition: color .25s ease, transform .35s cubic-bezier(.22, 1.2, .36, 1);
 }
-.rzs-tab:hover { color: rgba(228, 244, 255, .82); }
+.rzs-tab-ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 17px; height: 17px; opacity: .62; color: inherit;
+  transition: opacity .25s ease, transform .4s cubic-bezier(.2, 1.3, .32, 1), filter .25s ease;
+}
+.rzs-tab-ic svg { width: 16px; height: 16px; display: block; }
+.rzs-tab-lb { display: inline-block; }
+.rzs-tab:hover { color: rgba(228, 244, 255, .82); transform: translateY(-1px); }
+.rzs-tab:hover .rzs-tab-ic { opacity: .92; }
 .rzs-tab::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px;
+  content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 1.5px;
   background: #f4fbff; border-radius: 2px; opacity: 0;
   transform: scaleX(.4); transform-origin: 0 50%;
   transition: opacity .25s ease, transform .35s cubic-bezier(.22, 1, .36, 1);
   box-shadow: 0 0 10px rgba(170, 225, 255, .8);
 }
 .rzs-tab.active { color: #ffffff; font-weight: 600; }
+.rzs-tab.active .rzs-tab-ic { opacity: 1; transform: scale(1.12) translateY(-.5px); filter: drop-shadow(0 0 7px rgba(140, 220, 255, .85)); }
 .rzs-tab.active::after { opacity: 1; transform: scaleX(1); }
 .rzs-tab.rzs-only-m { display: none; }
 .rzs-tab:focus-visible { outline: 1px solid var(--rzs-line2); outline-offset: 3px; border-radius: 2px; }
@@ -1112,17 +1225,20 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-search input::placeholder { color: rgba(190, 222, 248, .38); }
 .rzs-search input:focus { border-color: rgba(220, 245, 255, .65); }
 .rzs-search-ic {
-  position: absolute; left: 2px; top: 50%; width: 14px; height: 14px;
-  transform: translateY(-50%); color: rgba(190, 226, 255, .5); pointer-events: none;
+  position: absolute; left: 1px; top: 50%; width: 15px; height: 15px;
+  transform: translateY(-50%); color: rgba(190, 226, 255, .58); pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(56, 168, 255, .3));
 }
 .rzs-search-ic svg { width: 100%; height: 100%; display: block; }
 #rzs-hole { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #01030a 0%, #01030a 82%, rgba(1, 3, 10, .9) 92%, rgba(1, 3, 10, 0) 100%); box-shadow: 0 0 46px 14px rgba(1, 3, 9, .9); will-change: transform, opacity; }
 .rzs-qres {
   position: absolute; left: 0; right: 0; top: calc(100% + 6px);
   display: none; flex-direction: column;
-  background: var(--rzs-glass); border: 1px solid var(--rzs-line);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  border-radius: 8px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(7, 15, 28, .82), rgba(3, 8, 16, .88));
+  border: 1px solid rgba(160, 220, 255, .22);
+  -webkit-backdrop-filter: blur(18px) saturate(135%); backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 24px 48px -22px rgba(0, 0, 0, .9), 0 0 32px -18px var(--rzs-glow);
+  border-radius: 10px; overflow: hidden;
 }
 .rzs-qres.open { display: flex; }
 .rzs-qres button {
@@ -1130,6 +1246,9 @@ html.rzs-on body { color: #e8f6ff !important; }
   width: 100%; padding: 8px 11px; background: none; border: 0; cursor: pointer;
   color: #eaf7ff; font-size: 11.5px; text-align: left;
 }
+.rzs-qres button > span:first-child { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.rzs-qi { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; color: var(--rzs-b); flex: 0 0 auto; }
+.rzs-qi svg { width: 13px; height: 13px; display: block; }
 .rzs-qres button:hover, .rzs-qres button.hl { background: rgba(38, 104, 176, .28); }
 .rzs-qres button small { color: var(--rzs-mut); font-size: 10px; }
 .rzs-qres .rzs-qempty { padding: 9px 11px; font-size: 11px; color: var(--rzs-mut); }
@@ -1144,27 +1263,47 @@ html.rzs-on body { color: #e8f6ff !important; }
   position: absolute; top: 0; right: 0; bottom: 0; z-index: 50;
   width: min(430px, 94vw);
   display: flex; flex-direction: column;
-  background: linear-gradient(180deg, rgba(6, 13, 25, .9), rgba(3, 7, 14, .95));
-  border-left: 1px solid var(--rzs-line);
-  -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: -44px 0 90px -44px rgba(0, 0, 0, .86), inset 1px 0 0 rgba(180, 232, 255, .06);
+  background:
+    radial-gradient(120% 55% at 0% 0%, rgba(120, 190, 255, .12), transparent 55%),
+    radial-gradient(90% 40% at 100% 100%, rgba(var(--rzs-b-rgb, 34, 211, 238), .07), transparent 62%),
+    linear-gradient(180deg, rgba(7, 15, 29, .86), rgba(3, 7, 14, .95));
+  border-left: 1px solid rgba(160, 220, 255, .28);
+  -webkit-backdrop-filter: blur(26px) saturate(145%); backdrop-filter: blur(26px) saturate(145%);
+  box-shadow: -48px 0 96px -40px rgba(0, 0, 0, .92), -1px 0 26px -12px var(--rzs-glow), inset 1px 0 0 rgba(200, 240, 255, .10), inset 0 1px 0 rgba(255, 255, 255, .08), inset -24px 0 44px -34px rgba(120, 200, 255, .16);
   transform: translateX(104%);
-  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+  transition: transform .56s cubic-bezier(.2, 1.14, .24, 1);
   will-change: transform;
   user-select: text; -webkit-user-select: text;
+}
+.rzs-drawer::before {
+  content: ""; position: absolute; left: 0; top: 12%; bottom: 16%; width: 1px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(200, 242, 255, .55) 35%, rgba(200, 242, 255, .18) 70%, transparent);
+  filter: blur(.2px);
 }
 .rzs-drawer.open { transform: translateX(0); }
 .rzs-dw-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-  padding: 24px 22px 16px;
-  border-bottom: 1px solid rgba(170, 220, 255, .1);
+  padding: 22px 22px 16px;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgba(170, 220, 255, .22), rgba(170, 220, 255, .04)) 1;
   flex: 0 0 auto;
+  position: relative;
 }
+.rzs-dw-headrow { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rzs-dw-ico {
+  width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #e2f7ff;
+  background: linear-gradient(180deg, rgba(40, 122, 204, .32), rgba(8, 22, 42, .55));
+  border: 1px solid rgba(160, 225, 255, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 12px 24px -14px rgba(0, 0, 0, .85), 0 0 20px -8px var(--rzs-glow);
+}
+.rzs-dw-ico svg { width: 18px; height: 18px; display: block; }
 .rzs-dw-kicker {
-  display: block; font-size: 9px; letter-spacing: .26em; text-transform: uppercase;
+  display: inline-flex; align-items: center; font-size: 9px; letter-spacing: .26em; text-transform: uppercase;
   color: var(--rzs-b); margin-bottom: 5px; font-weight: 700;
 }
-.rzs-dw-head h2 { font-size: 23px; font-weight: 600; letter-spacing: -.028em; line-height: 1.1; margin: 0; color: #f4fbff; }
+.rzs-dw-head h2 { font-size: 23px; font-weight: 600; letter-spacing: -.028em; line-height: 1.1; margin: 0; color: #f4fbff; text-shadow: 0 0 22px rgba(110, 195, 255, .22); }
 .rzs-dw-head p { margin: 4px 0 0; font-size: 11px; color: var(--rzs-mut); }
 .rzs-dw-close {
   width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%;
@@ -1188,30 +1327,35 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-mono { font-family: var(--rzs-mono); letter-spacing: .01em; }
 .rzs-stat b, .rzs-umeta b, .rzs-ucard b, .rzs-pitem small, .rzs-pin-label small, .rzs-caption, .rzs-link-box code { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
 .rzs-overline {
+  display: flex; align-items: center; gap: 7px;
   font-size: 9px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
   color: var(--rzs-dim); margin: 18px 0 8px;
 }
+.rzs-overline svg { width: 11px; height: 11px; flex: 0 0 auto; color: var(--rzs-b); opacity: .72; }
 .rzs-overline:first-child { margin-top: 0; }
 .rzs-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   height: 34px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid rgba(196, 230, 255, .26); background: rgba(10, 22, 40, .4);
+  border: 1px solid rgba(196, 230, 255, .26); background: linear-gradient(180deg, rgba(12, 26, 46, .5), rgba(6, 14, 28, .4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 10px 22px -16px rgba(0, 0, 0, .85);
   color: #eaf7ff; font-size: 11.5px; font-weight: 500; cursor: pointer;
-  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .35s cubic-bezier(.22, 1.2, .36, 1);
   white-space: nowrap;
 }
-.rzs-btn:hover, .rzs-btn:focus-visible { border-color: rgba(220, 244, 255, .6); background: rgba(26, 78, 138, .34); outline: none; }
-.rzs-btn svg { width: 13px; height: 13px; }
+.rzs-btn:hover, .rzs-btn:focus-visible { border-color: rgba(220, 244, 255, .6); background: linear-gradient(180deg, rgba(30, 84, 146, .44), rgba(12, 40, 80, .34)); outline: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 20px -8px var(--rzs-glow); }
+.rzs-btn:active { transform: translateY(.5px) scale(.985); }
+.rzs-btn svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.rzs-btn.icon svg { width: 14px; height: 14px; }
 .rzs-btn.primary {
   border-color: rgba(150, 225, 255, .5);
-  background: linear-gradient(180deg, rgba(52, 158, 240, .34), rgba(20, 88, 176, .3));
-  color: #f4fcff; box-shadow: 0 0 24px -8px var(--rzs-glow);
+  background: linear-gradient(180deg, rgba(52, 158, 240, .38), rgba(20, 88, 176, .32));
+  color: #f4fcff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 24px -8px var(--rzs-glow);
 }
-.rzs-btn.primary:hover { border-color: rgba(220, 248, 255, .8); background: linear-gradient(180deg, rgba(72, 178, 255, .45), rgba(26, 100, 198, .38)); }
+.rzs-btn.primary:hover { border-color: rgba(220, 248, 255, .8); background: linear-gradient(180deg, rgba(72, 178, 255, .48), rgba(26, 100, 198, .4)); }
 .rzs-btn.danger { border-color: rgba(255, 150, 160, .32); color: #ffc3c9; }
-.rzs-btn.danger:hover { border-color: rgba(255, 170, 178, .66); background: rgba(130, 30, 46, .32); }
-.rzs-btn.ghost { border-color: transparent; background: transparent; color: var(--rzs-mut); padding: 0 8px; }
-.rzs-btn.ghost:hover { color: #fff; background: rgba(30, 78, 136, .25); }
+.rzs-btn.danger:hover { border-color: rgba(255, 170, 178, .66); background: rgba(130, 30, 46, .34); }
+.rzs-btn.ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--rzs-mut); padding: 0 8px; }
+.rzs-btn.ghost:hover { color: #fff; background: rgba(30, 78, 136, .25); box-shadow: none; }
 .rzs-btn.sm { height: 28px; padding: 0 10px; font-size: 10.5px; }
 .rzs-btn.icon { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
 .rzs-btn[disabled] { opacity: .45; pointer-events: none; }
@@ -1225,15 +1369,19 @@ html.rzs-on body { color: #e8f6ff !important; }
 }
 .rzs-field::placeholder { color: rgba(190, 222, 248, .34); }
 .rzs-field:focus { border-color: rgba(220, 245, 255, .66); }
-.rzs-label { display: block; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--rzs-dim); margin: 14px 0 4px; }
+.rzs-label { display: flex; align-items: center; gap: 6px; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--rzs-dim); margin: 14px 0 4px; }
+.rzs-label svg { width: 11px; height: 11px; color: var(--rzs-b); opacity: .72; }
 .rzs-form-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .rzs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .rzs-chip {
   height: 28px; padding: 0 11px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(190, 226, 255, .2); background: rgba(8, 18, 34, .35);
+  border: 1px solid rgba(190, 226, 255, .2); background: linear-gradient(180deg, rgba(12, 26, 46, .45), rgba(6, 14, 28, .35));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
   color: var(--rzs-soft); font-size: 10.5px; font-weight: 500;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, color .2s ease;
 }
-.rzs-chip.active { border-color: rgba(170, 235, 255, .7); color: #fff; background: rgba(40, 128, 210, .3); box-shadow: 0 0 18px -6px var(--rzs-glow); }
+.rzs-chip:hover { border-color: rgba(190, 230, 255, .45); color: #fff; }
+.rzs-chip.active { border-color: rgba(170, 235, 255, .7); color: #fff; background: rgba(40, 128, 210, .34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 18px -6px var(--rzs-glow); }
 .rzs-err { margin-top: 10px; font-size: 11px; color: #ffb3bb; }
 
 /* user rows */
@@ -1275,13 +1423,15 @@ html.rzs-on body { color: #e8f6ff !important; }
 
 .rzs-meter { height: 3px; border-radius: 3px; background: rgba(150, 200, 255, .13); overflow: hidden; margin: 10px 0 6px; }
 .rzs-meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--rzs-b), var(--rzs-a)); box-shadow: 0 0 10px var(--rzs-glow); border-radius: 3px; }
-.rzs-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 11.5px; margin-top: 10px; }
-.rzs-kv dt { color: var(--rzs-mut); }
+.rzs-kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 11.5px; margin-top: 10px; }
+.rzs-kv dt { color: var(--rzs-mut); display: inline-flex; align-items: center; gap: 6px; }
+.rzs-kv dt svg { width: 11px; height: 11px; color: var(--rzs-b); opacity: .7; }
 .rzs-kv dd { margin: 0; text-align: right; color: #eef8ff; word-break: break-all; }
 .rzs-link-box {
   display: flex; align-items: center; gap: 8px; margin-top: 6px;
-  padding: 9px 10px; border: 1px solid rgba(170, 220, 255, .14); border-radius: 8px;
-  background: rgba(8, 18, 34, .4);
+  padding: 9px 10px; border: 1px solid rgba(170, 220, 255, .16); border-radius: 10px;
+  background: linear-gradient(180deg, rgba(12, 26, 46, .5), rgba(6, 14, 28, .42));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 14px 28px -22px rgba(0, 0, 0, .85);
 }
 .rzs-link-box code {
   flex: 1 1 auto; min-width: 0; font-family: var(--rzs-mono); font-size: 10px;
@@ -1294,22 +1444,33 @@ html.rzs-on body { color: #e8f6ff !important; }
 /* subscription protocol cards */
 .rzs-plist { display: flex; flex-direction: column; }
 .rzs-pitem {
-  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
   padding: 10px 0; border-bottom: 1px solid rgba(170, 220, 255, .08);
 }
+.rzs-pic {
+  width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--rzs-b); opacity: .85; filter: drop-shadow(0 0 6px rgba(56, 168, 255, .35));
+}
+.rzs-pic svg { width: 14px; height: 14px; display: block; }
 .rzs-pitem b { display: block; font-size: 12px; font-weight: 600; letter-spacing: .01em; }
 .rzs-pitem small { display: block; font-size: 9.5px; color: var(--rzs-mut); margin-top: 2px; }
-.rzs-seg { display: inline-flex; align-items: center; gap: 0; border: 1px solid rgba(190, 226, 255, .22); border-radius: 999px; overflow: hidden; }
+.rzs-seg { display: inline-flex; align-items: center; gap: 0; border: 1px solid rgba(190, 226, 255, .22); border-radius: 999px; overflow: hidden; background: rgba(8, 18, 34, .35); }
 .rzs-seg button {
   height: 28px; padding: 0 12px; border: 0; background: transparent; cursor: pointer;
   color: var(--rzs-mut); font-size: 10.5px; font-weight: 600; letter-spacing: .04em;
+  transition: background .2s ease, color .2s ease;
 }
-.rzs-seg button.active { background: rgba(44, 126, 204, .34); color: #fff; }
+.rzs-seg button.active { background: rgba(44, 126, 204, .38); color: #fff; }
 
 /* usage drawer */
-.rzs-usum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rzs-usum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
 .rzs-ucard { padding: 10px 0; }
-.rzs-ucard span { display: block; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--rzs-dim); }
+.rzs-ucard > span, .rzs-uc-h {
+  display: flex !important; align-items: center; gap: 6px;
+  font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--rzs-dim);
+}
+.rzs-uic { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; color: var(--rzs-b); opacity: .85; }
+.rzs-uic svg { width: 12px; height: 12px; display: block; }
 .rzs-ucard b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -.02em; margin-top: 4px; color: #f4fbff; font-variant-numeric: tabular-nums; }
 .rzs-ucard small { display: block; font-size: 9.5px; color: var(--rzs-mut); margin-top: 2px; }
 .rzs-spark { width: 100%; height: 86px; display: block; margin-top: 8px; overflow: visible; }
@@ -1317,6 +1478,8 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-eng span { display: inline-flex; align-items: center; gap: 8px; }
 .rzs-eng i { width: 6px; height: 6px; border-radius: 50%; background: #66798c; }
 .rzs-eng i.on { background: #59f0d0; box-shadow: 0 0 9px rgba(89, 240, 208, .8); }
+.rzs-eic { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; color: var(--rzs-b); opacity: .7; }
+.rzs-eic svg { width: 12px; height: 12px; display: block; }
 .rzs-eng b { font-weight: 500; color: var(--rzs-soft); }
 
 /* ---------- QR MODAL ---------- */
@@ -1328,11 +1491,21 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-modal.open { opacity: 1; pointer-events: auto; }
 .rzs-modal-card {
   width: min(320px, 88vw); padding: 20px; border-radius: 16px;
-  background: linear-gradient(180deg, rgba(8, 16, 30, .92), rgba(4, 9, 18, .96));
-  border: 1px solid var(--rzs-line); box-shadow: 0 40px 90px -34px rgba(0, 0, 0, .9), 0 0 60px -28px var(--rzs-glow);
-  transform: translateY(10px) scale(.97); transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(120, 190, 255, .12), transparent 58%),
+    linear-gradient(180deg, rgba(9, 18, 34, .92), rgba(4, 9, 18, .96));
+  border: 1px solid rgba(160, 220, 255, .26);
+  box-shadow: 0 40px 90px -34px rgba(0, 0, 0, .92), 0 0 60px -28px var(--rzs-glow), inset 0 1px 0 rgba(255, 255, 255, .09);
+  transform: translateY(10px) scale(.97); transition: transform .36s cubic-bezier(.2, 1.2, .3, 1);
 }
 .rzs-modal.open .rzs-modal-card { transform: none; }
+.rzs-modal-head { display: flex; align-items: center; gap: 9px; margin-bottom: 3px; }
+.rzs-modal-ic {
+  width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+  color: #e2f7ff; background: linear-gradient(180deg, rgba(40, 122, 204, .32), rgba(8, 22, 42, .55));
+  border: 1px solid rgba(160, 225, 255, .24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 18px -8px var(--rzs-glow);
+}
+.rzs-modal-ic svg { width: 15px; height: 15px; }
 .rzs-modal-card h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; letter-spacing: -.015em; }
 .rzs-modal-card p { margin: 0 0 12px; font-size: 10.5px; color: var(--rzs-mut); word-break: break-all; }
 .rzs-qr-plate { background: #eef9ff; padding: 10px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
@@ -1345,11 +1518,11 @@ html.rzs-on body { color: #e8f6ff !important; }
   position: absolute; left: 50%; bottom: 24px; z-index: 80;
   transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
   padding: 9px 16px; border-radius: 999px;
-  background: rgba(5, 12, 24, .82); border: 1px solid var(--rzs-line);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  background: linear-gradient(180deg, rgba(9, 19, 35, .86), rgba(5, 12, 24, .86)); border: 1px solid rgba(160, 220, 255, .24);
+  -webkit-backdrop-filter: blur(14px) saturate(135%); backdrop-filter: blur(14px) saturate(135%);
   font-size: 11.5px; color: #f0faff; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
-  transition: opacity .3s ease, transform .3s ease;
-  box-shadow: 0 12px 40px -16px rgba(0, 0, 0, .8), 0 0 30px -14px var(--rzs-glow);
+  transition: opacity .3s ease, transform .36s cubic-bezier(.2, 1.2, .3, 1);
+  box-shadow: 0 14px 40px -16px rgba(0, 0, 0, .85), 0 0 30px -14px var(--rzs-glow), inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 .rzs-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .rzs-toast b { color: var(--rzs-b); font-weight: 600; margin-right: 4px; }
@@ -1423,35 +1596,47 @@ html.rzs-on body { color: #e8f6ff !important; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 760px) {
-  .rzs-tl { width: 176px; left: 16px; top: 14px; }
+  .rzs-tl { width: 178px; left: 16px; top: 14px; }
+  .rzs-tl::before { display: none; }
   .rzs-brand { margin-bottom: 9px; gap: 8px; }
   .rzs-brand-mark { width: 9px; height: 9px; flex-basis: 9px; }
   .rzs-brand-name { font-size: 17px; }
   .rzs-brand-sub { display: none; }
-  .rzs-stat { font-size: 10.5px; line-height: 1.85; }
+  .rzs-stat { font-size: 10.5px; line-height: 1.5; column-gap: 5px; padding: 2px 0 3px; }
   .rzs-stat b { font-size: 10.5px; }
+  .rzs-sic { width: 13px; height: 13px; }
+  .rzs-sic svg { width: 12px; height: 12px; }
+  .rzs-sbar { margin-top: 2px; }
   .rzs-stat.rzs-hide-m { display: none; }
   .rzs-caption { display: none; }
   .rzs-tr { right: 12px; top: 12px; gap: 6px; }
   .rzs-pills { gap: 6px; }
-  .rzs-pill { width: 30px; height: 30px; padding: 0; }
+  .rzs-pill { width: 30px; height: 30px; padding: 0; gap: 0; }
   .rzs-pill .rzs-pl { display: none; }
-  .rzs-pill .rzs-pl-m { display: inline-flex; }
+  .rzs-pill-ic { display: inline-flex; }
   .rzs-icons { gap: 5px; margin-left: 0; }
   .rzs-ic { width: 30px; height: 30px; }
   .rzs-tabs {
-    left: 14px; right: 14px; bottom: 14px; gap: 17px;
-    max-width: none; padding-right: 14px;
-    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, #000 88%, transparent);
+    left: 12px; right: 12px; bottom: 10px; gap: 2px;
+    max-width: none; padding: 4px 0 2px;
+    justify-content: space-between; overflow: visible;
+    -webkit-mask-image: none; mask-image: none;
   }
-  .rzs-tab { font-size: 12px; }
+  .rzs-tabs::-webkit-scrollbar { display: none; }
+  .rzs-tab {
+    flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px 0 6px; font-size: 10px; letter-spacing: .01em;
+  }
+  .rzs-tab-ic { width: 18px; height: 18px; }
+  .rzs-tab-ic svg { width: 17px; height: 17px; }
+  .rzs-tab::after { left: 22%; right: 22%; bottom: 1px; }
   .rzs-tab.rzs-only-m { display: block; }
   .rzs-search { display: none; }
   .rzs-portal-foot { display: none; }
-  .rzs-tabs { max-width: calc(100vw - 28px); }
   .rzs-drawer { width: min(420px, 100vw); }
-  .rzs-dw-head { padding: 18px 18px 13px; }
+  .rzs-dw-head { padding: 16px 18px 13px; }
+  .rzs-dw-ico { width: 34px; height: 34px; flex-basis: 34px; border-radius: 11px; }
+  .rzs-dw-ico svg { width: 16px; height: 16px; }
   .rzs-dw-head h2 { font-size: 19px; }
   .rzs-dw-body { padding: 14px 18px 28px; }
   .rzs-toast { bottom: 66px; }
@@ -1464,12 +1649,13 @@ html.rzs-on body { color: #e8f6ff !important; }
   .rzs-usum { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 390px) {
-  .rzs-tl { width: 160px; }
+  .rzs-tl { width: 162px; }
   .rzs-tr .rzs-ic.tg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rzs-pin-dot::after { animation: none; }
-  .rzs-drawer, .rzs-tab::after, .rzs-modal-card, .rzs-toast { transition-duration: .01ms !important; }
+  .rzs-live i, .rzs-live-dot { animation: none; }
+  .rzs-drawer, .rzs-tab::after, .rzs-modal-card, .rzs-toast, .rzs-tab, .rzs-tab-ic, .rzs-btn, .rzs-pill, .rzs-ic { transition-duration: .01ms !important; }
 }`;
 const RZ_SPACE_JS = `(function () {
   'use strict';
@@ -1539,24 +1725,50 @@ const RZ_SPACE_JS = `(function () {
   /* ============================================================
      icons
      ============================================================ */
+  function _ico(inner, sw) {
+    return '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.7) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
   var IC = {
-    refresh: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 16"/><path d="M20 20v-4h-4"/></svg>',
-    plus: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
-    copy: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H5.7A2.2 2.2 0 0 0 3.5 6.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.3"/></svg>',
-    link: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-    split: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9 4 4M9 9H5M9 9V5M15 15l5 5M15 15h4M15 15v4M15 9l5-5M15 9h4M15 9V5M9 15l-5 5M9 15H5M9 15v4"/></svg>',
-    colors: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="9" cy="9.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.6" cy="8.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.4" cy="14" r="1.3" fill="currentColor" stroke="none"/><circle cx="9.8" cy="14.8" r="1.3" fill="currentColor" stroke="none"/></svg>',
-    reset: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 4"/></svg>',
-    tg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.04 15.47l-.38 5.39c.54 0 .78-.23 1.06-.51l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 5.3c.31-1.44-.52-2.1-1.47-1.74L3.3 10.9c-1.43.56-1.41 1.37-.25 1.73l4.63 1.45L18.44 6.9c.5-.33.96-.15.58.18l-9.98 9.39z"/></svg>',
-    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>',
-    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-    qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M20 17v.01M17 20v.01"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
-    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
-    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+    home: _ico('<path d="M3 10.5 12 3l9 7.5"/><path d="M5.2 9.5V21h13.6V9.5"/><path d="M9.6 21v-5.6h4.8V21"/>'),
+    activity: _ico('<path d="M3 12.6h4.1l2.7-7.4 4.6 13.6 2.6-6.8h4"/>'),
+    users: _ico('<path d="M16 21v-1.8a4 4 0 0 0-4-4H6.4a4 4 0 0 0-4 4V21"/><circle cx="9.2" cy="7.2" r="3.8"/><path d="M21.6 21v-1.8a4 4 0 0 0-3-3.86"/><path d="M15.8 3.3a4 4 0 0 1 0 7.7"/>'),
+    user: _ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+    userplus: _ico('<circle cx="10" cy="8" r="4"/><path d="M3 21a7.5 7.5 0 0 1 13.2-4.9"/><path d="M19 8v6M16 11h6"/>'),
+    orbit: _ico('<circle cx="12" cy="12" r="2.1"/><ellipse cx="12" cy="12" rx="9.2" ry="3.7" transform="rotate(-30 12 12)"/><circle cx="19.2" cy="6.4" r="1.15" fill="currentColor" stroke="none"/>'),
+    globe: _ico('<circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6"/><path d="M12 3.2c2.2 2.4 3.4 5.5 3.4 8.8S14.2 18.4 12 20.8C9.8 18.4 8.6 15.3 8.6 12S9.8 5.6 12 3.2Z"/>'),
+    server: _ico('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h5.5M11 16.5h5.5"/>'),
+    download: _ico('<path d="M12 3.5v11.8"/><path d="M7.4 11.2 12 15.8l4.6-4.6"/><path d="M4 20.2h16"/>'),
+    upload: _ico('<path d="M12 15.8V4"/><path d="M7.4 8.2 12 3.6l4.6 4.6"/><path d="M4 20.2h16"/>'),
+    clock: _ico('<circle cx="12" cy="12" r="8.8"/><path d="M12 7.2V12l3.2 2"/>'),
+    calendar: _ico('<rect x="3.2" y="5" width="17.6" height="15.8" rx="2.2"/><path d="M16 3v4M8 3v4M3.2 10h17.6"/>'),
+    gauge: _ico('<path d="M4.2 18.2a9.6 9.6 0 1 1 15.6 0"/><path d="M12 14.4l4.2-4.4"/><circle cx="12" cy="14.4" r="1.1" fill="currentColor" stroke="none"/>'),
+    zap: _ico('<path d="M13 2.5 4.2 13.8h6.4L10 21.5l8.8-11.3h-6.4L13 2.5Z"/>'),
+    shield: _ico('<path d="M12 3 19 6v5.2c0 4.9-3.1 8.3-7 9.8-3.9-1.5-7-4.9-7-9.8V6l7-3Z"/><path d="m9.1 12 2 2 3.9-4"/>'),
+    layers: _ico('<path d="m12 3 8.8 4.9L12 12.8 3.2 7.9 12 3Z"/><path d="m3.2 12.3 8.8 4.9 8.8-4.9"/><path d="m3.2 16.6 8.8 4.9 8.8-4.9"/>'),
+    sliders: _ico('<path d="M4 6h8M16 6h4M4 12h2.5M10.5 12H20M4 18h9.5M17.5 18H20"/><circle cx="14" cy="6" r="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="15.5" cy="18" r="2"/>'),
+    cpu: _ico('<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx=".8"/><path d="M9.2 3.2v3.3M14.8 3.2v3.3M9.2 17.5v3.3M14.8 17.5v3.3M3.2 9.2h3.3M3.2 14.8h3.3M17.5 9.2h3.3M17.5 14.8h3.3"/>'),
+    power: _ico('<path d="M12 3v8.4"/><path d="M6.6 6.4a7.8 7.8 0 1 0 10.8 0"/>'),
+    check: _ico('<path d="m5 12.6 4.4 4.4L19 6.8"/>'),
+    list: _ico('<path d="M8.2 6h12M8.2 12h12M8.2 18h12"/><path d="M3.6 6h.01M3.6 12h.01M3.6 18h.01"/>'),
+    key: _ico('<circle cx="8" cy="15.4" r="3.8"/><path d="m10.8 12.6 8.8-8.8M16.8 6.6l2 2M14 9.4l1.6 1.6"/>'),
+    info: _ico('<circle cx="12" cy="12" r="8.8"/><path d="M12 11v5.4M12 7.6h.01"/>'),
+    refresh: _ico('<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 16"/><path d="M20 20v-4h-4"/>', 1.8),
+    plus: _ico('<path d="M12 5v14M5 12h14"/>', 1.8),
+    copy: _ico('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H5.7A2.2 2.2 0 0 0 3.5 6.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.3"/>', 1.8),
+    link: _ico('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>', 1.8),
+    split: _ico('<path d="M9 9 4 4M9 9H5M9 9V5M15 15l5 5M15 15h4M15 15v4M15 9l5-5M15 9h4M15 9V5M9 15l-5 5M9 15H5M9 15v4"/>', 1.8),
+    colors: _ico('<circle cx="12" cy="12" r="8.4"/><circle cx="9" cy="9.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.6" cy="8.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.4" cy="14" r="1.3" fill="currentColor" stroke="none"/><circle cx="9.8" cy="14.8" r="1.3" fill="currentColor" stroke="none"/>'),
+    reset: _ico('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 4"/>', 1.8),
+    tg: '<svg class="rzs-pi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.04 15.47l-.38 5.39c.54 0 .78-.23 1.06-.51l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 5.3c.31-1.44-.52-2.1-1.47-1.74L3.3 10.9c-1.43.56-1.41 1.37-.25 1.73l4.63 1.45L18.44 6.9c.5-.33.96-.15.58.18l-9.98 9.39z"/></svg>',
+    logout: _ico('<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 8l4 4-4 4M19 12H9"/>', 1.8),
+    close: _ico('<path d="M6 6l12 12M18 6 6 18"/>', 2),
+    qr: _ico('<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M20 17v.01M17 20v.01"/>', 1.8),
+    edit: _ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 1.8),
+    trash: _ico('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>', 1.8),
+    back: _ico('<path d="M19 12H5M11 6l-6 6 6 6"/>', 1.8),
+    arrow: _ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 1.8),
+    search: _ico('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', 1.8),
+    chev: _ico('<path d="M9 6l6 6-6 6"/>', 1.8)
   };
 
   /* ============================================================
@@ -2065,6 +2277,33 @@ const RZ_SPACE_JS = `(function () {
     return { lpos: res.lpos, ltone: res.ltone, lwhite: res.lwhite, lalpha: res.lalpha };
   }
 
+  /* ============================================================
+     AMBIENT STARFIELD / SPACE DUST (fine, twinkling, surrounds camera)
+     ============================================================ */
+  function buildStars(n) {
+    var R = rng(0x5EED51);
+    var pos = new Float32Array(n * 3);
+    var size = new Float32Array(n);
+    var alpha = new Float32Array(n);
+    var tone = new Float32Array(n);
+    var white = new Float32Array(n);
+    var seed = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var u = 2 * R() - 1, ph = TAU * R(), sq = Math.sqrt(Math.max(0, 1 - u * u));
+      var r = 18 + Math.pow(R(), 0.72) * 27;
+      pos[i * 3] = Math.cos(ph) * sq * r;
+      pos[i * 3 + 1] = u * r * 0.92;
+      pos[i * 3 + 2] = Math.sin(ph) * sq * r;
+      var b = Math.pow(R(), 2.4);
+      size[i] = 1.7 + b * 2.7;
+      alpha[i] = 0.16 + b * 0.66;
+      tone[i] = 0.18 + R() * 0.5;
+      white[i] = 0.35 + b * 0.55;
+      seed[i] = R();
+    }
+    return { N: n, pos: pos, size: size, alpha: alpha, tone: tone, white: white, seedArr: seed };
+  }
+
   var CACHE = {};
   function getShape(name) {
     if (name === 'portalSphere') {
@@ -2128,11 +2367,12 @@ const RZ_SPACE_JS = `(function () {
     posBuf: null, colBuf: null, metaBuf: null,
     lposBuf: null, lcolBuf: null, lalphaBuf: null,
     gyro: null, gyroPosBuf: null, gyroColBuf: null, gyroAlphaBuf: null,
+    stars: null, starPosBuf: null, starColBuf: null, starMetaBuf: null, starColors: null, starMvp: null,
     split: 0, splitTarget: 0, themeIdx: 0,
     yaw: 0.2, pitch: 0.1, ptrX: 0, ptrY: 0, ptrTX: 0, ptrTY: 0,
     offX: 0, offY: 0, dist: 9, camR: 2.74,
-    t0: 0, lastT: 0, raf: 0, mvp: null,
-    holeEl: null, holeA: 0,
+    t0: 0, lastT: 0, raf: 0, mvp: null, pFrame: 0,
+    holeEl: null, haloEl: null, sheenEl: null, holeA: 0,
     onSettle: null, onFrame: null,
     running: false, nebNext: 0, fovScale: 1,
     loc: {}
@@ -2169,8 +2409,13 @@ const RZ_SPACE_JS = `(function () {
       'uniform float uTime;',
       'uniform float uSplit;',
       'uniform float uBoost;',
+      'uniform float uDist;',
+      'uniform float uFog;',
+      'uniform float uSpec;',
+      'uniform float uTw;',
       'varying vec3 vCol;',
       'varying float vAlpha;',
+      'varying float vDof;',
       'void main(){',
       '  float rnd = fract(sin(dot(aPos.xy + aPos.z * 1.7, vec2(12.9898, 78.233))) * 43758.5453);',
       '  float sc = uSplit * uSplit * (0.5 + 2.8 * rnd);',
@@ -2182,24 +2427,42 @@ const RZ_SPACE_JS = `(function () {
       '  vec4 cp = uMvp * vec4(p, 1.0);',
       '  cp.xy += uOffset * cp.w;',
       '  float persp = clamp(10.0 / max(cp.w, 0.5), 0.55, 2.2);',
-      '  gl_PointSize = clamp(aMeta.x * uPx * persp, 1.0, 3.6 * uPx);',
+      '  float dz = clamp((cp.w - uDist) / max(1.0, uDist * 0.18), -1.0, 1.0);',
+      '  float depthK = mix(1.0, clamp(1.0 - 0.46 * dz, 0.44, 1.16), uFog);',
+      '  float dofK = mix(0.0, abs(dz), uFog);',
+      '  float rN = length(cp.xy) / max(cp.w, 0.001);',
+      '  float rim = smoothstep(0.10, 0.72, rN);',
+      '  vec3 nrm = normalize(aPos + vec3(0.0001));',
+      '  float spec = pow(max(dot(nrm, normalize(vec3(-0.55, 0.62, 0.56))), 0.0), 7.0);',
+      '  float lit = 1.0 + uSpec * (0.42 * spec + 0.30 * rim * (1.0 - 0.55 * uSplit));',
+      '  gl_PointSize = clamp(aMeta.x * uPx * persp * (1.0 + 0.30 * uFog * dofK), 1.0, 3.9 * uPx);',
       '  gl_Position = cp;',
-      '  float tw = 0.72 + 0.28 * sin(uTime * (0.7 + fract(aPos.x * 3.7 + aPos.y * 5.3) * 2.4) + aPos.z * 9.0);',
-      '  vCol = aCol * (1.0 + 0.55 * uBoost);',
-      '  vAlpha = aMeta.y * (0.64 + 0.36 * tw) * (1.0 + 0.4 * uBoost) * (1.0 - 0.3 * uSplit);',
+      '  vec3 baseCol = aCol * lit * (1.0 + 0.55 * uBoost);',
+      '  vec3 fogCol = vec3(0.02, 0.09, 0.22);',
+      '  vCol = mix(fogCol, baseCol, clamp(depthK, 0.0, 1.0));',
+      '  vDof = dofK;',
+      '  float twPh = aPos.x * 3.7 + aPos.y * 5.3;',
+      '  float tw = 0.5 + 0.5 * sin(uTime * (0.7 + fract(twPh) * 2.6) + aPos.z * 9.0 + fract(twPh * 0.37) * 6.2831);',
+      '  float twBase = mix(0.58, 0.26, uTw);',
+      '  float twAmp = mix(0.42, 0.74, uTw);',
+      '  vAlpha = aMeta.y * (twBase + twAmp * tw) * (1.0 + 0.4 * uBoost) * (1.0 - 0.3 * uSplit) * mix(1.0, depthK, 0.78);',
       '}'
     ].join('\\n');
     var pfs = [
       'precision mediump float;',
       'varying vec3 vCol;',
       'varying float vAlpha;',
+      'varying float vDof;',
       'void main(){',
       '  vec2 d = gl_PointCoord - vec2(0.5);',
       '  float r2 = dot(d, d);',
       '  if (r2 > 0.25) discard;',
       '  float f = 1.0 - r2 * 4.0;',
       '  float core = f * f;',
-      '  gl_FragColor = vec4(vCol * (0.55 + 0.95 * core), (core * 0.88 + f * f * f * 0.35) * vAlpha);',
+      '  float soft = f * f * f;',
+      '  float crisp = mix(1.0, 0.58, vDof);',
+      '  float a = (core * crisp * 0.9 + soft * (0.30 + 0.52 * vDof)) * vAlpha;',
+      '  gl_FragColor = vec4(vCol * (0.58 + 0.92 * core), a);',
       '}'
     ].join('\\n');
     var lvs = [
@@ -2211,6 +2474,8 @@ const RZ_SPACE_JS = `(function () {
       'uniform float uAlpha;',
       'uniform float uSplit;',
       'uniform float uScale;',
+      'uniform float uDist;',
+      'uniform float uFog;',
       'varying vec3 vCol;',
       'varying float vA;',
       'void main(){',
@@ -2218,8 +2483,10 @@ const RZ_SPACE_JS = `(function () {
       '  vec4 cp = uMvp * vec4(p, 1.0);',
       '  cp.xy += uOffset * cp.w;',
       '  gl_Position = cp;',
-      '  vCol = aCol;',
-      '  vA = aAlpha * uAlpha * (1.0 - 0.7 * uSplit);',
+      '  float dz = clamp((cp.w - uDist) / max(1.0, uDist * 0.18), -1.0, 1.0);',
+      '  float depthK = mix(1.0, clamp(1.06 - 0.38 * dz, 0.5, 1.16), uFog);',
+      '  vCol = aCol * (0.9 + 0.16 * depthK);',
+      '  vA = aAlpha * uAlpha * (1.0 - 0.7 * uSplit) * depthK;',
       '}'
     ].join('\\n');
     var lfs = [
@@ -2233,12 +2500,14 @@ const RZ_SPACE_JS = `(function () {
     E.pLoc = {
       aPos: gl.getAttribLocation(E.pProg, 'aPos'), aCol: gl.getAttribLocation(E.pProg, 'aCol'), aMeta: gl.getAttribLocation(E.pProg, 'aMeta'),
       uMvp: gl.getUniformLocation(E.pProg, 'uMvp'), uOffset: gl.getUniformLocation(E.pProg, 'uOffset'), uPx: gl.getUniformLocation(E.pProg, 'uPx'),
-      uTime: gl.getUniformLocation(E.pProg, 'uTime'), uSplit: gl.getUniformLocation(E.pProg, 'uSplit'), uBoost: gl.getUniformLocation(E.pProg, 'uBoost')
+      uTime: gl.getUniformLocation(E.pProg, 'uTime'), uSplit: gl.getUniformLocation(E.pProg, 'uSplit'), uBoost: gl.getUniformLocation(E.pProg, 'uBoost'),
+      uDist: gl.getUniformLocation(E.pProg, 'uDist'), uFog: gl.getUniformLocation(E.pProg, 'uFog'), uSpec: gl.getUniformLocation(E.pProg, 'uSpec'), uTw: gl.getUniformLocation(E.pProg, 'uTw')
     };
     E.lLoc = {
       aPos: gl.getAttribLocation(E.lProg, 'aPos'), aCol: gl.getAttribLocation(E.lProg, 'aCol'), aAlpha: gl.getAttribLocation(E.lProg, 'aAlpha'),
       uMvp: gl.getUniformLocation(E.lProg, 'uMvp'), uOffset: gl.getUniformLocation(E.lProg, 'uOffset'), uAlpha: gl.getUniformLocation(E.lProg, 'uAlpha'),
-      uSplit: gl.getUniformLocation(E.lProg, 'uSplit'), uScale: gl.getUniformLocation(E.lProg, 'uScale')
+      uSplit: gl.getUniformLocation(E.lProg, 'uSplit'), uScale: gl.getUniformLocation(E.lProg, 'uScale'),
+      uDist: gl.getUniformLocation(E.lProg, 'uDist'), uFog: gl.getUniformLocation(E.lProg, 'uFog')
     };
     E.posBuf = gl.createBuffer();
     E.colBuf = gl.createBuffer();
@@ -2252,6 +2521,17 @@ const RZ_SPACE_JS = `(function () {
     E.gyro = buildGyro();
     gl.bindBuffer(gl.ARRAY_BUFFER, E.gyroPosBuf); gl.bufferData(gl.ARRAY_BUFFER, E.gyro.lpos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, E.gyroAlphaBuf); gl.bufferData(gl.ARRAY_BUFFER, E.gyro.lalpha, gl.STATIC_DRAW);
+    // ambient starfield buffers
+    E.stars = buildStars(E.mobile ? 420 : 640);
+    var starMeta = new Float32Array(E.stars.N * 2);
+    for (var si = 0; si < E.stars.N; si++) { starMeta[si * 2] = E.stars.size[si]; starMeta[si * 2 + 1] = E.stars.alpha[si]; }
+    E.starPosBuf = gl.createBuffer();
+    E.starMetaBuf = gl.createBuffer();
+    E.starColBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, E.starPosBuf); gl.bufferData(gl.ARRAY_BUFFER, E.stars.pos, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, E.starMetaBuf); gl.bufferData(gl.ARRAY_BUFFER, starMeta, gl.STATIC_DRAW);
+    E.starColors = buildStarColors();
+    gl.bindBuffer(gl.ARRAY_BUFFER, E.starColBuf); gl.bufferData(gl.ARRAY_BUFFER, E.starColors, gl.DYNAMIC_DRAW);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -2291,6 +2571,24 @@ const RZ_SPACE_JS = `(function () {
       out[i * 3] = Math.min(1, rgb[0] * 1.05); out[i * 3 + 1] = Math.min(1, rgb[1] * 1.05); out[i * 3 + 2] = Math.min(1, rgb[2] * 1.05);
     }
     return out;
+  }
+  function buildStarColors() {
+    if (!E.stars) return null;
+    var c = themeColors(THEMES[E.themeIdx]);
+    var n = E.stars.N;
+    var out = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      var rgb = colorFor(E.stars.tone[i], E.stars.white[i], c);
+      out[i * 3] = rgb[0]; out[i * 3 + 1] = rgb[1]; out[i * 3 + 2] = rgb[2];
+    }
+    return out;
+  }
+  function recolorStars() {
+    if (!E.gl || !E.starColBuf || !E.stars) return;
+    E.starColors = buildStarColors();
+    var gl = E.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, E.starColBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, E.starColors, gl.DYNAMIC_DRAW);
   }
 
   function uploadShapeBuffers(shape) {
@@ -2333,6 +2631,10 @@ const RZ_SPACE_JS = `(function () {
     rt.style.setProperty('--rzs-a', th.css.a);
     rt.style.setProperty('--rzs-b', th.css.b);
     rt.style.setProperty('--rzs-glow', th.css.glow);
+    var ar = hexRgb(th.css.a), br = hexRgb(th.css.b);
+    rt.style.setProperty('--rzs-a-rgb', Math.round(ar[0] * 255) + ', ' + Math.round(ar[1] * 255) + ', ' + Math.round(ar[2] * 255));
+    rt.style.setProperty('--rzs-b-rgb', Math.round(br[0] * 255) + ', ' + Math.round(br[1] * 255) + ', ' + Math.round(br[2] * 255));
+    recolorStars();
   }
 
   function setTheme(idx) {
@@ -2462,6 +2764,14 @@ const RZ_SPACE_JS = `(function () {
     var model = m4mul(m4rotY(E.yaw), m4rotX(E.pitch));
     var mvp = m4mul(m4mul(proj, view), model);
     E.mvp = mvp;
+    // ambient starfield orbits the camera with a soft mouse/touch parallax
+    var starRot = m4mul(m4rotY(E.ptrX * -0.075 + t * 0.004), m4rotX(E.ptrY * 0.055 + Math.sin(t * 0.05) * 0.012));
+    E.starMvp = m4mul(proj, starRot);
+    // expose smoothed parallax to CSS background layers
+    if ((E.pFrame = (E.pFrame + 1) % 2) === 0) {
+      var rtP = $('rzs-root');
+      if (rtP) { rtP.style.setProperty('--rzs-px', E.ptrX.toFixed(3)); rtP.style.setProperty('--rzs-py', E.ptrY.toFixed(3)); }
+    }
 
     // morph
     var gyroA = 0, mp = 0;
@@ -2512,8 +2822,8 @@ const RZ_SPACE_JS = `(function () {
       }
     }
 
-    // soft volumetric bloom at the core of the current model
-    if (E.bloomEl) {
+    // soft volumetric bloom + atmospheric halo + anamorphic sheen at the core
+    if (E.bloomEl || E.haloEl || E.sheenEl) {
       var b0 = {}, b1 = {};
       projPoint(mvp, 0, 0, 0, b0);
       var worldR2 = 0.6, bop = 0.0;
@@ -2530,16 +2840,32 @@ const RZ_SPACE_JS = `(function () {
       var bx1 = ((b1.x + E.offX) * 0.5 + 0.5) * E.W;
       var by1 = (0.5 - (b1.y + E.offY) * 0.5) * E.H;
       var brad = Math.sqrt((bx1 - bcx) * (bx1 - bcx) + (by1 - bcy) * (by1 - bcy));
-      E.bloomEl.style.width = (brad * 2).toFixed(1) + 'px';
-      E.bloomEl.style.height = (brad * 2).toFixed(1) + 'px';
-      E.bloomEl.style.transform = 'translate3d(' + (bcx - brad).toFixed(1) + 'px,' + (bcy - brad).toFixed(1) + 'px,0)';
-      E.bloomEl.style.opacity = bop.toFixed(3);
-      var bkey = E.themeIdx + '|' + E.shape;
-      if (E.bloomKey !== bkey) {
-        E.bloomKey = bkey;
-        var thb = THEMES[E.themeIdx];
-        var mr = Math.round(thb.mid[0] * 255), mg = Math.round(thb.mid[1] * 255), mb = Math.round(thb.mid[2] * 255);
-        E.bloomEl.style.background = 'radial-gradient(circle, rgba(232,246,255,.6) 0%, rgba(' + mr + ',' + mg + ',' + mb + ',.3) 30%, rgba(' + mr + ',' + mg + ',' + mb + ',0) 68%)';
+      if (E.bloomEl) {
+        E.bloomEl.style.width = (brad * 2).toFixed(1) + 'px';
+        E.bloomEl.style.height = (brad * 2).toFixed(1) + 'px';
+        E.bloomEl.style.transform = 'translate3d(' + (bcx - brad).toFixed(1) + 'px,' + (bcy - brad).toFixed(1) + 'px,0)';
+        E.bloomEl.style.opacity = bop.toFixed(3);
+        var bkey = E.themeIdx + '|' + E.shape;
+        if (E.bloomKey !== bkey) {
+          E.bloomKey = bkey;
+          var thb = THEMES[E.themeIdx];
+          var mr = Math.round(thb.mid[0] * 255), mg = Math.round(thb.mid[1] * 255), mb = Math.round(thb.mid[2] * 255);
+          E.bloomEl.style.background = 'radial-gradient(circle, rgba(232,246,255,.6) 0%, rgba(' + mr + ',' + mg + ',' + mb + ',.3) 30%, rgba(' + mr + ',' + mg + ',' + mb + ',0) 68%)';
+        }
+      }
+      if (E.haloEl) {
+        var hrad = brad * 3.4;
+        E.haloEl.style.width = (hrad * 2).toFixed(1) + 'px';
+        E.haloEl.style.height = (hrad * 2).toFixed(1) + 'px';
+        E.haloEl.style.transform = 'translate3d(' + (bcx - hrad).toFixed(1) + 'px,' + (bcy - hrad).toFixed(1) + 'px,0)';
+        E.haloEl.style.opacity = (0.38 + 0.52 * (bop / 0.96)).toFixed(3);
+      }
+      if (E.sheenEl) {
+        var sw = brad * 4.4, sh = Math.max(10, brad * 0.36);
+        E.sheenEl.style.width = sw.toFixed(1) + 'px';
+        E.sheenEl.style.height = sh.toFixed(1) + 'px';
+        E.sheenEl.style.transform = 'translate3d(' + (bcx - sw / 2).toFixed(1) + 'px,' + (bcy - sh / 2).toFixed(1) + 'px,0)';
+        E.sheenEl.style.opacity = (0.16 + 0.42 * (bop / 0.96)).toFixed(3);
       }
     }
 
@@ -2582,6 +2908,28 @@ const RZ_SPACE_JS = `(function () {
     if (!E.cur) return;
     var boost = E.morphing ? Math.sin(PI * mp) * 0.55 : 0;
 
+    // ---- ambient starfield / deep space dust (surrounds camera) ----
+    if (E.stars && E.starPosBuf && E.starMvp) {
+      gl.useProgram(E.pProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, E.starPosBuf);
+      gl.enableVertexAttribArray(E.pLoc.aPos); gl.vertexAttribPointer(E.pLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, E.starColBuf);
+      gl.enableVertexAttribArray(E.pLoc.aCol); gl.vertexAttribPointer(E.pLoc.aCol, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, E.starMetaBuf);
+      gl.enableVertexAttribArray(E.pLoc.aMeta); gl.vertexAttribPointer(E.pLoc.aMeta, 2, gl.FLOAT, false, 0, 0);
+      gl.uniformMatrix4fv(E.pLoc.uMvp, false, E.starMvp);
+      gl.uniform2f(E.pLoc.uOffset, E.offX * 0.35, E.offY * 0.35);
+      gl.uniform1f(E.pLoc.uPx, E.dpr);
+      gl.uniform1f(E.pLoc.uTime, t);
+      gl.uniform1f(E.pLoc.uSplit, 0);
+      gl.uniform1f(E.pLoc.uBoost, 0);
+      gl.uniform1f(E.pLoc.uDist, 1);
+      gl.uniform1f(E.pLoc.uFog, 0);
+      gl.uniform1f(E.pLoc.uSpec, 0.5);
+      gl.uniform1f(E.pLoc.uTw, 1);
+      gl.drawArrays(gl.POINTS, 0, E.stars.N);
+    }
+
     // ---- points ----
     gl.useProgram(E.pProg);
     bindPointAttribs();
@@ -2591,6 +2939,10 @@ const RZ_SPACE_JS = `(function () {
     gl.uniform1f(E.pLoc.uTime, t);
     gl.uniform1f(E.pLoc.uSplit, E.split);
     gl.uniform1f(E.pLoc.uBoost, boost);
+    gl.uniform1f(E.pLoc.uDist, E.dist);
+    gl.uniform1f(E.pLoc.uFog, 1);
+    gl.uniform1f(E.pLoc.uSpec, 1);
+    gl.uniform1f(E.pLoc.uTw, 0);
     gl.drawArrays(gl.POINTS, 0, E.N);
 
     // ---- shape lines ----
@@ -2603,6 +2955,8 @@ const RZ_SPACE_JS = `(function () {
       gl.uniform1f(E.lLoc.uAlpha, E.morphing ? mp * 0.9 : 1);
       gl.uniform1f(E.lLoc.uSplit, E.split);
       gl.uniform1f(E.lLoc.uScale, 1);
+      gl.uniform1f(E.lLoc.uDist, E.dist);
+      gl.uniform1f(E.lLoc.uFog, 1);
       gl.drawArrays(gl.LINES, 0, lineCount);
     }
 
@@ -2617,6 +2971,8 @@ const RZ_SPACE_JS = `(function () {
       gl.uniform1f(E.lLoc.uAlpha, gyroA * 0.95);
       gl.uniform1f(E.lLoc.uSplit, 0);
       gl.uniform1f(E.lLoc.uScale, 0.82 + 0.3 * Math.sin(PI * mp));
+      gl.uniform1f(E.lLoc.uDist, 1);
+      gl.uniform1f(E.lLoc.uFog, 0);
       gl.drawArrays(gl.LINES, 0, E.gyro.lpos.length / 3);
     }
   }
@@ -2678,13 +3034,17 @@ const RZ_SPACE_JS = `(function () {
     for (var i = 0; i < defs.length; i++) keys.push(defs[i].key);
     var sig = keys.join('|');
     if (sig === PinSys.sig) {
-      // update labels & handlers in place
+      // update labels, icons & handlers in place
       for (var j = 0; j < defs.length && j < PinSys.list.length; j++) {
         var it = PinSys.list[j], d = defs[j];
         it.def = d;
         it.title.textContent = d.title || '';
         it.sub.textContent = d.sub || '';
         it.sub.style.display = d.sub ? 'block' : 'none';
+        var icoHtml = d.icon ? (IC[d.icon] || '') : '';
+        if (it.icoHtml !== icoHtml) { it.icoHtml = icoHtml; it.iconEl.innerHTML = icoHtml; }
+        var stCls = 'rzs-pin-st ' + (d.status || 'ok');
+        if (it.stCls !== stCls) { it.stCls = stCls; it.stEl.className = stCls; }
         it.label.onclick = (function (act) { return function (ev) { ev.stopPropagation(); if (act) act(); }; })(d.action);
         it.el.classList.toggle('rzs-pin-extra', !!d.extra);
         it.labelW = it.label.offsetWidth || 60;
@@ -2701,14 +3061,20 @@ const RZ_SPACE_JS = `(function () {
       var dot = document.createElement('i'); dot.className = 'rzs-pin-dot';
       var line = document.createElement('span'); line.className = 'rzs-pin-line';
       var label = document.createElement('button'); label.type = 'button'; label.className = 'rzs-pin-label';
+      var iconEl = document.createElement('span'); iconEl.className = 'rzs-pin-ic';
+      var icoHtml = d.icon ? (IC[d.icon] || '') : '';
+      iconEl.innerHTML = icoHtml;
+      var tx = document.createElement('span'); tx.className = 'rzs-pin-tx';
       var b = document.createElement('b'); b.textContent = d.title || '';
       var sm = document.createElement('small'); sm.textContent = d.sub || '';
       if (!d.sub) sm.style.display = 'none';
-      label.appendChild(b); label.appendChild(sm);
+      tx.appendChild(b); tx.appendChild(sm);
+      var stEl = document.createElement('i'); stEl.className = 'rzs-pin-st ' + (d.status || 'ok');
+      label.appendChild(iconEl); label.appendChild(tx); label.appendChild(stEl);
       label.onclick = (function (act) { return function (ev) { ev.stopPropagation(); if (act) act(); }; })(d.action);
       el.appendChild(dot); el.appendChild(line); el.appendChild(label);
       PinSys.el.appendChild(el);
-      PinSys.list.push({ el: el, line: line, label: label, title: b, sub: sm, def: d, labelW: 60 });
+      PinSys.list.push({ el: el, line: line, label: label, title: b, sub: sm, def: d, labelW: 60, iconEl: iconEl, stEl: stEl, icoHtml: icoHtml, stCls: stEl.className });
     }
     for (var q = 0; q < PinSys.list.length; q++) PinSys.list[q].labelW = PinSys.list[q].label.offsetWidth || 60;
   }
@@ -2835,8 +3201,11 @@ const RZ_SPACE_JS = `(function () {
 
   var SKELETON =
     '<div class="rzs-base" aria-hidden="true"></div>' +
+    '<div class="rzs-horizon" aria-hidden="true"></div>' +
     '<canvas class="rzs-nebula" id="rzs-nebula" aria-hidden="true"></canvas>' +
+    '<div id="rzs-halo" aria-hidden="true"></div>' +
     '<div id="rzs-bloom" aria-hidden="true"></div>' +
+    '<div id="rzs-sheen" aria-hidden="true"></div>' +
     '<div id="rzs-hole" aria-hidden="true"></div>' +
     '<canvas class="rzs-gl" id="rzs-gl" aria-hidden="true"></canvas>' +
     '<div class="rzs-vignette" aria-hidden="true"></div>' +
@@ -2844,13 +3213,13 @@ const RZ_SPACE_JS = `(function () {
   var MODAL_TOAST =
     '<div class="rzs-modal" id="rzs-modal" role="dialog" aria-modal="true">' +
       '<div class="rzs-modal-card">' +
-        '<h3 id="rzs-qr-title">QR Code</h3>' +
+        '<div class="rzs-modal-head"><span class="rzs-modal-ic">' + IC.qr + '</span><h3 id="rzs-qr-title">QR Code</h3></div>' +
         '<p id="rzs-qr-url"></p>' +
         '<div class="rzs-qr-plate"><canvas id="rzs-qr-canvas" width="440" height="440"></canvas></div>' +
         '<div class="rzs-modal-actions">' +
-          '<button type="button" class="rzs-btn primary" id="rzs-qr-copy">Copy link</button>' +
-          '<button type="button" class="rzs-btn" id="rzs-qr-dl">Save PNG</button>' +
-          '<button type="button" class="rzs-btn" id="rzs-qr-close">Close</button>' +
+          '<button type="button" class="rzs-btn primary" id="rzs-qr-copy">' + IC.copy + 'Copy link</button>' +
+          '<button type="button" class="rzs-btn" id="rzs-qr-dl">' + IC.download + 'Save PNG</button>' +
+          '<button type="button" class="rzs-btn" id="rzs-qr-close">' + IC.close + 'Close</button>' +
         '</div>' +
       '</div>' +
     '</div>' +
@@ -2867,6 +3236,8 @@ const RZ_SPACE_JS = `(function () {
     E.nebCtx = E.neb ? E.neb.getContext('2d') : null;
     E.holeEl = $('rzs-hole');
     E.bloomEl = $('rzs-bloom');
+    E.haloEl = $('rzs-halo');
+    E.sheenEl = $('rzs-sheen');
     PinSys.el = $('rzs-pins');
     $('rzs-qr-close').addEventListener('click', closeQr);
     $('rzs-modal').addEventListener('click', function (ev) { if (ev.target && ev.target.id === 'rzs-modal') closeQr(); });
@@ -2891,11 +3262,12 @@ const RZ_SPACE_JS = `(function () {
     E.raf = requestAnimationFrame(frame);
     window.addEventListener('resize', function () { resize(); });
     window.addEventListener('pointermove', function (ev) {
-      if (ev.pointerType === 'touch') return;
-      E.ptrTX = clamp((ev.clientX / window.innerWidth - 0.5) * 2, -1, 1);
-      E.ptrTY = clamp((ev.clientY / window.innerHeight - 0.5) * 2, -1, 1);
+      var k = ev.pointerType === 'touch' ? 0.72 : 1;
+      E.ptrTX = clamp((ev.clientX / window.innerWidth - 0.5) * 2 * k, -1, 1);
+      E.ptrTY = clamp((ev.clientY / window.innerHeight - 0.5) * 2 * k, -1, 1);
     }, { passive: true });
     window.addEventListener('pointerleave', function () { E.ptrTX = 0; E.ptrTY = 0; });
+    window.addEventListener('touchend', function () { /* keep last gentle tilt */ }, { passive: true });
   }
 
   /* ============================================================
@@ -2907,20 +3279,20 @@ const RZ_SPACE_JS = `(function () {
       '<header class="rzs-tl">' +
         '<div class="rzs-brand"><span class="rzs-brand-mark"></span><span class="rzs-brand-name"><span class="rzs-bz-reza">Reza</span><span class="rzs-bz-panel">Panel</span></span><span class="rzs-brand-sub">VPN Control</span></div>' +
         '<div class="rzs-stats" id="rzs-stats">' +
-          '<div class="rzs-stat" data-k="users"><i class="rzs-sq"></i><span class="l">Total Users</span><b id="rzs-st-users">—</b></div>' +
-          '<div class="rzs-stat rzs-hide-m" data-k="nodes"><i class="rzs-sq"></i><span class="l">Active Nodes</span><b id="rzs-st-nodes">—</b></div>' +
-          '<div class="rzs-stat rzs-hide-m" data-k="endpoint"><i class="rzs-sq"></i><span class="l">VPN Endpoint</span><b id="rzs-st-endpoint">—</b></div>' +
-          '<div class="rzs-stat" data-k="down"><i class="rzs-sq"></i><span class="l">Download Total</span><b id="rzs-st-down">—</b></div>' +
-          '<div class="rzs-stat rzs-hide-m" data-k="up"><i class="rzs-sq"></i><span class="l">Upload Total</span><b id="rzs-st-up">—</b></div>' +
-          '<div class="rzs-stat rzs-hide-m" data-k="engine"><i class="rzs-sq"></i><span class="l">Engine Status</span><b id="rzs-st-engine">—</b></div>' +
+          '<div class="rzs-stat" data-k="users"><i class="rzs-sic">' + IC.users + '</i><span class="l">Total Users</span><b id="rzs-st-users">—</b><em class="rzs-sbar"><i id="rzs-st-users-bar"></i></em></div>' +
+          '<div class="rzs-stat rzs-hide-m" data-k="nodes"><i class="rzs-sic">' + IC.server + '</i><span class="l">Active Nodes</span><b id="rzs-st-nodes">—</b></div>' +
+          '<div class="rzs-stat rzs-hide-m" data-k="endpoint"><i class="rzs-sic">' + IC.globe + '</i><span class="l">VPN Endpoint</span><b id="rzs-st-endpoint">—</b></div>' +
+          '<div class="rzs-stat" data-k="down"><i class="rzs-sic">' + IC.download + '</i><span class="l">Download Total</span><b id="rzs-st-down">—</b><em class="rzs-sbar"><i id="rzs-st-down-bar"></i></em></div>' +
+          '<div class="rzs-stat rzs-hide-m" data-k="up"><i class="rzs-sic">' + IC.upload + '</i><span class="l">Upload Total</span><b id="rzs-st-up">—</b><em class="rzs-sbar"><i id="rzs-st-up-bar"></i></em></div>' +
+          '<div class="rzs-stat rzs-hide-m" data-k="engine"><i class="rzs-sic">' + IC.cpu + '</i><span class="l">Engine Status</span><b id="rzs-st-engine">—</b><em class="rzs-sbar" id="rzs-st-engine-bar-wrap"><i id="rzs-st-engine-bar"></i></em></div>' +
         '</div>' +
-        '<div class="rzs-caption"><b id="rzs-st-dots">' + fmtNum(N) + '</b> dots · Live VPN topology</div>' +
+        '<div class="rzs-caption"><span class="rzs-live" aria-hidden="true"><i></i>Live</span><b id="rzs-st-dots">' + fmtNum(N) + '</b> dots · VPN topology</div>' +
       '</header>' +
       '<div class="rzs-tr">' +
         '<div class="rzs-pills">' +
-          '<button type="button" class="rzs-pill" id="rzs-action" title="Context action"><span class="rzs-pl" id="rzs-action-txt">Refresh</span><span class="rzs-pl-m" id="rzs-action-ico"></span></button>' +
-          '<button type="button" class="rzs-pill" id="rzs-split" title="Split apart / Assemble"><span class="rzs-pl" id="rzs-split-txt">Split apart</span><span class="rzs-pl-m">' + IC.split + '</span></button>' +
-          '<button type="button" class="rzs-pill" id="rzs-colors" title="Cycle luminous theme"><span class="rzs-pl" id="rzs-colors-txt">Colors</span><span class="rzs-pl-m">' + IC.colors + '</span></button>' +
+          '<button type="button" class="rzs-pill" id="rzs-action" title="Context action"><span class="rzs-pill-ic" id="rzs-action-ico">' + IC.refresh + '</span><span class="rzs-pl" id="rzs-action-txt">Refresh</span></button>' +
+          '<button type="button" class="rzs-pill" id="rzs-split" title="Split apart / Assemble"><span class="rzs-pill-ic">' + IC.split + '</span><span class="rzs-pl" id="rzs-split-txt">Split apart</span></button>' +
+          '<button type="button" class="rzs-pill" id="rzs-colors" title="Cycle luminous theme"><span class="rzs-pill-ic">' + IC.colors + '</span><span class="rzs-pl" id="rzs-colors-txt">Colors</span></button>' +
         '</div>' +
         '<div class="rzs-icons">' +
           '<a class="rzs-ic tg" href="https://t.me/Reza_S86" target="_blank" rel="noopener" title="Telegram · @Reza_S86" aria-label="Telegram">' + IC.tg + '</a>' +
@@ -2928,11 +3300,11 @@ const RZ_SPACE_JS = `(function () {
         '</div>' +
       '</div>' +
       '<nav class="rzs-tabs" id="rzs-tabs" aria-label="Panel sections">' +
-        '<button type="button" class="rzs-tab active" data-shape="oracle">Home</button>' +
-        '<button type="button" class="rzs-tab" data-shape="andromeda">Usage</button>' +
-        '<button type="button" class="rzs-tab" data-shape="genome">Sub</button>' +
-        '<button type="button" class="rzs-tab" data-shape="cortex">Users</button>' +
-        '<button type="button" class="rzs-tab" data-shape="singularity">Space</button>' +
+        '<button type="button" class="rzs-tab active" data-shape="oracle"><span class="rzs-tab-ic" aria-hidden="true">' + IC.home + '</span><span class="rzs-tab-lb">Home</span></button>' +
+        '<button type="button" class="rzs-tab" data-shape="andromeda"><span class="rzs-tab-ic" aria-hidden="true">' + IC.activity + '</span><span class="rzs-tab-lb">Usage</span></button>' +
+        '<button type="button" class="rzs-tab" data-shape="genome"><span class="rzs-tab-ic" aria-hidden="true">' + IC.link + '</span><span class="rzs-tab-lb">Sub</span></button>' +
+        '<button type="button" class="rzs-tab" data-shape="cortex"><span class="rzs-tab-ic" aria-hidden="true">' + IC.users + '</span><span class="rzs-tab-lb">Users</span></button>' +
+        '<button type="button" class="rzs-tab" data-shape="singularity"><span class="rzs-tab-ic" aria-hidden="true">' + IC.orbit + '</span><span class="rzs-tab-lb">Space</span></button>' +
       '</nav>' +
       '<div class="rzs-search">' +
         '<span class="rzs-search-ic">' + IC.search + '</span>' +
@@ -2942,7 +3314,10 @@ const RZ_SPACE_JS = `(function () {
       '<div class="rzs-scrim" id="rzs-scrim"></div>' +
       '<aside class="rzs-drawer" id="rzs-drawer" aria-hidden="true">' +
         '<div class="rzs-dw-head">' +
-          '<div><span class="rzs-dw-kicker" id="rzs-dw-kicker">HOME</span><h2 id="rzs-dw-title">Overview</h2><p id="rzs-dw-sub"></p></div>' +
+          '<div class="rzs-dw-headrow">' +
+            '<span class="rzs-dw-ico" id="rzs-dw-ico" aria-hidden="true"></span>' +
+            '<div><span class="rzs-dw-kicker"><i class="rzs-live-dot" aria-hidden="true"></i><span id="rzs-dw-kicker">HOME</span></span><h2 id="rzs-dw-title">Overview</h2><p id="rzs-dw-sub"></p></div>' +
+          '</div>' +
           '<button type="button" class="rzs-dw-close" id="rzs-dw-close" aria-label="Close">' + IC.close + '</button>' +
         '</div>' +
         '<div class="rzs-dw-body" id="rzs-dw-body"></div>' +
@@ -3090,9 +3465,23 @@ const RZ_SPACE_JS = `(function () {
       if (elD) elD.textContent = tr && tr.allTime ? fmtBytes(tr.allTime.down) : '—';
       if (elP) elP.textContent = tr && tr.allTime ? fmtBytes(tr.allTime.up) : '—';
       var elEn = $('rzs-st-engine');
-      if (elEn) { elEn.textContent = engineText(); elEn.className = (S.health && S.health.engines && (S.health.engines.singbox || S.health.engines.xray)) ? 'rzs-ok' : 'rzs-warn'; }
+      var engOn = !!(S.health && S.health.engines && (S.health.engines.singbox || S.health.engines.xray));
+      if (elEn) { elEn.textContent = engineText(); elEn.className = engOn ? 'rzs-ok' : 'rzs-warn'; }
       var elDt = $('rzs-st-dots');
       if (elDt) elDt.textContent = fmtNum(N);
+      // live telemetry micro-bars (real ratios only)
+      var barU = $('rzs-st-users-bar');
+      if (barU) barU.style.width = (total > 0 ? clamp(active / total * 100, 0, 100) : 0).toFixed(1) + '%';
+      var barE = $('rzs-st-engine-bar'), wrapE = $('rzs-st-engine-bar-wrap');
+      if (barE) barE.style.width = engOn ? '100%' : '22%';
+      if (wrapE) wrapE.classList.toggle('warn', !engOn);
+      var barD = $('rzs-st-down-bar'), barP = $('rzs-st-up-bar');
+      if (tr && tr.allTime) {
+        var dv = Number(tr.allTime.down) || 0, uv = Number(tr.allTime.up) || 0;
+        var sumv = dv + uv;
+        if (barD) barD.style.width = (sumv > 0 ? dv / sumv * 100 : 0).toFixed(1) + '%';
+        if (barP) barP.style.width = (sumv > 0 ? uv / sumv * 100 : 0).toFixed(1) + '%';
+      }
     }
 
     /* ----- sub urls ----- */
@@ -3138,6 +3527,7 @@ const RZ_SPACE_JS = `(function () {
         var st = userStatus(u);
         res.push({
           key: 'user-' + u.id, anchor: sl.key, dir: sl.dir, extra: sl.extra,
+          icon: 'user', status: st === 'active' ? 'ok' : st === 'expired' ? 'warn' : 'off',
           title: u.name || 'Unnamed',
           sub: fmtBytes(userUsed(u)) + ' / ' + quota + ' · ' + (st === 'active' ? 'Active' : st === 'expired' ? 'Expired' : 'Disabled'),
           action: (function (uu) { return function () { openUserDrawer(uu.id); }; })(u)
@@ -3165,12 +3555,12 @@ const RZ_SPACE_JS = `(function () {
         var urls = buildSubUrls();
         var nd = (h.nodes || []).length;
         return [
-          { key: 'or-users', a: A('users'), dir: 'ne', title: 'Active Users', sub: sm.active + ' / ' + sm.total + ' online · manage', action: function () { openDrawer('users'); } },
-          { key: 'or-endpoint', a: A('endpoint'), dir: 'nw', title: endpointText(), sub: 'US node · ' + nd + ' configs', action: function () { openDrawer('subs'); } },
-          { key: 'or-configs', a: A('configs'), dir: 'sw', title: nd + ' Configs', sub: 'VLESS · VMess · Trojan · gRPC', extra: true, action: function () { openDrawer('subs'); } },
-          { key: 'or-download', a: A('download'), dir: 'se', title: tr && tr.allTime ? fmtBytes(tr.allTime.down) + ' ↓' : 'Traffic', sub: tr && tr.allTime ? fmtBytes(tr.allTime.up) + ' ↑ total · live' : 'live usage', action: function () { openDrawer('usage'); } },
-          { key: 'or-sublink', a: A('sublink'), dir: 'e', title: 'Sub Link', sub: 'tap to copy · QR', action: function () { copyText(urls.compat, 'Sub link'); } },
-          { key: 'or-tg', a: A('telegram'), dir: 'n', title: 'Telegram', sub: '@Reza_S86 · updates', extra: true, action: function () { window.open('https://t.me/Reza_S86', '_blank', 'noopener'); } }
+          { key: 'or-users', a: A('users'), dir: 'ne', icon: 'users', status: sm.active > 0 ? 'ok' : 'warn', title: 'Active Users', sub: sm.active + ' / ' + sm.total + ' online · manage', action: function () { openDrawer('users'); } },
+          { key: 'or-endpoint', a: A('endpoint'), dir: 'nw', icon: 'globe', status: 'ok', title: endpointText(), sub: 'US node · ' + nd + ' configs', action: function () { openDrawer('subs'); } },
+          { key: 'or-configs', a: A('configs'), dir: 'sw', icon: 'server', status: nd > 0 ? 'ok' : 'off', title: nd + ' Configs', sub: 'VLESS · VMess · Trojan · gRPC', extra: true, action: function () { openDrawer('subs'); } },
+          { key: 'or-download', a: A('download'), dir: 'se', icon: 'download', status: 'live', title: tr && tr.allTime ? fmtBytes(tr.allTime.down) + ' ↓' : 'Traffic', sub: tr && tr.allTime ? fmtBytes(tr.allTime.up) + ' ↑ total · live' : 'live usage', action: function () { openDrawer('usage'); } },
+          { key: 'or-sublink', a: A('sublink'), dir: 'e', icon: 'link', status: 'ok', title: 'Sub Link', sub: 'tap to copy · QR', action: function () { copyText(urls.compat, 'Sub link'); } },
+          { key: 'or-tg', a: A('telegram'), dir: 'n', icon: 'tg', status: 'ok', title: 'Telegram', sub: '@Reza_S86 · updates', extra: true, action: function () { window.open('https://t.me/Reza_S86', '_blank', 'noopener'); } }
         ];
       }
       if (shape === 'andromeda') {
@@ -3179,12 +3569,12 @@ const RZ_SPACE_JS = `(function () {
         var day = tr.day || {}, mon = tr.month || {}, all = tr.allTime || {};
         var b1 = e.singbox ? 'Running' : 'Stopped', b2 = e.xray ? 'Running' : 'Stopped';
         return [
-          { key: 'an-down', a: A('download'), dir: 'nw', title: 'Download', sub: fmtBytes(all.down || 0) + ' total · ' + fmtBytes(day.down || 0) + ' today', action: function () { openDrawer('usage'); } },
-          { key: 'an-up', a: A('upload'), dir: 'ne', title: 'Upload', sub: fmtBytes(all.up || 0) + ' total · ' + fmtBytes(day.up || 0) + ' today', action: function () { openDrawer('usage'); } },
-          { key: 'an-today', a: A('today'), dir: 'sw', title: 'Today', sub: fmtBytes(day.total || 0) + ' · current speed ' + fmtRate((tr.live && ((tr.live.downBps || 0) + (tr.live.upBps || 0))) || 0), action: function () { openDrawer('usage'); } },
-          { key: 'an-month', a: A('month'), dir: 'se', title: 'This Month', sub: fmtBytes(mon.used || mon.total || 0) + ' used', action: function () { openDrawer('usage'); } },
-          { key: 'an-eng1', a: A('engine1'), dir: 'w', title: 'sing-box', sub: b1 + ' · core engine', extra: true, action: function () { openDrawer('usage'); } },
-          { key: 'an-eng2', a: A('engine2'), dir: 'e', title: 'Xray', sub: b2 + ' · core engine', extra: true, action: function () { openDrawer('usage'); } }
+          { key: 'an-down', a: A('download'), dir: 'nw', icon: 'download', status: 'live', title: 'Download', sub: fmtBytes(all.down || 0) + ' total · ' + fmtBytes(day.down || 0) + ' today', action: function () { openDrawer('usage'); } },
+          { key: 'an-up', a: A('upload'), dir: 'ne', icon: 'upload', status: 'live', title: 'Upload', sub: fmtBytes(all.up || 0) + ' total · ' + fmtBytes(day.up || 0) + ' today', action: function () { openDrawer('usage'); } },
+          { key: 'an-today', a: A('today'), dir: 'sw', icon: 'calendar', status: 'live', title: 'Today', sub: fmtBytes(day.total || 0) + ' · current speed ' + fmtRate((tr.live && ((tr.live.downBps || 0) + (tr.live.upBps || 0))) || 0), action: function () { openDrawer('usage'); } },
+          { key: 'an-month', a: A('month'), dir: 'se', icon: 'clock', status: 'ok', title: 'This Month', sub: fmtBytes(mon.used || mon.total || 0) + ' used', action: function () { openDrawer('usage'); } },
+          { key: 'an-eng1', a: A('engine1'), dir: 'w', icon: 'cpu', status: e.singbox ? 'ok' : 'off', title: 'sing-box', sub: b1 + ' · core engine', extra: true, action: function () { openDrawer('usage'); } },
+          { key: 'an-eng2', a: A('engine2'), dir: 'e', icon: 'cpu', status: e.xray ? 'ok' : 'off', title: 'Xray', sub: b2 + ' · core engine', extra: true, action: function () { openDrawer('usage'); } }
         ];
       }
       if (shape === 'genome') {
@@ -3198,28 +3588,29 @@ const RZ_SPACE_JS = `(function () {
           var pr = protos[i], sl = slotsG[i];
           res.push({
             key: 'gen-' + pr.type, a: A(sl.a), dir: sl.dir, extra: sl.extra,
+            icon: 'server', status: 'ok',
             title: pr.type,
             sub: pr.count + ' endpoint' + (pr.count > 1 ? 's' : '') + ' · tap to copy',
             action: (function (node, nm) { return function () { copyText(node.uri || '', nm); }; })(pr.node, pr.type)
           });
         }
         if (!res.length) {
-          res.push({ key: 'gen-wait', a: A('p3'), dir: 'nw', title: 'Loading configs…', sub: 'reading live nodes', action: function () { fetchHealth(); } });
+          res.push({ key: 'gen-wait', a: A('p3'), dir: 'nw', icon: 'refresh', status: 'warn', title: 'Loading configs…', sub: 'reading live nodes', action: function () { fetchHealth(); } });
         }
         return res;
       }
       if (shape === 'cortex') {
         return userPinDefs().map(function (d) {
           var an = A(d.anchor);
-          return { key: d.key, x: an.x, y: an.y, z: an.z, dir: d.dir, extra: d.extra, title: d.title, sub: d.sub, action: d.action };
+          return { key: d.key, x: an.x, y: an.y, z: an.z, dir: d.dir, extra: d.extra, icon: d.icon, status: d.status, title: d.title, sub: d.sub, action: d.action };
         });
       }
       if (shape === 'singularity') {
         return [
-          { key: 'sg-halo', a: A('halo'), dir: 'ne', title: 'Lensing Halo', sub: 'gravitational light arch', action: function () { toast('Light bent over the event horizon', 'Space'); } },
-          { key: 'sg-ring', a: A('ring'), dir: 'nw', title: 'Photon Ring', sub: '0.72 rₛ · razor bright', action: function () { toast('Photons orbiting the horizon', 'Space'); } },
-          { key: 'sg-disk', a: A('disk'), dir: 'e', title: 'Accretion Disk', sub: 'live traffic streams · open usage', action: function () { openDrawer('usage'); } },
-          { key: 'sg-horizon', a: A('horizon'), dir: 'sw', title: 'Event Horizon', sub: 'zero return · 78.154.103.54', extra: true, action: function () { toast('The edge of the node', 'Space'); } }
+          { key: 'sg-halo', a: A('halo'), dir: 'ne', icon: 'orbit', status: 'ok', title: 'Lensing Halo', sub: 'gravitational light arch', action: function () { toast('Light bent over the event horizon', 'Space'); } },
+          { key: 'sg-ring', a: A('ring'), dir: 'nw', icon: 'gauge', status: 'ok', title: 'Photon Ring', sub: '0.72 rₛ · razor bright', action: function () { toast('Photons orbiting the horizon', 'Space'); } },
+          { key: 'sg-disk', a: A('disk'), dir: 'e', icon: 'activity', status: 'live', title: 'Accretion Disk', sub: 'live traffic streams · open usage', action: function () { openDrawer('usage'); } },
+          { key: 'sg-horizon', a: A('horizon'), dir: 'sw', icon: 'info', status: 'off', title: 'Event Horizon', sub: 'zero return · 78.154.103.54', extra: true, action: function () { toast('The edge of the node', 'Space'); } }
         ];
       }
       return [];
@@ -3289,10 +3680,15 @@ const RZ_SPACE_JS = `(function () {
       if (dw) { dw.classList.remove('open'); dw.setAttribute('aria-hidden', 'true'); }
       $('rzs-scrim').classList.remove('on');
     }
-    function setDwHead(kicker, title, sub) {
+    function setDwHead(kicker, title, sub, icon) {
       $('rzs-dw-kicker').textContent = kicker || '';
       $('rzs-dw-title').textContent = title || '';
       $('rzs-dw-sub').textContent = sub || '';
+      var ic = $('rzs-dw-ico');
+      if (ic) { ic.innerHTML = (icon && IC[icon]) ? IC[icon] : ''; ic.style.display = icon ? '' : 'none'; }
+    }
+    function ov(icon, text) {
+      return '<div class="rzs-overline">' + ((icon && IC[icon]) ? IC[icon] : '') + '<span>' + esc(text) + '</span></div>';
     }
     function openUserDrawer(id) {
       S.drawerUser = id; S.formOpen = false;
@@ -3323,7 +3719,7 @@ const RZ_SPACE_JS = `(function () {
       var users = S.users.slice();
       var counts = { active: 0, disabled: 0, expired: 0 };
       for (var c = 0; c < users.length; c++) counts[userStatus(users[c])]++;
-      setDwHead('USERS', 'Users', users.length + ' accounts · ' + counts.active + ' active · ' + counts.disabled + ' disabled');
+      setDwHead('USERS', 'Users', users.length + ' accounts · ' + counts.active + ' active · ' + counts.disabled + ' disabled', 'users');
       var q = S.filter.trim().toLowerCase();
       var shown = !q ? users : users.filter(function (u) {
         return String(u.name || '').toLowerCase().indexOf(q) >= 0 || String(u.uuid || '').toLowerCase().indexOf(q) >= 0 || String(u.note || '').toLowerCase().indexOf(q) >= 0;
@@ -3334,7 +3730,7 @@ const RZ_SPACE_JS = `(function () {
         '<button type="button" class="rzs-btn ghost" id="rzs-reloadusers">' + IC.refresh + 'Reload</button>' +
       '</div>';
       html += '<input class="rzs-field" id="rzs-userq" type="text" placeholder="Filter by name, UUID or note…" value="' + esc(S.filter) + '" autocomplete="off">';
-      html += '<div class="rzs-overline">Accounts</div>';
+      html += ov('list', 'Accounts');
       if (!shown.length) {
         html += '<div class="rzs-mut" style="font-size:12px;padding:18px 0">' + (users.length ? 'No matching users.' : 'No users yet — create the first account.') + '</div>';
       } else {
@@ -3375,7 +3771,7 @@ const RZ_SPACE_JS = `(function () {
       var st = userStatus(u), ex = expiryInfo(u), qb = userQuotaBytes(u), used = userUsed(u);
       var pc = qb > 0 ? clamp(used / qb * 100, 0, 100) : 0;
       var sub = subUrlOf(u);
-      setDwHead('USERS · USER', u.name || 'Unnamed', 'Account details · live');
+      setDwHead('USERS · USER', u.name || 'Unnamed', 'Account details · live', 'user');
       var html = '';
       html += '<button type="button" class="rzs-btn ghost sm" id="rzs-user-back" style="margin-left:-8px">' + IC.back + 'All users</button>';
       html += '<div class="rzs-row" style="margin-top:8px;align-items:center">' +
@@ -3385,22 +3781,22 @@ const RZ_SPACE_JS = `(function () {
         '</div>' +
         '<span class="rzs-status-pill ' + st + '"><span class="rzs-udot ' + st + '" style="width:5px;height:5px"></span>' + (st === 'active' ? 'Active' : st === 'expired' ? 'Expired' : 'Disabled') + '</span>' +
       '</div>';
-      html += '<div class="rzs-overline">Traffic</div>';
+      html += ov('activity', 'Traffic');
       html += '<div class="rzs-row"><span style="font-size:12px">' + fmtBytes(used) + ' used' + (qb > 0 ? ' of ' + fmtBytes(qb) : ' · unlimited') + '</span><span class="rzs-mut" style="font-size:11px">' + (qb > 0 ? pc.toFixed(1) + '%' : '∞') + '</span></div>';
       html += '<div class="rzs-meter"><i style="width:' + (qb > 0 ? pc.toFixed(1) : 100) + '%"></i></div>';
-      html += '<div class="rzs-row rzs-mut" style="font-size:10px"><span>↓ ' + fmtBytes(u.usedDownBytes || 0) + '</span><span>↑ ' + fmtBytes(u.usedUpBytes || 0) + '</span><span>last ' + (u.lastUsedAt ? new Date(u.lastUsedAt).toLocaleDateString('en-GB') : '—') + '</span></div>';
+      html += '<div class="rzs-row rzs-mut" style="font-size:10px"><span style="display:inline-flex;align-items:center;gap:4px"><i class="rzs-uic">' + IC.download + '</i>' + fmtBytes(u.usedDownBytes || 0) + '</span><span style="display:inline-flex;align-items:center;gap:4px"><i class="rzs-uic">' + IC.upload + '</i>' + fmtBytes(u.usedUpBytes || 0) + '</span><span>last ' + (u.lastUsedAt ? new Date(u.lastUsedAt).toLocaleDateString('en-GB') : '—') + '</span></div>';
       html += '<dl class="rzs-kv">' +
-        '<dt>Expiry</dt><dd>' + esc(ex.text) + ' · ' + esc(ex.sub) + '</dd>' +
-        '<dt>Quota</dt><dd>' + (qb > 0 ? fmtBytes(qb) : 'Unlimited') + '</dd>' +
-        '<dt>UUID</dt><dd class="rzs-mono" style="font-size:10px">' + esc(u.uuid || '—') + '</dd>' +
+        '<dt>' + IC.clock + 'Expiry</dt><dd>' + esc(ex.text) + ' · ' + esc(ex.sub) + '</dd>' +
+        '<dt>' + IC.gauge + 'Quota</dt><dd>' + (qb > 0 ? fmtBytes(qb) : 'Unlimited') + '</dd>' +
+        '<dt>' + IC.key + 'UUID</dt><dd class="rzs-mono" style="font-size:10px">' + esc(u.uuid || '—') + '</dd>' +
       '</dl>';
-      html += '<div class="rzs-overline">Subscription link</div>';
+      html += ov('link', 'Subscription link');
       html += '<div class="rzs-link-box"><code>' + esc(sub) + '</code>' +
         '<button type="button" class="rzs-btn icon sm" id="rzs-u-copy" title="Copy sub link">' + IC.copy + '</button>' +
         '<button type="button" class="rzs-btn icon sm" id="rzs-u-qr" title="Show QR">' + IC.qr + '</button></div>';
       html += '<div class="rzs-act-grid">' +
         '<button type="button" class="rzs-btn" id="rzs-u-edit">' + IC.edit + 'Edit</button>' +
-        '<button type="button" class="rzs-btn" id="rzs-u-toggle">' + (u.enabled === false ? 'Enable user' : 'Disable user') + '</button>' +
+        '<button type="button" class="rzs-btn" id="rzs-u-toggle">' + IC.power + (u.enabled === false ? 'Enable user' : 'Disable user') + '</button>' +
         '<button type="button" class="rzs-btn" id="rzs-u-reset">' + IC.reset + 'Reset traffic</button>' +
         '<button type="button" class="rzs-btn danger" id="rzs-u-del">' + IC.trash + 'Delete</button>' +
       '</div>';
@@ -3433,7 +3829,7 @@ const RZ_SPACE_JS = `(function () {
       var body = $('rzs-dw-body');
       if (!body) return;
       var u = S.formMode === 'edit' ? findUser(S.drawerUser) : null;
-      setDwHead('USERS · ' + (u ? 'EDIT' : 'NEW'), u ? ('Edit ' + (u.name || 'User')) : 'Add User', u ? 'Update quota, expiry or note' : 'A personal subscription with its own UUID');
+      setDwHead('USERS · ' + (u ? 'EDIT' : 'NEW'), u ? ('Edit ' + (u.name || 'User')) : 'Add User', u ? 'Update quota, expiry or note' : 'A personal subscription with its own UUID', u ? 'edit' : 'userplus');
       var presets = [['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['0', 'Never'], ['custom', 'Custom']];
       var chips = '';
       for (var i = 0; i < presets.length; i++) {
@@ -3448,7 +3844,7 @@ const RZ_SPACE_JS = `(function () {
       html += '<input class="rzs-field" id="rzs-f-date" type="date" style="margin-top:8px;' + (S.preset === 'custom' ? '' : 'display:none') + '" value="' + esc(S.formExpiry || '') + '">';
       html += '<label class="rzs-label" for="rzs-f-note">Note</label><input class="rzs-field" id="rzs-f-note" type="text" maxlength="200" placeholder="Phone + laptop" value="' + esc(u ? (u.note || '') : '') + '">';
       html += '<div class="rzs-err" id="rzs-f-err" style="display:none"></div>';
-      html += '<div class="rzs-form-row"><button type="submit" class="rzs-btn primary" id="rzs-f-submit" style="flex:1">' + (u ? 'Save changes' : 'Create user') + '</button><button type="button" class="rzs-btn ghost" id="rzs-f-cancel">Cancel</button></div>';
+      html += '<div class="rzs-form-row"><button type="submit" class="rzs-btn primary" id="rzs-f-submit" style="flex:1">' + IC.check + (u ? 'Save changes' : 'Create user') + '</button><button type="button" class="rzs-btn ghost" id="rzs-f-cancel">' + IC.close + 'Cancel</button></div>';
       html += '</form>';
       body.innerHTML = html;
       $('rzs-f-back').onclick = function () { S.formOpen = false; S.drawerUser = u ? u.id : null; renderUsersDrawer(); };
@@ -3507,27 +3903,27 @@ const RZ_SPACE_JS = `(function () {
       var h = S.health || {};
       var nodes = h.nodes || [];
       var protos = protoList();
-      setDwHead('SUB · ENDPOINTS', 'Subscription', (nodes.length || '—') + ' configs · ' + protos.length + ' protocols · live endpoints');
+      setDwHead('SUB · ENDPOINTS', 'Subscription', (nodes.length || '—') + ' configs · ' + protos.length + ' protocols · live endpoints', 'link');
       var html = '';
-      html += '<div class="rzs-row"><span class="rzs-overline" style="margin:0">Link protocol</span>' +
+      html += '<div class="rzs-row"><span class="rzs-overline" style="margin:0">' + IC.globe + '<span>Link protocol</span></span>' +
         '<div class="rzs-seg" id="rzs-proto"><button type="button" data-p="http:" class="' + (S.subProto === 'http:' ? 'active' : '') + '">HTTP</button><button type="button" data-p="https:" class="' + (S.subProto === 'https:' ? 'active' : '') + '">HTTPS</button></div></div>';
-      html += '<div class="rzs-overline">Main subscription</div>';
+      html += ov('link', 'Main subscription');
       html += '<div class="rzs-link-box"><code>' + esc(urls.compat) + '</code>' +
         '<button type="button" class="rzs-btn icon sm" data-copy="' + esc(urls.compat) + '" data-label="Sub link" title="Copy">' + IC.copy + '</button>' +
         '<button type="button" class="rzs-btn icon sm" data-qr="' + esc(urls.compat) + '" data-title="Subscription QR" title="QR">' + IC.qr + '</button></div>';
-      html += '<div class="rzs-overline">Client formats</div><div class="rzs-plist">';
-      var fmts = [['Compatible', urls.compat], ['Full', urls.full], ['Clash', urls.clash], ['sing-box', urls.sb], ['WireGuard', urls.wg]];
+      html += ov('layers', 'Client formats') + '<div class="rzs-plist">';
+      var fmts = [['Compatible', urls.compat, 'link'], ['Full', urls.full, 'layers'], ['Clash', urls.clash, 'shield'], ['sing-box', urls.sb, 'server'], ['WireGuard', urls.wg, 'key']];
       for (var f = 0; f < fmts.length; f++) {
-        html += '<div class="rzs-pitem"><div><b>' + esc(fmts[f][0]) + '</b><small class="rzs-mono" style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(fmts[f][1]) + '</small></div>' +
+        html += '<div class="rzs-pitem"><span class="rzs-pic">' + IC[fmts[f][2]] + '</span><div><b>' + esc(fmts[f][0]) + '</b><small class="rzs-mono" style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(fmts[f][1]) + '</small></div>' +
           '<button type="button" class="rzs-btn icon sm" data-copy="' + esc(fmts[f][1]) + '" data-label="' + esc(fmts[f][0]) + '" title="Copy">' + IC.copy + '</button>' +
           '<button type="button" class="rzs-btn icon sm" data-qr="' + esc(fmts[f][1]) + '" data-title="' + esc(fmts[f][0]) + ' QR" title="QR">' + IC.qr + '</button></div>';
       }
       html += '</div>';
-      html += '<div class="rzs-overline">Live protocols</div><div class="rzs-plist">';
+      html += ov('server', 'Live protocols') + '<div class="rzs-plist">';
       if (!nodes.length) html += '<div class="rzs-mut" style="font-size:12px;padding:14px 0">Reading live nodes…</div>';
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
-        html += '<div class="rzs-pitem"><div><b>' + esc(n.type || n.name || 'Config') + '</b><small>' + esc(n.name || n.label || '') + '</small></div>' +
+        html += '<div class="rzs-pitem"><span class="rzs-pic">' + IC.server + '</span><div><b>' + esc(n.type || n.name || 'Config') + '</b><small>' + esc(n.name || n.label || '') + '</small></div>' +
           '<button type="button" class="rzs-btn icon sm" data-copy="' + esc(n.uri || '') + '" data-label="' + esc(n.type || 'Config') + '" title="Copy config">' + IC.copy + '</button>' +
           '<button type="button" class="rzs-btn icon sm" data-qr="' + esc(n.uri || '') + '" data-title="' + esc((n.type || 'Config') + ' QR') + '" title="QR">' + IC.qr + '</button></div>';
       }
@@ -3553,7 +3949,7 @@ const RZ_SPACE_JS = `(function () {
     function renderUsageDrawer() {
       var body = $('rzs-dw-body');
       if (!body) return;
-      setDwHead('USAGE · LIVE', 'Traffic Usage', 'Live throughput · counted by the panel in both directions');
+      setDwHead('USAGE · LIVE', 'Traffic Usage', 'Live throughput · counted by the panel in both directions', 'activity');
       body.innerHTML = '<div id="rzs-usage-live"><div class="rzs-mut" style="font-size:12px;padding:14px 0">Loading live traffic…</div></div>';
       refreshUsageLive();
     }
@@ -3567,29 +3963,29 @@ const RZ_SPACE_JS = `(function () {
       var e = h.engines || {};
       var html = '';
       html += '<div class="rzs-usum">' +
-        '<div class="rzs-ucard"><span>Download</span><b>' + fmtRate(live.downBps || 0) + '</b><small>' + fmtBytes(all.down || 0) + ' all time</small></div>' +
-        '<div class="rzs-ucard"><span>Upload</span><b>' + fmtRate(live.upBps || 0) + '</b><small>' + fmtBytes(all.up || 0) + ' all time</small></div>' +
-        '<div class="rzs-ucard"><span>Today</span><b>' + fmtBytes(day.total || 0) + '</b><small>↓ ' + fmtBytes(day.down || 0) + ' · ↑ ' + fmtBytes(day.up || 0) + '</small></div>' +
-        '<div class="rzs-ucard"><span>This month</span><b>' + fmtBytes(mon.used || mon.total || 0) + '</b><small>' + (mon.resetsAt ? 'resets ' + String(mon.resetsAt).slice(0, 10) : 'monthly cycle') + '</small></div>' +
-        '<div class="rzs-ucard"><span>Combined total</span><b>' + fmtBytes(all.total || 0) + '</b><small>' + fmtBytes(all.up || 0) + ' up · ' + fmtBytes(all.down || 0) + ' down</small></div>' +
-        '<div class="rzs-ucard"><span>Live speed</span><b>' + fmtRate((live.downBps || 0) + (live.upBps || 0)) + '</b><small>all protocols</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.download + '</i>Download</span><b>' + fmtRate(live.downBps || 0) + '</b><small>' + fmtBytes(all.down || 0) + ' all time</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.upload + '</i>Upload</span><b>' + fmtRate(live.upBps || 0) + '</b><small>' + fmtBytes(all.up || 0) + ' all time</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.calendar + '</i>Today</span><b>' + fmtBytes(day.total || 0) + '</b><small>↓ ' + fmtBytes(day.down || 0) + ' · ↑ ' + fmtBytes(day.up || 0) + '</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.clock + '</i>This month</span><b>' + fmtBytes(mon.used || mon.total || 0) + '</b><small>' + (mon.resetsAt ? 'resets ' + String(mon.resetsAt).slice(0, 10) : 'monthly cycle') + '</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.activity + '</i>Combined total</span><b>' + fmtBytes(all.total || 0) + '</b><small>' + fmtBytes(all.up || 0) + ' up · ' + fmtBytes(all.down || 0) + ' down</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.zap + '</i>Live speed</span><b>' + fmtRate((live.downBps || 0) + (live.upBps || 0)) + '</b><small>all protocols</small></div>' +
       '</div>';
       // throughput sparkline
       var hist = Array.isArray(tr.history) ? tr.history.slice(-60) : [];
-      html += '<div class="rzs-overline">Real-time throughput · last 60 samples</div>' + sparkSvg(hist);
+      html += ov('activity', 'Real-time throughput · last 60 samples') + sparkSvg(hist);
       if (tr.limit) {
         var lp = clamp(Number(tr.limit.pct) || 0, 0, 100);
-        html += '<div class="rzs-overline">Monthly limit</div><div class="rzs-meter"><i style="width:' + lp.toFixed(1) + '%"></i></div>' +
+        html += ov('gauge', 'Monthly limit') + '<div class="rzs-meter"><i style="width:' + lp.toFixed(1) + '%"></i></div>' +
           '<div class="rzs-mut" style="font-size:10.5px">' + fmtBytes(tr.limit.used || 0) + ' of ' + fmtBytes(tr.limit.bytes || 0) + ' used · ' + lp.toFixed(1) + '%</div>';
       }
-      html += '<div class="rzs-overline">Engine health</div>';
-      html += '<div class="rzs-eng"><span><i class="' + (e.singbox ? 'on' : '') + '"></i>sing-box</span><b>' + (e.singbox ? 'Running' : 'Stopped') + '</b></div>';
-      html += '<div class="rzs-eng"><span><i class="' + (e.xray ? 'on' : '') + '"></i>Xray-core</span><b>' + (e.xray ? 'Running' : 'Stopped') + '</b></div>';
-      html += '<div class="rzs-eng"><span><i class="' + (e.argo ? 'on' : '') + '"></i>Argo tunnel</span><b>' + (e.argo ? 'Running' : 'Stopped') + '</b></div>';
+      html += ov('cpu', 'Engine health');
+      html += '<div class="rzs-eng"><span><i class="' + (e.singbox ? 'on' : '') + '"></i><em class="rzs-eic">' + IC.cpu + '</em>sing-box</span><b>' + (e.singbox ? 'Running' : 'Stopped') + '</b></div>';
+      html += '<div class="rzs-eng"><span><i class="' + (e.xray ? 'on' : '') + '"></i><em class="rzs-eic">' + IC.cpu + '</em>Xray-core</span><b>' + (e.xray ? 'Running' : 'Stopped') + '</b></div>';
+      html += '<div class="rzs-eng"><span><i class="' + (e.argo ? 'on' : '') + '"></i><em class="rzs-eic">' + IC.globe + '</em>Argo tunnel</span><b>' + (e.argo ? 'Running' : 'Stopped') + '</b></div>';
       // per-protocol rows
       var keys = Array.isArray(tr.keys) ? tr.keys : [];
       if (keys.length) {
-        html += '<div class="rzs-overline">Per-protocol (month · active)</div>';
+        html += ov('layers', 'Per-protocol (month · active)');
         for (var k = 0; k < keys.length; k++) {
           var key = keys[k];
           var per = (mon.per && mon.per[key]) || {};
@@ -3599,8 +3995,8 @@ const RZ_SPACE_JS = `(function () {
         }
       }
       html += '<div class="rzs-act-grid"><button type="button" class="rzs-btn" id="rzs-tr-reset">' + IC.reset + 'Reset counters</button></div>';
-      html += '<div class="rzs-label" style="margin-top:18px">Sync month baseline (GiB)</div>';
-      html += '<div class="rzs-form-row"><input class="rzs-field" id="rzs-tr-gb" type="number" min="0" step="0.01" placeholder="e.g. 42.5" style="flex:1"><button type="button" class="rzs-btn" id="rzs-tr-sync">Sync</button></div>';
+      html += '<div class="rzs-label" style="margin-top:18px">' + IC.gauge + '<span>Sync month baseline (GiB)</span></div>';
+      html += '<div class="rzs-form-row"><input class="rzs-field" id="rzs-tr-gb" type="number" min="0" step="0.01" placeholder="e.g. 42.5" style="flex:1"><button type="button" class="rzs-btn" id="rzs-tr-sync">' + IC.check + 'Sync</button></div>';
       mount.innerHTML = html;
       var rb = $('rzs-tr-reset');
       if (rb) rb.onclick = function () {
@@ -3661,14 +4057,14 @@ const RZ_SPACE_JS = `(function () {
         for (var i = 0; i < S.users.length && res.length < 5; i++) {
           var u = S.users[i];
           var hay = (String(u.name || '') + ' ' + String(u.uuid || '') + ' ' + String(u.note || '')).toLowerCase();
-          if (hay.indexOf(ql) >= 0) res.push({ kind: 'user', id: u.id, title: u.name || 'Unnamed', sub: fmtBytes(userUsed(u)) + ' · ' + userStatus(u) });
+          if (hay.indexOf(ql) >= 0) res.push({ kind: 'user', id: u.id, ic: 'user', title: u.name || 'Unnamed', sub: fmtBytes(userUsed(u)) + ' · ' + userStatus(u) });
         }
-        var modes = [['oracle', 'Home', 'Overview · Dyson sphere'], ['andromeda', 'Usage', 'Traffic usage'], ['genome', 'Sub', 'Subscription links'], ['cortex', 'Users', 'User accounts'], ['singularity', 'Space', 'Black hole · reset view']];
+        var modes = [['oracle', 'Home', 'Overview · Dyson sphere', 'home'], ['andromeda', 'Usage', 'Traffic usage', 'activity'], ['genome', 'Sub', 'Subscription links', 'link'], ['cortex', 'Users', 'User accounts', 'users'], ['singularity', 'Space', 'Black hole · reset view', 'orbit']];
         for (var m = 0; m < modes.length && res.length < 7; m++) {
-          if (modes[m][0].indexOf(ql) >= 0 || modes[m][1].toLowerCase().indexOf(ql) >= 0) res.push({ kind: 'mode', shape: modes[m][0], title: modes[m][1], sub: modes[m][2] });
+          if (modes[m][0].indexOf(ql) >= 0 || modes[m][1].toLowerCase().indexOf(ql) >= 0) res.push({ kind: 'mode', shape: modes[m][0], ic: modes[m][3], title: modes[m][1], sub: modes[m][2] });
         }
-        if (res.length < 7 && ('colors'.indexOf(ql) >= 0 || 'theme'.indexOf(ql) >= 0)) res.push({ kind: 'act', act: 'colors', title: 'Colors', sub: 'Cycle luminous theme' });
-        if (res.length < 7 && ('split'.indexOf(ql) >= 0 || 'assemble'.indexOf(ql) >= 0)) res.push({ kind: 'act', act: 'split', title: 'Split apart / Assemble', sub: 'Scatter the particle field' });
+        if (res.length < 7 && ('colors'.indexOf(ql) >= 0 || 'theme'.indexOf(ql) >= 0)) res.push({ kind: 'act', act: 'colors', ic: 'colors', title: 'Colors', sub: 'Cycle luminous theme' });
+        if (res.length < 7 && ('split'.indexOf(ql) >= 0 || 'assemble'.indexOf(ql) >= 0)) res.push({ kind: 'act', act: 'split', ic: 'split', title: 'Split apart / Assemble', sub: 'Scatter the particle field' });
       }
       S.results = res; S.resIdx = res.length ? 0 : -1;
       var el = $('rzs-qres');
@@ -3678,7 +4074,7 @@ const RZ_SPACE_JS = `(function () {
       var html = '';
       for (var r = 0; r < res.length; r++) {
         var it = res[r];
-        html += '<button type="button" data-ri="' + r + '" class="' + (r === S.resIdx ? 'hl' : '') + '"><span>' + esc(it.title) + '</span><small>' + esc(it.sub) + '</small></button>';
+        html += '<button type="button" data-ri="' + r + '" class="' + (r === S.resIdx ? 'hl' : '') + '"><span><span class="rzs-qi">' + (IC[it.ic] || '') + '</span><span>' + esc(it.title) + '</span></span><small>' + esc(it.sub) + '</small></button>';
       }
       if (!res.length) html = '<div class="rzs-qempty">No match — try a user name, "usage", "sub", "users" or "space"…</div>';
       el.innerHTML = html;
@@ -3845,41 +4241,55 @@ const RZ_SPACE_JS = `(function () {
       '<header class="rzs-tl">' +
         '<div class="rzs-brand"><span class="rzs-brand-mark"></span><span class="rzs-brand-name"><span class="rzs-bz-reza">Reza</span><span class="rzs-bz-panel">Panel</span></span><span class="rzs-brand-sub">Subscription</span></div>' +
         '<div class="rzs-stats">' +
-          '<div class="rzs-stat"><i class="rzs-sq"></i><span class="l">' + esc(U.name || 'User') + '</span><b class="' + (status === 'active' ? 'rzs-ok' : 'rzs-warn') + '">' + esc(statusLabel) + '</b></div>' +
-          '<div class="rzs-stat"><i class="rzs-sq"></i><span class="l">Usage</span><b>' + fmtBytes(used) + (quotaBytes > 0 ? ' / ' + fmtBytes(quotaBytes) : ' / ∞') + '</b></div>' +
-          '<div class="rzs-stat rzs-hide-m"><i class="rzs-sq"></i><span class="l">Remaining</span><b>' + (remain != null ? fmtBytes(remain) : '∞') + '</b></div>' +
-          '<div class="rzs-stat"><i class="rzs-sq"></i><span class="l">Expiry</span><b>' + (daysLeft != null ? daysLeft + ' days' : 'Never') + '</b></div>' +
+          '<div class="rzs-stat"><i class="rzs-sic">' + IC.user + '</i><span class="l">' + esc(U.name || 'User') + '</span><b class="' + (status === 'active' ? 'rzs-ok' : 'rzs-warn') + '">' + esc(statusLabel) + '</b></div>' +
+          '<div class="rzs-stat"><i class="rzs-sic">' + IC.activity + '</i><span class="l">Usage</span><b>' + fmtBytes(used) + (quotaBytes > 0 ? ' / ' + fmtBytes(quotaBytes) : ' / ∞') + '</b><em class="rzs-sbar"><i style="width:' + (quotaBytes > 0 ? pct.toFixed(1) : 0) + '%"></i></em></div>' +
+          '<div class="rzs-stat rzs-hide-m"><i class="rzs-sic">' + IC.gauge + '</i><span class="l">Remaining</span><b>' + (remain != null ? fmtBytes(remain) : '∞') + '</b><em class="rzs-sbar"><i style="width:' + (quotaBytes > 0 ? (100 - pct).toFixed(1) : 100) + '%"></i></em></div>' +
+          '<div class="rzs-stat"><i class="rzs-sic">' + IC.clock + '</i><span class="l">Expiry</span><b>' + (daysLeft != null ? daysLeft + ' days' : 'Never') + '</b></div>' +
         '</div>' +
-        '<div class="rzs-caption"><b>' + fmtNum(N) + '</b> dots · Subscription topology</div>' +
+        '<div class="rzs-caption"><span class="rzs-live" aria-hidden="true"><i></i>Live</span><b>' + fmtNum(N) + '</b> dots · Subscription topology</div>' +
       '</header>' +
       '<div class="rzs-tr">' +
         '<div class="rzs-pills">' +
-          '<button type="button" class="rzs-pill" id="rzs-action" title="Copy subscription link"><span class="rzs-pl" id="rzs-action-txt">Copy Sub</span><span class="rzs-pl-m">' + IC.copy + '</span></button>' +
-          '<button type="button" class="rzs-pill" id="rzs-qrbtn" title="Show subscription QR"><span class="rzs-pl">QR</span><span class="rzs-pl-m">' + IC.qr + '</span></button>' +
-          '<button type="button" class="rzs-pill" id="rzs-colors" title="Cycle luminous theme"><span class="rzs-pl">Colors</span><span class="rzs-pl-m">' + IC.colors + '</span></button>' +
+          '<button type="button" class="rzs-pill" id="rzs-action" title="Copy subscription link"><span class="rzs-pill-ic">' + IC.copy + '</span><span class="rzs-pl" id="rzs-action-txt">Copy Sub</span></button>' +
+          '<button type="button" class="rzs-pill" id="rzs-qrbtn" title="Show subscription QR"><span class="rzs-pill-ic">' + IC.qr + '</span><span class="rzs-pl">QR</span></button>' +
+          '<button type="button" class="rzs-pill" id="rzs-colors" title="Cycle luminous theme"><span class="rzs-pill-ic">' + IC.colors + '</span><span class="rzs-pl">Colors</span></button>' +
         '</div>' +
         '<div class="rzs-icons"><a class="rzs-ic tg" href="' + esc(channelUrl) + '" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">' + IC.tg + '</a></div>' +
       '</div>' +
       '<nav class="rzs-tabs" id="rzs-tabs" aria-label="Portal sections">' +
-        '<button type="button" class="rzs-tab active" data-shape="oracle">Home</button>' +
-        '<button type="button" class="rzs-tab" data-shape="genome">Sub</button>' +
-        '<button type="button" class="rzs-tab" data-shape="usage">Usage</button>' +
-        '<button type="button" class="rzs-tab" data-shape="configs">Configs</button>' +
+        '<button type="button" class="rzs-tab active" data-shape="oracle"><span class="rzs-tab-ic" aria-hidden="true">' + IC.home + '</span><span class="rzs-tab-lb">Home</span></button>' +
+        '<button type="button" class="rzs-tab" data-shape="genome"><span class="rzs-tab-ic" aria-hidden="true">' + IC.link + '</span><span class="rzs-tab-lb">Sub</span></button>' +
+        '<button type="button" class="rzs-tab" data-shape="usage"><span class="rzs-tab-ic" aria-hidden="true">' + IC.activity + '</span><span class="rzs-tab-lb">Usage</span></button>' +
+        '<button type="button" class="rzs-tab" data-shape="configs"><span class="rzs-tab-ic" aria-hidden="true">' + IC.sliders + '</span><span class="rzs-tab-lb">Configs</span></button>' +
       '</nav>' +
       '<div class="rzs-portal-foot">' +
-        '<button type="button" class="rzs-btn sm" id="rzs-cfgs-btn">' + IC.link + 'Configs <span class="rzs-mut" style="margin-left:2px">' + configs.length + '</span></button>' +
+        '<button type="button" class="rzs-btn sm" id="rzs-cfgs-btn">' + IC.sliders + 'Configs <span class="rzs-mut" style="margin-left:2px">' + configs.length + '</span></button>' +
       '</div>' +
       '<div class="rzs-scrim" id="rzs-scrim"></div>' +
       '<aside class="rzs-drawer" id="rzs-drawer" aria-hidden="true">' +
-        '<div class="rzs-dw-head"><div><span class="rzs-dw-kicker" id="rzs-dw-kicker">SUB · ENDPOINTS</span><h2 id="rzs-dw-title">Configs</h2><p id="rzs-dw-sub"></p></div>' +
-          '<button type="button" class="rzs-dw-close" id="rzs-dw-close" aria-label="Close">' + IC.close + '</button></div>' +
+        '<div class="rzs-dw-head">' +
+          '<div class="rzs-dw-headrow">' +
+            '<span class="rzs-dw-ico" id="rzs-dw-ico" aria-hidden="true"></span>' +
+            '<div><span class="rzs-dw-kicker"><i class="rzs-live-dot" aria-hidden="true"></i><span id="rzs-dw-kicker">SUB · ENDPOINTS</span></span><h2 id="rzs-dw-title">Configs</h2><p id="rzs-dw-sub"></p></div>' +
+          '</div>' +
+          '<button type="button" class="rzs-dw-close" id="rzs-dw-close" aria-label="Close">' + IC.close + '</button>' +
+        '</div>' +
         '<div class="rzs-dw-body" id="rzs-dw-body"></div>' +
       '</aside>'
     );
 
     var P = { drawer: null };
 
-    function setDwHead(k, t, s) { $('rzs-dw-kicker').textContent = k || ''; $('rzs-dw-title').textContent = t || ''; $('rzs-dw-sub').textContent = s || ''; }
+    function setDwHead(k, t, s, icon) {
+      $('rzs-dw-kicker').textContent = k || '';
+      $('rzs-dw-title').textContent = t || '';
+      $('rzs-dw-sub').textContent = s || '';
+      var ic = $('rzs-dw-ico');
+      if (ic) { ic.innerHTML = (icon && IC[icon]) ? IC[icon] : ''; ic.style.display = icon ? '' : 'none'; }
+    }
+    function ov(icon, text) {
+      return '<div class="rzs-overline">' + ((icon && IC[icon]) ? IC[icon] : '') + '<span>' + esc(text) + '</span></div>';
+    }
     function openDrawer(name) {
       P.drawer = name;
       var dw = $('rzs-drawer');
@@ -3896,17 +4306,17 @@ const RZ_SPACE_JS = `(function () {
 
     function renderConfigs() {
       var body = $('rzs-dw-body');
-      setDwHead('SUB · ENDPOINTS', 'Configs', configs.length + ' live endpoints · tap copy or QR');
+      setDwHead('SUB · ENDPOINTS', 'Configs', configs.length + ' live endpoints · tap copy or QR', 'sliders');
       var h = '';
-      h += '<div class="rzs-overline">Subscription link</div>';
+      h += ov('link', 'Subscription link');
       h += '<div class="rzs-link-box"><code>' + esc(subUrl) + '</code>' +
         '<button type="button" class="rzs-btn icon sm" data-copy="' + esc(subUrl) + '" data-label="Sub link" title="Copy">' + IC.copy + '</button>' +
         '<button type="button" class="rzs-btn icon sm" data-qr="' + esc(subUrl) + '" data-title="Subscription QR" title="QR">' + IC.qr + '</button></div>';
-      h += '<div class="rzs-overline">Endpoints</div><div class="rzs-plist">';
+      h += ov('server', 'Endpoints') + '<div class="rzs-plist">';
       if (!configs.length) h += '<div class="rzs-mut" style="font-size:12px;padding:14px 0">No configs yet.</div>';
       for (var i = 0; i < configs.length; i++) {
         var c = configs[i];
-        h += '<div class="rzs-pitem"><div style="min-width:0"><b>' + esc(c.proto || c.type || 'Config') + '</b><small style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px">' + esc(c.name || '') + '</small></div>' +
+        h += '<div class="rzs-pitem"><span class="rzs-pic">' + IC.server + '</span><div style="min-width:0"><b>' + esc(c.proto || c.type || 'Config') + '</b><small style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px">' + esc(c.name || '') + '</small></div>' +
           '<button type="button" class="rzs-btn icon sm" data-copy="' + esc(c.uri || '') + '" data-label="' + esc(c.proto || 'Config') + '" title="Copy config">' + IC.copy + '</button>' +
           '<button type="button" class="rzs-btn icon sm" data-qr="' + esc(c.uri || '') + '" data-title="' + esc((c.proto || 'Config') + ' · QR') + '" title="Show QR">' + IC.qr + '</button></div>';
       }
@@ -3926,7 +4336,7 @@ const RZ_SPACE_JS = `(function () {
     }
     function renderUsage() {
       var body = $('rzs-dw-body');
-      setDwHead('USAGE · LIVE', 'Usage Details', 'Real traffic recorded on the VPN core');
+      setDwHead('USAGE · LIVE', 'Usage Details', 'Real traffic recorded on the VPN core', 'activity');
       var h = '';
       h += '<div class="rzs-ringwrap">' + ringSvg(pct) +
         '<div><div style="font-size:20px;font-weight:500">' + fmtBytes(used) + '</div>' +
@@ -3934,16 +4344,16 @@ const RZ_SPACE_JS = `(function () {
         '<div class="rzs-mut" style="font-size:10.5px;margin-top:4px">' + (remain != null ? fmtBytes(remain) + ' remaining' : '∞ remaining') + '</div></div></div>';
       h += '<div class="rzs-meter"><i style="width:' + (quotaBytes > 0 ? pct.toFixed(1) : 100) + '%"></i></div>';
       h += '<div class="rzs-usum" style="margin-top:12px">' +
-        '<div class="rzs-ucard"><span>Download</span><b>' + fmtBytes(usedDown) + '</b><small>received</small></div>' +
-        '<div class="rzs-ucard"><span>Upload</span><b>' + fmtBytes(usedUp) + '</b><small>sent</small></div>' +
-        '<div class="rzs-ucard"><span>Expiry</span><b>' + (daysLeft != null ? daysLeft + ' days' : 'Never') + '</b><small>' + (U.expiresAt ? esc(String(U.expiresAt).slice(0, 10)) : 'no expiry') + '</small></div>' +
-        '<div class="rzs-ucard"><span>Configs</span><b>' + configs.length + '</b><small>' + esc((D.protocols && D.protocols.summaryEn) || '') + '</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.download + '</i>Download</span><b>' + fmtBytes(usedDown) + '</b><small>received</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.upload + '</i>Upload</span><b>' + fmtBytes(usedUp) + '</b><small>sent</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.clock + '</i>Expiry</span><b>' + (daysLeft != null ? daysLeft + ' days' : 'Never') + '</b><small>' + (U.expiresAt ? esc(String(U.expiresAt).slice(0, 10)) : 'no expiry') + '</small></div>' +
+        '<div class="rzs-ucard"><span class="rzs-uc-h"><i class="rzs-uic">' + IC.sliders + '</i>Configs</span><b>' + configs.length + '</b><small>' + esc((D.protocols && D.protocols.summaryEn) || '') + '</small></div>' +
       '</div>';
-      h += '<dl class="rzs-kv"><dt>Status</dt><dd>' + esc(statusLabel) + '</dd>' +
-        '<dt>Last used</dt><dd>' + (U.lastUsedAt ? esc(new Date(U.lastUsedAt).toLocaleString('en-GB')) : '—') + '</dd>' +
-        '<dt>UUID</dt><dd class="rzs-mono" style="font-size:10px">' + esc(U.uuid || '—') + '</dd>' +
-        '<dt>Note</dt><dd>' + esc(U.note || '—') + '</dd></dl>';
-      h += '<div class="rzs-act-grid"><button type="button" class="rzs-btn" id="rzs-p-copyuuid">' + IC.copy + 'Copy UUID</button><button type="button" class="rzs-btn primary" id="rzs-p-openconfigs">' + IC.link + 'Open configs</button></div>';
+      h += '<dl class="rzs-kv"><dt>' + IC.shield + 'Status</dt><dd>' + esc(statusLabel) + '</dd>' +
+        '<dt>' + IC.clock + 'Last used</dt><dd>' + (U.lastUsedAt ? esc(new Date(U.lastUsedAt).toLocaleString('en-GB')) : '—') + '</dd>' +
+        '<dt>' + IC.key + 'UUID</dt><dd class="rzs-mono" style="font-size:10px">' + esc(U.uuid || '—') + '</dd>' +
+        '<dt>' + IC.info + 'Note</dt><dd>' + esc(U.note || '—') + '</dd></dl>';
+      h += '<div class="rzs-act-grid"><button type="button" class="rzs-btn" id="rzs-p-copyuuid">' + IC.copy + 'Copy UUID</button><button type="button" class="rzs-btn primary" id="rzs-p-openconfigs">' + IC.sliders + 'Open configs</button></div>';
       body.innerHTML = h;
       $('rzs-p-copyuuid').onclick = function () { copyText(U.uuid || '', 'UUID'); };
       $('rzs-p-openconfigs').onclick = function () { openDrawer('configs'); };
@@ -3977,19 +4387,20 @@ const RZ_SPACE_JS = `(function () {
           var gg = groups[i], an = A(slots[i].a);
           defs.push({
             key: 'pg-' + gg.proto, x: an.x, y: an.y, z: an.z, dir: slots[i].dir, extra: slots[i].extra,
+            icon: 'server', status: 'ok',
             title: gg.proto, sub: gg.count + ' config' + (gg.count > 1 ? 's' : '') + ' · tap to copy',
             action: (function (u, nm) { return function () { copyText(u, nm); }; })(gg.uri, gg.proto)
           });
         }
-        if (!defs.length) { var a0 = A('p3'); defs.push({ key: 'pg-none', x: a0.x, y: a0.y, z: a0.z, dir: 'nw', title: 'No configs', sub: 'ask the admin' }); }
+        if (!defs.length) { var a0 = A('p3'); defs.push({ key: 'pg-none', x: a0.x, y: a0.y, z: a0.z, dir: 'nw', icon: 'info', status: 'warn', title: 'No configs', sub: 'ask the admin' }); }
       } else {
         var a = A('users'), b = A('endpoint'), c = A('configs'), d = A('download'), e = A('sublink');
         defs = [
-          { key: 'po-used', x: a.x, y: a.y, z: a.z, dir: 'ne', title: fmtBytes(used) + ' used', sub: quotaBytes > 0 ? pct.toFixed(1) + '% of ' + fmtBytes(quotaBytes) : 'unlimited', action: function () { openDrawer('usage'); } },
-          { key: 'po-exp', x: d.x, y: d.y, z: d.z, dir: 'se', title: daysLeft != null ? daysLeft + ' days left' : 'No expiry', sub: U.expiresAt ? String(U.expiresAt).slice(0, 10) : 'never expires', action: function () { openDrawer('usage'); } },
-          { key: 'po-cfg', x: c.x, y: c.y, z: c.z, dir: 'sw', title: configs.length + ' Configs', sub: 'tap to open endpoints', action: function () { openDrawer('configs'); } },
-          { key: 'po-sub', x: e.x, y: e.y, z: e.z, dir: 'e', title: 'Sub Link', sub: 'tap to copy · QR', action: function () { copyText(subUrl, 'Sub link'); } },
-          { key: 'po-status', x: b.x, y: b.y, z: b.z, dir: 'nw', title: statusLabel, sub: 'account status', extra: true, action: function () { openDrawer('usage'); } }
+          { key: 'po-used', x: a.x, y: a.y, z: a.z, dir: 'ne', icon: 'activity', status: (quotaBytes > 0 && pct > 90) ? 'warn' : 'ok', title: fmtBytes(used) + ' used', sub: quotaBytes > 0 ? pct.toFixed(1) + '% of ' + fmtBytes(quotaBytes) : 'unlimited', action: function () { openDrawer('usage'); } },
+          { key: 'po-exp', x: d.x, y: d.y, z: d.z, dir: 'se', icon: 'clock', status: status === 'expired' ? 'off' : ((daysLeft != null && daysLeft <= 4) ? 'warn' : 'ok'), title: daysLeft != null ? daysLeft + ' days left' : 'No expiry', sub: U.expiresAt ? String(U.expiresAt).slice(0, 10) : 'never expires', action: function () { openDrawer('usage'); } },
+          { key: 'po-cfg', x: c.x, y: c.y, z: c.z, dir: 'sw', icon: 'sliders', status: configs.length ? 'ok' : 'warn', title: configs.length + ' Configs', sub: 'tap to open endpoints', action: function () { openDrawer('configs'); } },
+          { key: 'po-sub', x: e.x, y: e.y, z: e.z, dir: 'e', icon: 'link', status: 'ok', title: 'Sub Link', sub: 'tap to copy · QR', action: function () { copyText(subUrl, 'Sub link'); } },
+          { key: 'po-status', x: b.x, y: b.y, z: b.z, dir: 'nw', icon: 'shield', status: status === 'active' ? 'ok' : (status === 'expired' ? 'warn' : 'off'), title: statusLabel, sub: 'account status', extra: true, action: function () { openDrawer('usage'); } }
         ];
       }
       setPins(defs);
