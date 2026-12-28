@@ -3171,36 +3171,61 @@ const RZ_SPACE_JS = `(function () {
     UI.toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
   }
   /* ----- clipboard : reliable on HTTP + HTTPS, Android + iOS ----- */
-  var COPY_UI = { el: null, input: null, title: null, text: '', label: '' };
+  /* NOTE: html.rzs-on hides every direct child of <body> except #rzs-root
+     (display:none !important). Helper textareas MUST be mounted inside #rzs-root,
+     otherwise execCommand('copy') can return true while copying nothing. */
+  var COPY_UI = { el: null, input: null, title: null, note: null, text: '', label: '' };
+  var COPY_NOTE_TRY = 'Tried copying automatically. If your clipboard is empty on HTTP, long-press or tap Copy below.';
+  var COPY_NOTE_BLOCKED = 'Browser blocked auto-copy on HTTP. Long-press the selected link below and tap Copy.';
+  var COPY_NOTE_SECURE = 'Your browser blocked automatic copying. Tap Copy, or long-press the selected link and choose Copy.';
+  function copyHost() { return $('rzs-root') || document.body; }
   function copyViaTextarea(text) {
-    var ok = false, prev = null;
+    var ok = false, prev = null, ta = null;
     try { prev = document.activeElement; } catch (e) {}
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.setAttribute('aria-hidden', 'true');
-    ta.setAttribute('tabindex', '-1');
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;margin:0;border:0;outline:0;box-shadow:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px;line-height:1;opacity:0.01;';
-    document.body.appendChild(ta);
     try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('inputmode', 'none');
+      ta.setAttribute('aria-hidden', 'true');
+      ta.setAttribute('tabindex', '-1');
+      ta.setAttribute('autocapitalize', 'off');
+      ta.setAttribute('autocomplete', 'off');
+      ta.setAttribute('spellcheck', 'false');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:220px;height:48px;font-size:16px;line-height:1.3;color:#000;background:#fff;opacity:1;z-index:999999;border:0;padding:0;margin:0;outline:0;box-shadow:none;text-align:left;direction:ltr;user-select:text;-webkit-user-select:text;';
+      try {
+        ta.style.setProperty('display', 'block', 'important');
+        ta.style.setProperty('visibility', 'visible', 'important');
+        ta.style.setProperty('opacity', '1', 'important');
+        ta.style.setProperty('user-select', 'text', 'important');
+        ta.style.setProperty('-webkit-user-select', 'text', 'important');
+      } catch (e) {}
+      copyHost().appendChild(ta);
       try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
       try { ta.select(); ta.setSelectionRange(0, text.length); } catch (e) { ta.select(); }
       ok = document.execCommand('copy') === true;
     } catch (e) { ok = false; }
-    try { if (ta.parentNode) ta.parentNode.removeChild(ta); } catch (e) {}
-    try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    finally {
+      try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (e) {}
+      try { if (ta) ta.value = ''; } catch (e) {}
+      try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    }
     return ok;
   }
   function copyViaEditable(text) {
-    var ok = false, prev = null;
+    var ok = false, prev = null, div = null;
     try { prev = document.activeElement; } catch (e) {}
-    var div = document.createElement('div');
-    div.setAttribute('aria-hidden', 'true');
-    div.contentEditable = 'true';
-    div.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;margin:0;border:0;outline:0;overflow:hidden;opacity:0.01;font-size:16px;line-height:1;white-space:pre;user-select:text;-webkit-user-select:text;';
-    div.textContent = text;
-    document.body.appendChild(div);
     try {
+      div = document.createElement('div');
+      div.setAttribute('aria-hidden', 'true');
+      div.contentEditable = 'true';
+      div.style.cssText = 'position:fixed;top:0;left:0;width:220px;height:48px;padding:0;margin:0;border:0;outline:0;overflow:hidden;opacity:1;z-index:999999;font-size:16px;line-height:1.3;background:#fff;color:#000;white-space:pre;user-select:text;-webkit-user-select:text;';
+      try {
+        div.style.setProperty('display', 'block', 'important');
+        div.style.setProperty('visibility', 'visible', 'important');
+        div.style.setProperty('opacity', '1', 'important');
+      } catch (e) {}
+      div.textContent = text;
+      copyHost().appendChild(div);
       var range = document.createRange();
       range.selectNodeContents(div);
       var sel = window.getSelection();
@@ -3209,9 +3234,11 @@ const RZ_SPACE_JS = `(function () {
       try { div.focus({ preventScroll: true }); } catch (e) {}
       ok = document.execCommand('copy') === true;
     } catch (e) { ok = false; }
-    try { var s2 = window.getSelection(); if (s2) s2.removeAllRanges(); } catch (e) {}
-    try { if (div.parentNode) div.parentNode.removeChild(div); } catch (e) {}
-    try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    finally {
+      try { var s2 = window.getSelection(); if (s2) s2.removeAllRanges(); } catch (e) {}
+      try { if (div && div.parentNode) div.parentNode.removeChild(div); } catch (e) {}
+      try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    }
     return ok;
   }
   function execCommandCopy(text) {
@@ -3219,28 +3246,42 @@ const RZ_SPACE_JS = `(function () {
     if (/iP(hone|ad|od)/.test(String(navigator.userAgent || ''))) return copyViaEditable(text);
     return false;
   }
-  function tryCopy(text, cb) {
-    var secure = false;
-    try { secure = !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText); } catch (e) {}
-    if (secure) {
-      try {
-        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(execCommandCopy(text)); });
-        return;
-      } catch (e) {}
-    }
-    cb(execCommandCopy(text));
+  function isSecureClipboard() {
+    try { return !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText); } catch (e) { return false; }
   }
   function copyText(text, accent) {
     text = String(text == null ? '' : text).trim();
     if (!text) { toast('No link to copy', accent || 'Copy'); return; }
-    tryCopy(text, function (ok) {
-      if (ok) toast('Copied to clipboard', accent || 'Copied');
-      else openManualCopy(text, accent);
-    });
+    if (!window.isSecureContext) {
+      /* Plain HTTP: execCommand may report true while copying nothing, so always
+         open the manual-copy sheet with a real visible textarea pre-selected. */
+      var okHttp = execCommandCopy(text);
+      toast(okHttp ? 'Link ready to copy' : 'Copy the selected link below', accent || (okHttp ? 'Ready' : 'Copy'));
+      openManualCopy(text, accent, okHttp ? 'http-tried' : 'http-blocked');
+      return;
+    }
+    if (isSecureClipboard()) {
+      try {
+        navigator.clipboard.writeText(text).then(function () {
+          toast('Copied to clipboard', accent || 'Copied');
+        }, function () {
+          if (execCommandCopy(text)) toast('Copied to clipboard', accent || 'Copied');
+          else openManualCopy(text, accent, 'secure-blocked');
+        });
+        return;
+      } catch (e) {}
+    }
+    if (execCommandCopy(text)) toast('Copied to clipboard', accent || 'Copied');
+    else openManualCopy(text, accent, 'secure-blocked');
+  }
+  function manualCopyTitle(accent) {
+    var a = String(accent || '').trim();
+    if (!a || /link/i.test(a) || /^cop(y|ied)$/i.test(a)) return 'Copy link';
+    return 'Copy ' + a;
   }
   function ensureManualCopy() {
     if (COPY_UI.el && document.body.contains(COPY_UI.el)) return COPY_UI.el;
-    var host = $('rzs-root') || document.body;
+    var host = copyHost();
     var el = document.createElement('div');
     el.id = 'rzs-copyrep';
     el.className = 'rzs-copyrep';
@@ -3249,10 +3290,11 @@ const RZ_SPACE_JS = `(function () {
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML =
       '<div class="rzs-copyrep-card">' +
-        '<div class="rzs-modal-head"><span class="rzs-modal-ic">' + IC.copy + '</span><h3 id="rzs-copyrep-title">Copy manually</h3></div>' +
-        '<p id="rzs-copyrep-note">Your browser blocked automatic copying. Tap Copy, or long-press the selected link and choose Copy.</p>' +
-        '<textarea id="rzs-copyrep-text" class="rzs-copyrep-text" readonly rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" dir="ltr"></textarea>' +
+        '<div class="rzs-modal-head"><span class="rzs-modal-ic">' + IC.copy + '</span><h3 id="rzs-copyrep-title">Copy link</h3></div>' +
+        '<p id="rzs-copyrep-note">' + COPY_NOTE_SECURE + '</p>' +
+        '<textarea id="rzs-copyrep-text" class="rzs-copyrep-text" readonly rows="3" inputmode="none" spellcheck="false" autocomplete="off" autocapitalize="off" dir="ltr"></textarea>' +
         '<div class="rzs-modal-actions">' +
+          '<button type="button" class="rzs-btn" id="rzs-copyrep-select">Select All</button>' +
           '<button type="button" class="rzs-btn primary" id="rzs-copyrep-copy">' + IC.copy + 'Copy</button>' +
           '<button type="button" class="rzs-btn" id="rzs-copyrep-close">' + IC.close + 'Close</button>' +
         '</div>' +
@@ -3261,15 +3303,31 @@ const RZ_SPACE_JS = `(function () {
     COPY_UI.el = el;
     COPY_UI.input = $('rzs-copyrep-text');
     COPY_UI.title = $('rzs-copyrep-title');
+    COPY_UI.note = $('rzs-copyrep-note');
     el.addEventListener('click', function (ev) { if (ev.target === el) closeManualCopy(); });
     $('rzs-copyrep-close').addEventListener('click', closeManualCopy);
+    $('rzs-copyrep-select').addEventListener('click', function () { selectManualCopy(); });
     $('rzs-copyrep-copy').addEventListener('click', function () {
       var val = COPY_UI.text, label = COPY_UI.label || 'Copied';
       if (!val) return;
-      tryCopy(val, function (ok) {
-        if (ok) { toast('Copied to clipboard', label); closeManualCopy(); }
-        else { selectManualCopy(); toast('Still blocked — long-press the selected link', 'Manual'); }
-      });
+      var ok = false, inp = COPY_UI.input;
+      /* Copy straight from the visible, focused, selected textarea itself. */
+      try {
+        if (inp) {
+          try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+          try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (e) { inp.select(); }
+          ok = document.execCommand('copy') === true;
+        }
+      } catch (e) { ok = false; }
+      if (ok) { toast('Copied to clipboard', label); closeManualCopy(); return; }
+      if (isSecureClipboard()) {
+        try {
+          navigator.clipboard.writeText(val).then(function () { toast('Copied to clipboard', label); closeManualCopy(); }, function () { selectManualCopy(); toast('Still blocked — long-press the selected link', 'Manual'); });
+          return;
+        } catch (e) {}
+      }
+      selectManualCopy();
+      toast('Still blocked — long-press the selected link', 'Manual');
     });
     COPY_UI.input.addEventListener('focus', function () { try { COPY_UI.input.select(); } catch (e) {} });
     COPY_UI.input.addEventListener('click', function () { try { COPY_UI.input.select(); } catch (e) {} });
@@ -3281,11 +3339,12 @@ const RZ_SPACE_JS = `(function () {
     try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} }
     try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
   }
-  function openManualCopy(text, accent) {
+  function openManualCopy(text, accent, mode) {
     var el = ensureManualCopy();
     COPY_UI.text = text;
     COPY_UI.label = accent || 'Copied';
-    if (COPY_UI.title) COPY_UI.title.textContent = accent ? (String(accent) + ' · manual copy') : 'Copy manually';
+    if (COPY_UI.title) COPY_UI.title.textContent = manualCopyTitle(accent);
+    if (COPY_UI.note) COPY_UI.note.textContent = mode === 'http-tried' ? COPY_NOTE_TRY : (mode === 'http-blocked' ? COPY_NOTE_BLOCKED : COPY_NOTE_SECURE);
     if (COPY_UI.input) {
       COPY_UI.input.value = text;
       try { COPY_UI.input.rows = Math.min(6, Math.max(2, Math.ceil(text.length / 40))); } catch (e) {}
@@ -11290,6 +11349,11 @@ const BK_SUB_APP_JS = `(function () {
       copyFail: 'کپی نشد؛ به‌صورت دستی انتخاب کن',
       copyManualTitle: 'کپی دستی',
       copyManualNote: 'مرورگر کپی خودکار را مسدود کرد. دکمهٔ کپی را بزن یا متن انتخاب‌شده را نگه دار و «کپی» را انتخاب کن.',
+      copyLinkTitle: 'کپی لینک',
+      copySelectAll: 'انتخاب همه',
+      copyReadyToast: 'لینک آمادهٔ کپی است',
+      copyNoteTry: 'کپی خودکار امتحان شد. اگر کلیپ‌بورد روی HTTP خالی است، متن انتخاب‌شده را نگه دار یا دکمهٔ کپی پایین را بزن.',
+      copyNoteBlocked: 'مرورگر روی HTTP کپی خودکار را مسدود کرد. متن انتخاب‌شده را نگه دار و «کپی» را بزن.',
       qrFail: 'ساخت QR ممکن نشد',
       ariaTheme: 'تغییر تم',
       ariaLang: 'تغییر زبان'
@@ -11349,6 +11413,11 @@ const BK_SUB_APP_JS = `(function () {
       copyFail: 'Copy failed; select it manually',
       copyManualTitle: 'Copy manually',
       copyManualNote: 'Your browser blocked automatic copying. Tap Copy, or long-press the selected link and choose Copy.',
+      copyLinkTitle: 'Copy link',
+      copySelectAll: 'Select All',
+      copyReadyToast: 'Link ready to copy',
+      copyNoteTry: 'Tried copying automatically. If your clipboard is empty on HTTP, long-press or tap Copy below.',
+      copyNoteBlocked: 'Browser blocked auto-copy on HTTP. Long-press the selected link below and tap Copy.',
       qrFail: 'Could not generate QR',
       ariaTheme: 'Toggle theme',
       ariaLang: 'Toggle language'
@@ -11558,42 +11627,53 @@ const BK_SUB_APP_JS = `(function () {
   }
 
   var copyBox = null;
+  function copyHostP() { return $('rzs-root') || document.body; }
   function execCopyText(text) {
-    var ok = false, prev = null;
+    var ok = false, prev = null, ta = null;
     try { prev = document.activeElement; } catch (e) {}
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.setAttribute('aria-hidden', 'true');
-    ta.setAttribute('tabindex', '-1');
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;margin:0;border:0;outline:0;box-shadow:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px;line-height:1;opacity:0.01;';
-    document.body.appendChild(ta);
     try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('inputmode', 'none');
+      ta.setAttribute('aria-hidden', 'true');
+      ta.setAttribute('tabindex', '-1');
+      ta.setAttribute('autocapitalize', 'off');
+      ta.setAttribute('autocomplete', 'off');
+      ta.setAttribute('spellcheck', 'false');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:220px;height:48px;font-size:16px;line-height:1.3;color:#000;background:#fff;opacity:1;z-index:999999;border:0;padding:0;margin:0;outline:0;box-shadow:none;text-align:left;direction:ltr;user-select:text;-webkit-user-select:text;';
+      try {
+        ta.style.setProperty('display', 'block', 'important');
+        ta.style.setProperty('visibility', 'visible', 'important');
+        ta.style.setProperty('opacity', '1', 'important');
+        ta.style.setProperty('user-select', 'text', 'important');
+        ta.style.setProperty('-webkit-user-select', 'text', 'important');
+      } catch (e) {}
+      copyHostP().appendChild(ta);
       try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
       try { ta.select(); ta.setSelectionRange(0, text.length); } catch (e) { ta.select(); }
       ok = document.execCommand('copy') === true;
     } catch (e) { ok = false; }
-    try { if (ta.parentNode) ta.parentNode.removeChild(ta); } catch (e) {}
-    try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    finally {
+      try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (e) {}
+      try { if (ta) ta.value = ''; } catch (e) {}
+      try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    }
     return ok;
   }
-  function tryCopyText(text, cb) {
-    var secure = false;
-    try { secure = !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText); } catch (e) {}
-    if (secure) {
-      try {
-        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(execCopyText(text)); });
-        return;
-      } catch (e) {}
-    }
-    cb(execCopyText(text));
+  function portalSecureClipboard() {
+    try { return !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText); } catch (e) { return false; }
   }
   function closeCopyBox() {
     if (!copyBox) return;
     if (copyBox.parentNode) copyBox.parentNode.removeChild(copyBox);
     copyBox = null;
   }
-  function openCopyBox(text, okMsg) {
+  function portalSelectAll(ta) {
+    if (!ta) return;
+    try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} }
+    try { ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+  }
+  function openCopyBox(text, okMsg, mode) {
     closeCopyBox();
     var box = document.createElement('div');
     box.setAttribute('role', 'dialog');
@@ -11603,51 +11683,83 @@ const BK_SUB_APP_JS = `(function () {
     card.style.cssText = 'width:min(360px,92vw);box-sizing:border-box;padding:18px;border-radius:16px;background:#0b1526;border:1px solid rgba(140,220,255,.28);box-shadow:0 24px 70px -20px rgba(0,0,0,.9);color:#eef8ff;font-family:inherit;direction:' + (html.getAttribute('dir') || 'rtl') + ';';
     var tt = document.createElement('b');
     tt.style.cssText = 'display:block;font-size:14px;margin-bottom:6px;';
-    tt.textContent = T('copyManualTitle');
+    tt.textContent = T('copyLinkTitle');
     var note = document.createElement('p');
     note.style.cssText = 'margin:0 0 10px;font-size:12px;line-height:1.5;color:rgba(200,228,250,.72);';
-    note.textContent = T('copyManualNote');
+    note.textContent = mode === 'http-tried' ? T('copyNoteTry') : (mode === 'http-blocked' ? T('copyNoteBlocked') : T('copyManualNote'));
     var ta = document.createElement('textarea');
     ta.readOnly = true;
     ta.value = text;
     ta.setAttribute('dir', 'ltr');
-    ta.setAttribute('aria-label', T('copyManualTitle'));
+    ta.setAttribute('inputmode', 'none');
+    ta.setAttribute('aria-label', T('copyLinkTitle'));
     ta.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:74px;max-height:180px;padding:10px;border-radius:10px;border:1px solid rgba(140,220,255,.25);background:#050c18;color:#eef8ff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.4;resize:none;outline:none;direction:ltr;text-align:left;word-break:break-all;user-select:text;-webkit-user-select:text;';
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;gap:8px;margin-top:12px;';
+    var selBtn = document.createElement('button');
+    selBtn.type = 'button';
+    selBtn.textContent = T('copySelectAll');
+    selBtn.style.cssText = 'flex:1;height:38px;border-radius:999px;border:1px solid rgba(190,226,255,.3);background:rgba(12,26,46,.6);color:#eaf7ff;font-size:12px;cursor:pointer;font-family:inherit;padding:0 6px;';
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = T('copy');
-    btn.style.cssText = 'flex:1;height:38px;border-radius:999px;border:1px solid rgba(150,225,255,.5);background:linear-gradient(180deg,rgba(52,158,240,.45),rgba(20,88,176,.4));color:#f4fcff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;';
+    btn.style.cssText = 'flex:1;height:38px;border-radius:999px;border:1px solid rgba(150,225,255,.5);background:linear-gradient(180deg,rgba(52,158,240,.45),rgba(20,88,176,.4));color:#f4fcff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;padding:0 6px;';
     var cls = document.createElement('button');
     cls.type = 'button';
     cls.textContent = T('close');
-    cls.style.cssText = 'flex:1;height:38px;border-radius:999px;border:1px solid rgba(190,226,255,.3);background:rgba(12,26,46,.6);color:#eaf7ff;font-size:13px;cursor:pointer;font-family:inherit;';
-    row.appendChild(btn); row.appendChild(cls);
+    cls.style.cssText = 'flex:1;height:38px;border-radius:999px;border:1px solid rgba(190,226,255,.3);background:rgba(12,26,46,.6);color:#eaf7ff;font-size:13px;cursor:pointer;font-family:inherit;padding:0 6px;';
+    row.appendChild(selBtn); row.appendChild(btn); row.appendChild(cls);
     card.appendChild(tt); card.appendChild(note); card.appendChild(ta); card.appendChild(row);
     box.appendChild(card);
     box.addEventListener('click', function (ev) { if (ev.target === box) closeCopyBox(); });
     cls.addEventListener('click', closeCopyBox);
+    selBtn.addEventListener('click', function () { portalSelectAll(ta); });
     btn.addEventListener('click', function () {
-      tryCopyText(text, function (ok) {
-        if (ok) { showToast(okMsg || T('copyDone')); closeCopyBox(); }
-        else { try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {} showToast(T('copyFail')); }
-      });
+      var ok = false;
+      /* Copy straight from the visible, focused, selected textarea itself. */
+      try {
+        try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+        try { ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) { ta.select(); }
+        ok = document.execCommand('copy') === true;
+      } catch (e) { ok = false; }
+      if (ok) { showToast(okMsg || T('copyDone')); closeCopyBox(); return; }
+      if (portalSecureClipboard()) {
+        try {
+          navigator.clipboard.writeText(text).then(function () { showToast(okMsg || T('copyDone')); closeCopyBox(); }, function () { portalSelectAll(ta); showToast(T('copyFail')); });
+          return;
+        } catch (e) {}
+      }
+      portalSelectAll(ta);
+      showToast(T('copyFail'));
     });
-    document.body.appendChild(box);
+    copyHostP().appendChild(box);
     copyBox = box;
-    try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {}
-    setTimeout(function () { try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {} }, 60);
+    portalSelectAll(ta);
+    setTimeout(function () { portalSelectAll(ta); }, 60);
   }
   function copyText(text, okMsg) {
     text = String(text == null ? '' : text).trim();
     if (!text) { showToast(T('copyFail')); return; }
-    tryCopyText(text, function (ok) {
-      if (ok) showToast(okMsg || T('copyDone'));
-      else openCopyBox(text, okMsg);
-    });
+    if (!window.isSecureContext) {
+      /* Plain HTTP: execCommand may report true while copying nothing, so always
+         open the manual-copy dialog with a real visible textarea pre-selected. */
+      var okHttp = execCopyText(text);
+      showToast(okHttp ? T('copyReadyToast') : T('copyFail'));
+      openCopyBox(text, okMsg, okHttp ? 'http-tried' : 'http-blocked');
+      return;
+    }
+    if (portalSecureClipboard()) {
+      try {
+        navigator.clipboard.writeText(text).then(function () { showToast(okMsg || T('copyDone')); }, function () {
+          if (execCopyText(text)) showToast(okMsg || T('copyDone'));
+          else openCopyBox(text, okMsg, 'secure-blocked');
+        });
+        return;
+      } catch (e) {}
+    }
+    if (execCopyText(text)) showToast(okMsg || T('copyDone'));
+    else openCopyBox(text, okMsg, 'secure-blocked');
   }
-
   function drawQr(text) {
     var cv = $('qrCanvas');
     if (!cv) return false;
