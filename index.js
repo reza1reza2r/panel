@@ -845,6 +845,7 @@ html.rzs-on body { color: #e8f6ff !important; }
   inset: 0;
   z-index: 5;
   overflow: hidden;
+  overflow: clip;
   font-family: var(--rzs-font);
   color: var(--rzs-ink);
   -webkit-font-smoothing: antialiased;
@@ -935,20 +936,22 @@ html.rzs-on body { color: #e8f6ff !important; }
 }
 
 /* ---------- PINPOINT CALLOUT PINS + HAIRLINE LEADER LINES ---------- */
-.rzs-pins { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.rzs-pins { position: absolute; inset: 0; z-index: 18; pointer-events: none; }
 .rzs-pin {
   position: absolute; left: 0; top: 0; width: 0; height: 0;
-  will-change: transform; opacity: 0; transition: opacity .4s ease;
+  pointer-events: none; will-change: transform; opacity: 0; transition: opacity .4s ease;
 }
 .rzs-pin.on { opacity: 1; }
 .rzs-pin-dot {
   position: absolute; left: 50%; top: 50%; width: 4px; height: 4px;
   margin: -2px 0 0 -2px; border-radius: 50%;
+  pointer-events: none !important;
   background: #f2fbff;
   box-shadow: 0 0 0 3px rgba(120, 200, 255, .16), 0 0 10px 2px var(--rzs-glow);
 }
 .rzs-pin-dot::after {
   content: ""; position: absolute; inset: -7px; border-radius: 50%;
+  pointer-events: none !important;
   border: 1px solid rgba(170, 225, 255, .35);
   animation: rzsPing 2.8s cubic-bezier(.2, .7, .3, 1) infinite;
 }
@@ -959,13 +962,14 @@ html.rzs-on body { color: #e8f6ff !important; }
 }
 .rzs-pin-line {
   position: absolute; left: 0; top: 0; height: 1px; width: 0;
+  pointer-events: none !important;
   transform-origin: 0 50%;
   background: linear-gradient(90deg, rgba(235, 250, 255, .82), rgba(170, 226, 255, .34));
   box-shadow: 0 0 7px rgba(130, 205, 255, .4);
 }
 .rzs-pin-label {
-  position: absolute; left: 0; top: 0;
-  pointer-events: auto; cursor: pointer;
+  position: absolute; left: 0; top: 0; z-index: 2;
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
   display: grid; grid-template-columns: 15px auto 5px; align-items: center; column-gap: 6px;
   width: max-content; max-width: 260px;
   padding: 4px 8px 5px; margin: 0;
@@ -974,8 +978,11 @@ html.rzs-on body { color: #e8f6ff !important; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 12px 26px -18px rgba(0, 0, 0, .9);
   color: #eef8ff; text-align: left; white-space: nowrap;
   transition: background .22s ease, color .2s ease, border-color .22s ease, box-shadow .25s ease;
+  transform: none !important;
   font: inherit;
 }
+.rzs-pin-label, .rzs-pin-label * { pointer-events: auto; }
+.rzs-pin-label:active { transform: none !important; }
 .rzs-pin-label:hover, .rzs-pin-label:focus-visible {
   background: linear-gradient(180deg, rgba(18, 56, 106, .86), rgba(7, 22, 42, .80));
   border-color: rgba(190, 236, 255, .38); outline: none;
@@ -1261,7 +1268,7 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-scrim.on { pointer-events: auto; background: rgba(1, 4, 9, .38); }
 .rzs-drawer {
   position: absolute; top: 0; right: 0; bottom: 0; z-index: 50;
-  width: min(430px, 94vw);
+  width: min(430px, 94vw); box-sizing: border-box;
   display: flex; flex-direction: column;
   background:
     radial-gradient(120% 55% at 0% 0%, rgba(120, 190, 255, .12), transparent 55%),
@@ -1630,6 +1637,38 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-ring .rzs-ring-track { stroke: rgba(150, 200, 255, .16); }
 .rzs-ring .rzs-ring-val { stroke: var(--rzs-a); filter: drop-shadow(0 0 6px var(--rzs-glow)); transition: stroke-dashoffset .8s cubic-bezier(.22, 1, .36, 1); }
 
+/* ---------- live VPN network panels (Location / Ping / Server / My IP) ---------- */
+.rzs-net-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; border: 1px solid rgba(170, 220, 255, .16); background: linear-gradient(180deg, rgba(12, 26, 46, .5), rgba(6, 14, 28, .42)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 38px -26px rgba(0, 0, 0, .9); }
+.rzs-net-flag { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; background: radial-gradient(circle at 30% 25%, rgba(120, 200, 255, .22), rgba(8, 26, 52, .6)); border: 1px solid rgba(170, 226, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 0 24px -10px var(--rzs-glow); }
+.rzs-net-flag svg { width: 24px; height: 24px; color: var(--rzs-b); }
+.rzs-net-place { min-width: 0; }
+.rzs-net-place b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.015em; color: #f4fbff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rzs-net-place span { display: block; font-size: 10.5px; color: var(--rzs-mut); margin-top: 3px; }
+.rzs-net-live { display: inline-flex !important; align-items: center; gap: 5px; font-size: 8.5px !important; letter-spacing: .16em; text-transform: uppercase; color: #9df6ff !important; margin-top: 6px !important; }
+.rzs-net-live i { width: 5px; height: 5px; border-radius: 50%; background: #9df6ff; box-shadow: 0 0 8px rgba(157, 246, 255, .95); }
+.rzs-ping-hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(170, 220, 255, .16); background: linear-gradient(180deg, rgba(12, 26, 46, .5), rgba(6, 14, 28, .42)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 38px -26px rgba(0, 0, 0, .9); }
+.rzs-ping-val { display: flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
+.rzs-ping-val b { font-size: 38px; font-weight: 600; letter-spacing: -.045em; line-height: 1; color: #f4fbff; text-shadow: 0 0 26px var(--rzs-glow); }
+.rzs-ping-val span { font-size: 12px; color: var(--rzs-mut); letter-spacing: .04em; }
+.rzs-ping-badge { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(150, 225, 255, .32); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #a9fbe8; background: rgba(20, 90, 90, .18); white-space: nowrap; }
+.rzs-ping-badge i { width: 6px; height: 6px; border-radius: 50%; background: #59f0d0; box-shadow: 0 0 8px rgba(89, 240, 208, .85); }
+.rzs-ping-badge.good { border-color: rgba(150, 200, 255, .32); color: #cfe6ff; background: rgba(30, 70, 120, .22); }
+.rzs-ping-badge.good i { background: #7cc4ff; box-shadow: 0 0 8px rgba(124, 196, 255, .85); }
+.rzs-ping-badge.high { border-color: rgba(255, 190, 107, .36); color: #ffd9a3; background: rgba(120, 80, 20, .2); }
+.rzs-ping-badge.high i { background: #ffbe6b; box-shadow: 0 0 8px rgba(255, 190, 107, .85); }
+.rzs-ping-badge.idle { border-color: rgba(170, 200, 230, .25); color: #b9c9db; background: rgba(60, 78, 100, .18); }
+.rzs-ping-badge.idle i { background: #8fa3b8; box-shadow: none; }
+.rzs-net-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin-top: 12px; }
+.rzs-net-stat { padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(170, 220, 255, .12); background: rgba(8, 18, 34, .32); min-width: 0; }
+.rzs-net-stat span { display: block; font-size: 8.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--rzs-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rzs-net-stat b { display: block; margin-top: 3px; font-size: 14px; font-weight: 600; color: #eef8ff; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rzs-net-stat small { display: block; font-size: 9px; color: var(--rzs-mut); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rzs-net-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(150, 225, 255, .28); font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #a9fbe8; background: rgba(20, 90, 90, .18); white-space: nowrap; }
+.rzs-net-badge.warn { border-color: rgba(255, 190, 107, .36); color: #ffd9a3; background: rgba(120, 80, 20, .2); }
+.rzs-spin { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.6px solid rgba(180, 225, 255, .28); border-top-color: var(--rzs-b); animation: rzsSpin .8s linear infinite; }
+@keyframes rzsSpin { to { transform: rotate(360deg); } }
+.rzs-ping-spark { height: 96px; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 760px) {
   .rzs-tl { width: 178px; left: 16px; top: 14px; }
@@ -1683,6 +1722,9 @@ html.rzs-on body { color: #e8f6ff !important; }
   .rzs-login-meta { font-size: 8.5px; letter-spacing: .14em; }
   .rzs-portal-foot { right: 14px; bottom: 14px; }
   .rzs-usum { grid-template-columns: 1fr 1fr; }
+  .rzs-net-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rzs-ping-val b { font-size: 32px; }
+  .rzs-net-flag { width: 44px; height: 44px; flex-basis: 44px; font-size: 22px; border-radius: 13px; }
 }
 @media (max-width: 390px) {
   .rzs-tl { width: 162px; }
@@ -1804,6 +1846,9 @@ const RZ_SPACE_JS = `(function () {
     back: _ico('<path d="M19 12H5M11 6l-6 6 6 6"/>', 1.8),
     arrow: _ico('<path d="M5 12h14M13 6l6 6-6 6"/>', 1.8),
     search: _ico('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', 1.8),
+    pin: _ico('<path d="M12 21.2s6.8-5.6 6.8-11.1a6.8 6.8 0 1 0-13.6 0c0 5.5 6.8 11.1 6.8 11.1Z"/><circle cx="12" cy="10" r="2.4"/>'),
+    wifi: _ico('<path d="M3.6 9.4a12 12 0 0 1 16.8 0"/><path d="M6.8 12.8a7.4 7.4 0 0 1 10.4 0"/><path d="M9.9 16a3.1 3.1 0 0 1 4.2 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>'),
+    target: _ico('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/>'),
     chev: _ico('<path d="M9 6l6 6-6 6"/>', 1.8)
   };
 
@@ -1962,7 +2007,11 @@ const RZ_SPACE_JS = `(function () {
       configs: { x: -1.62, y: -1.2, z: 0.7 },
       download: { x: 1.68, y: -1.05, z: 0.7 },
       sublink: { x: 2.25, y: 0.12, z: 0.3 },
-      telegram: { x: 0.25, y: 2.1, z: 0.2 }
+      telegram: { x: 0.25, y: 2.1, z: 0.2 },
+      location: { x: -0.72, y: 2.02, z: 0.35 },
+      ping: { x: 0.92, y: 0.86, z: 2.28 },
+      core: { x: -1.5, y: 1.45, z: 1.05 },
+      myip: { x: 0.1, y: -2.05, z: 0.55 }
     };
     return b.finish();
   }
@@ -2271,7 +2320,11 @@ const RZ_SPACE_JS = `(function () {
       horizon: { x: -0.44, y: -0.42, z: 0.2 },
       halo: { x: 0.5, y: 1.4, z: 0.02 },
       disk: { x: dAnchor[0], y: dAnchor[1], z: dAnchor[2] },
-      ring: { x: -0.78, y: 0.48, z: 0.08 }
+      ring: { x: -0.78, y: 0.48, z: 0.08 },
+      netloc: { x: -1.55, y: 1.35, z: 0.25 },
+      netping: { x: 1.55, y: -0.85, z: 0.55 },
+      netcore: { x: -1.35, y: -1.2, z: 0.55 },
+      netmy: { x: 0.1, y: -1.75, z: 0.45 }
     };
     return b.finish();
   }
@@ -2800,6 +2853,10 @@ const RZ_SPACE_JS = `(function () {
     var model = m4mul(m4rotY(E.yaw), m4rotX(E.pitch));
     var mvp = m4mul(m4mul(proj, view), model);
     E.mvp = mvp;
+    /* Pins stay on a steady base-camera projection so pointer parallax / ambient
+       sway never drags a clickable pin box away from the cursor mid-click. */
+    var pinModel = m4mul(m4rotY(cfg.yaw), m4rotX(cfg.pitch));
+    E.pinMvp = m4mul(m4mul(proj, view), pinModel);
     // ambient starfield orbits the camera with a soft mouse/touch parallax
     var starRot = m4mul(m4rotY(E.ptrX * -0.075 + t * 0.004), m4rotX(E.ptrY * 0.055 + Math.sin(t * 0.05) * 0.012));
     E.starMvp = m4mul(proj, starRot);
@@ -2915,8 +2972,8 @@ const RZ_SPACE_JS = `(function () {
     if (E.use2d) draw2D(mvp, t, mp, gyroA);
     else drawGL(mvp, t, proj, view, mp, gyroA);
 
-    // update pins
-    if (E.onFrame) E.onFrame(mvp, t, mp);
+    // update pins (steady projection: boxes never drift under the pointer)
+    if (E.onFrame) E.onFrame(E.pinMvp || mvp, t, mp);
   }
 
   function bindPointAttribs() {
@@ -3084,6 +3141,7 @@ const RZ_SPACE_JS = `(function () {
         it.label.onclick = (function (act) { return function (ev) { ev.stopPropagation(); if (act) act(); }; })(d.action);
         it.el.classList.toggle('rzs-pin-extra', !!d.extra);
         it.labelW = it.label.offsetWidth || 60;
+        it.labelH = it.label.offsetHeight || 42;
       }
       return;
     }
@@ -3110,16 +3168,23 @@ const RZ_SPACE_JS = `(function () {
       label.onclick = (function (act) { return function (ev) { ev.stopPropagation(); if (act) act(); }; })(d.action);
       el.appendChild(dot); el.appendChild(line); el.appendChild(label);
       PinSys.el.appendChild(el);
-      PinSys.list.push({ el: el, line: line, label: label, title: b, sub: sm, def: d, labelW: 60, iconEl: iconEl, stEl: stEl, icoHtml: icoHtml, stCls: stEl.className });
+      PinSys.list.push({ el: el, line: line, label: label, title: b, sub: sm, def: d, labelW: 60, labelH: 42, iconEl: iconEl, stEl: stEl, icoHtml: icoHtml, stCls: stEl.className });
     }
-    for (var q = 0; q < PinSys.list.length; q++) PinSys.list[q].labelW = PinSys.list[q].label.offsetWidth || 60;
+    for (var q = 0; q < PinSys.list.length; q++) {
+      PinSys.list[q].labelW = PinSys.list[q].label.offsetWidth || 60;
+      PinSys.list[q].labelH = PinSys.list[q].label.offsetHeight || 42;
+    }
   }
   function clearPins() { PinSys.sig = '~'; setPins([]); }
   function updatePins(mvp) {
     if (!PinSys.list.length) return;
     E.pinFrame = (E.pinFrame || 0) + 1;
     if (E.pinFrame % 24 === 1) {
-      for (var m0 = 0; m0 < PinSys.list.length; m0++) { var w0 = PinSys.list[m0].label.offsetWidth; if (w0) PinSys.list[m0].labelW = w0; }
+      for (var m0 = 0; m0 < PinSys.list.length; m0++) {
+        var w0 = PinSys.list[m0].label.offsetWidth, h0 = PinSys.list[m0].label.offsetHeight;
+        if (w0) PinSys.list[m0].labelW = w0;
+        if (h0) PinSys.list[m0].labelH = h0;
+      }
     }
     var hideAll = (E.morphing || E.split > 0.22);
     var len = E.mobile ? 22 : 52;
@@ -3136,16 +3201,20 @@ const RZ_SPACE_JS = `(function () {
       var sy = (0.5 - (tmp.y + E.offY) * 0.5) * H;
       if (tmp.w <= 0.2 || sx < -40 || sy < -40 || sx > W + 40 || sy > H + 40) { it.el.classList.remove('on'); continue; }
       var dv = PIN_DIRS[d.dir || 'ne'] || PIN_DIRS.ne;
-      var wpx = it.labelW || 60;
+      var wpx = it.labelW || 60, hpx = it.labelH || 42;
       var dx = dv[0] * len, dy = dv[1] * len;
+      /* left is the visual left edge, cy the visual vertical centre of the box.
+         The button itself is laid out exactly over that rectangle (no translate(-50%)
+         trick), so its hit box and its painted box are pixel-identical. */
       var left = dx >= 0 ? sx + dx + 5 : sx + dx - 5 - wpx;
-      var top = sy + dy;
+      var cy = sy + dy;
       if (left < 6) left = 6;
       if (left + wpx > W - 6) left = W - 6 - wpx;
-      if (top < topMin) top = topMin;
-      if (top > botMax) top = botMax;
+      if (cy - hpx / 2 < topMin) cy = topMin + hpx / 2;
+      if (cy + hpx / 2 > botMax) cy = botMax - hpx / 2;
+      var top = cy - hpx / 2;
       var edgeX = dx >= 0 ? left : left + wpx;
-      var edgeY = top;
+      var edgeY = cy;
       var ldx = edgeX - sx, ldy = edgeY - sy;
       var dist = Math.sqrt(ldx * ldx + ldy * ldy);
       it.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
@@ -3153,7 +3222,6 @@ const RZ_SPACE_JS = `(function () {
       it.line.style.transform = 'rotate(' + Math.atan2(ldy, ldx).toFixed(4) + 'rad)';
       it.label.style.left = (left - sx).toFixed(1) + 'px';
       it.label.style.top = (top - sy).toFixed(1) + 'px';
-      it.label.style.transform = 'translate(0,-50%)';
       it.el.classList.add('on');
     }
   }
@@ -3537,7 +3605,10 @@ const RZ_SPACE_JS = `(function () {
       users: [], summary: null, health: null, traffic: null,
       subProto: null, q: '', resIdx: -1, results: [],
       drawer: null, drawerUser: null, formOpen: false, formMode: null,
-      filter: '', busy: false, lastSync: 0
+      filter: '', busy: false, lastSync: 0,
+      net: null, netAt: 0, netBusy: false, netErr: null,
+      ping: { hist: [], busy: false, err: null },
+      who: null, whoAt: 0, whoBusy: false, whoErr: null
     };
 
     function api(url, opts) {
@@ -3769,7 +3840,11 @@ const RZ_SPACE_JS = `(function () {
           { key: 'or-configs', a: A('configs'), dir: 'sw', icon: 'server', status: nd > 0 ? 'ok' : 'off', title: nd + ' Configs', sub: 'VLESS · VMess · Trojan · gRPC', extra: true, action: function () { openDrawer('subs'); } },
           { key: 'or-download', a: A('download'), dir: 'se', icon: 'download', status: 'live', title: tr && tr.allTime ? fmtBytes(tr.allTime.down) + ' ↓' : 'Traffic', sub: tr && tr.allTime ? fmtBytes(tr.allTime.up) + ' ↑ total · live' : 'live usage', action: function () { openDrawer('usage'); } },
           { key: 'or-sublink', a: A('sublink'), dir: 'e', icon: 'link', status: 'ok', title: 'Sub Link', sub: 'tap to copy · QR', action: function () { copyText(urls.compat, 'Sub link'); } },
-          { key: 'or-tg', a: A('telegram'), dir: 'n', icon: 'tg', status: 'ok', title: 'Telegram', sub: '@Reza_S86 · updates', extra: true, action: function () { window.open('https://t.me/Reza_S86', '_blank', 'noopener'); } }
+          { key: 'or-tg', a: A('telegram'), dir: 'n', icon: 'tg', status: 'ok', title: 'Telegram', sub: '@Reza_S86 · updates', extra: true, action: function () { window.open('https://t.me/Reza_S86', '_blank', 'noopener'); } },
+          { key: 'or-location', a: A('location'), dir: 'nw', icon: 'pin', status: netGeoStatus(), title: 'Server Location', sub: netPinSub(), extra: false, action: function () { openDrawer('location'); } },
+          { key: 'or-ping', a: A('ping'), dir: 'ne', icon: 'wifi', status: pingPinStatus(), title: 'Server Ping', sub: pingPinSub(), extra: false, action: function () { openDrawer('ping'); } },
+          { key: 'or-core', a: A('core'), dir: 'w', icon: 'server', status: 'ok', title: 'Core & Uptime', sub: corePinSub(), extra: true, action: function () { openDrawer('server'); } },
+          { key: 'or-myip', a: A('myip'), dir: 's', icon: 'target', status: 'ok', title: 'My IP', sub: myIpPinSub(), extra: false, action: function () { openDrawer('myip'); } }
         ];
       }
       if (shape === 'andromeda') {
@@ -3819,7 +3894,11 @@ const RZ_SPACE_JS = `(function () {
           { key: 'sg-halo', a: A('halo'), dir: 'ne', icon: 'orbit', status: 'ok', title: 'Lensing Halo', sub: 'gravitational light arch', action: function () { toast('Light bent over the event horizon', 'Space'); } },
           { key: 'sg-ring', a: A('ring'), dir: 'nw', icon: 'gauge', status: 'ok', title: 'Photon Ring', sub: '0.72 rₛ · razor bright', action: function () { toast('Photons orbiting the horizon', 'Space'); } },
           { key: 'sg-disk', a: A('disk'), dir: 'e', icon: 'activity', status: 'live', title: 'Accretion Disk', sub: 'live traffic streams · open usage', action: function () { openDrawer('usage'); } },
-          { key: 'sg-horizon', a: A('horizon'), dir: 'sw', icon: 'info', status: 'off', title: 'Event Horizon', sub: 'zero return · 78.154.103.54', extra: true, action: function () { toast('The edge of the node', 'Space'); } }
+          { key: 'sg-horizon', a: A('horizon'), dir: 'sw', icon: 'info', status: 'off', title: 'Event Horizon', sub: 'zero return · 78.154.103.54', extra: true, action: function () { toast('The edge of the node', 'Space'); } },
+          { key: 'sg-loc', a: A('netloc'), dir: 'nw', icon: 'pin', status: netGeoStatus(), title: 'Server Location', sub: netPinSub(), action: function () { openDrawer('location'); } },
+          { key: 'sg-ping', a: A('netping'), dir: 'se', icon: 'wifi', status: pingPinStatus(), title: 'Server Ping', sub: pingPinSub(), action: function () { openDrawer('ping'); } },
+          { key: 'sg-core', a: A('netcore'), dir: 'sw', icon: 'server', status: 'ok', title: 'Core & Uptime', sub: corePinSub(), action: function () { openDrawer('server'); } },
+          { key: 'sg-myip', a: A('netmy'), dir: 's', icon: 'target', status: 'ok', title: 'My IP', sub: myIpPinSub(), action: function () { openDrawer('myip'); } }
         ];
       }
       return [];
@@ -3882,6 +3961,24 @@ const RZ_SPACE_JS = `(function () {
       if (name === 'users') renderUsersDrawer();
       else if (name === 'subs') { renderSubsDrawer(); if (!S.health) fetchHealth(); }
       else if (name === 'usage') { renderUsageDrawer(); fetchTraffic(); }
+      else if (name === 'location') {
+        if (!S.net || (!S.net.geoOk && !S.netBusy && (Date.now() - (S.netAt || 0)) > 30000)) loadNet(false, true);
+        renderLocationDrawer();
+      }
+      else if (name === 'ping') {
+        renderPingDrawer();
+        if (!S.ping.hist.length && !S.ping.busy) pingNow(4);
+      }
+      else if (name === 'server') {
+        if (!S.net || (!S.net.geoOk && !S.netBusy && (Date.now() - (S.netAt || 0)) > 30000)) loadNet(false, true);
+        renderServerDrawer();
+        if (!S.health) fetchHealth(true);
+        if (!S.users.length) fetchUsers(true);
+      }
+      else if (name === 'myip') {
+        renderMyIpDrawer();
+        if (!S.who && !S.whoBusy) loadWho(false, true);
+      }
     }
     function closeDrawer() {
       S.drawer = null; S.drawerUser = null; S.formOpen = false;
@@ -4253,6 +4350,389 @@ const RZ_SPACE_JS = `(function () {
       return svg;
     }
 
+    /* ----- live VPN network info (Location / Ping / Server / My IP) ----- */
+    function timedJson(url, ms) {
+      return new Promise(function (resolve, reject) {
+        var done = false;
+        var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = setTimeout(function () {
+          if (done) return; done = true;
+          try { if (ctl) ctl.abort(); } catch (e) {}
+          reject(new Error('timeout'));
+        }, ms || 4000);
+        var opts = { credentials: 'same-origin', cache: 'no-store' };
+        if (ctl) opts.signal = ctl.signal;
+        fetch(url, opts).then(function (r) {
+          return r.text().then(function (t) {
+            var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+            if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+            return j || {};
+          });
+        }).then(function (j) {
+          if (done) return; done = true; clearTimeout(timer); resolve(j);
+        }, function (e) {
+          if (done) return; done = true; clearTimeout(timer); reject(e);
+        });
+      });
+    }
+    function loadNet(force, silent) {
+      if (S.netBusy) return Promise.resolve(S.net);
+      S.netBusy = true; S.netErr = null;
+      if (S.drawer === 'location') renderLocationDrawer();
+      if (S.drawer === 'server') renderServerDrawer();
+      refreshPins();
+      return timedJson(PREFIX + '/api/space/netinfo' + (force ? '?refresh=1' : ''), 4200).then(function (d) {
+        S.net = d; S.netAt = Date.now(); S.netBusy = false;
+        if (S.drawer === 'location') renderLocationDrawer();
+        if (S.drawer === 'server') renderServerDrawer();
+        refreshPins();
+        return d;
+      }).catch(function (e) {
+        S.netBusy = false; S.netErr = (e && e.message) || 'Unavailable';
+        if (!S.net) S.net = { ok: false, geoOk: false, ip: '78.154.103.54', country: 'Unavailable', countryCode: '', city: '', region: '', isp: '', org: '', asn: '', timezone: '', flag: '', vpnHost: '78.154.103.54', vpnPort: 9301, sys: null };
+        S.netAt = Date.now();
+        if (S.drawer === 'location') renderLocationDrawer();
+        if (S.drawer === 'server') renderServerDrawer();
+        refreshPins();
+        if (!silent) toast('Server info unavailable', 'Location');
+        return S.net;
+      });
+    }
+    function pingQuality(ms) {
+      if (ms == null || !isFinite(ms)) return { key: 'idle', label: 'Unavailable' };
+      if (ms < 80) return { key: 'excellent', label: 'Excellent' };
+      if (ms < 180) return { key: 'good', label: 'Good' };
+      return { key: 'high', label: 'High latency' };
+    }
+    function pingSampleOnce() {
+      return new Promise(function (resolve, reject) {
+        var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+        var done = false;
+        var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = setTimeout(function () { if (done) return; done = true; try { if (ctl) ctl.abort(); } catch (e) {} reject(new Error('timeout')); }, 4000);
+        var opts = { credentials: 'omit', cache: 'no-store' };
+        if (ctl) opts.signal = ctl.signal;
+        fetch(PREFIX + '/api/space/ping?_=' + Date.now() + Math.random().toString(36).slice(2), opts)
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (j) {
+            if (done) return; done = true; clearTimeout(timer);
+            if (!j || !j.ok) { reject(new Error('bad ping')); return; }
+            var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+            resolve(Math.max(0, Math.round((t1 - t0) * 10) / 10));
+          }, function (e) { if (done) return; done = true; clearTimeout(timer); reject(e); });
+      });
+    }
+    function pingNow(count) {
+      if (S.ping.busy) return Promise.resolve();
+      S.ping.busy = true; S.ping.err = null;
+      if (S.drawer === 'ping') renderPingDrawer();
+      refreshPins();
+      var n = count || 4, chain = Promise.resolve();
+      for (var i = 0; i < n; i++) {
+        chain = chain.then(function () {
+          return pingSampleOnce().then(function (ms) {
+            S.ping.hist.push(ms);
+            if (S.ping.hist.length > 24) S.ping.hist.shift();
+            if (S.drawer === 'ping') renderPingDrawer();
+            refreshPins();
+          });
+        });
+      }
+      return chain.catch(function (e) { S.ping.err = (e && e.message) || 'failed'; }).then(function () {
+        S.ping.busy = false;
+        if (S.drawer === 'ping') renderPingDrawer();
+        refreshPins();
+      });
+    }
+    function pingStats() {
+      var h = S.ping.hist || [];
+      if (!h.length) return null;
+      var min = h[0], max = h[0], sum = 0;
+      for (var i = 0; i < h.length; i++) { min = Math.min(min, h[i]); max = Math.max(max, h[i]); sum += h[i]; }
+      var last = h[h.length - 1], avg = sum / h.length;
+      return { count: h.length, min: min, max: max, avg: avg, last: last, q: pingQuality(last) };
+    }
+    function pingSparkSvg(hist) {
+      var W = 360, H = 100, padX = 8, padY = 15;
+      var svg = '<svg class="rzs-spark rzs-ping-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+      svg += '<defs><linearGradient id="rzsPg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rzs-b)" stop-opacity=".38"/><stop offset="1" stop-color="var(--rzs-b)" stop-opacity="0"/></linearGradient></defs>';
+      svg += '<line x1="' + padX + '" y1="' + (H * 0.33) + '" x2="' + (W - padX) + '" y2="' + (H * 0.33) + '" stroke="rgba(160,210,255,.1)" stroke-width="1"/>';
+      svg += '<line x1="' + padX + '" y1="' + (H * 0.66) + '" x2="' + (W - padX) + '" y2="' + (H * 0.66) + '" stroke="rgba(160,210,255,.1)" stroke-width="1"/>';
+      if (!hist || hist.length < 2) {
+        svg += '<text x="' + (W / 2) + '" y="' + (H / 2 + 3) + '" text-anchor="middle" font-size="10" fill="rgba(190,222,248,.42)">' + (hist && hist.length === 1 ? (Math.round(hist[0]) + ' ms · running more samples…') : 'run a ping to collect samples…') + '</text></svg>';
+        return svg;
+      }
+      var lo = Math.min.apply(null, hist), hi = Math.max.apply(null, hist);
+      if (hi - lo < 4) { hi += 2; lo = Math.max(0, lo - 2); }
+      var span = Math.max(1, hi - lo);
+      var n = hist.length;
+      function X(i) { return padX + (i / (n - 1)) * (W - padX * 2); }
+      function Y(v) { return H - padY - clamp((v - lo) / span, 0, 1) * (H - padY * 2); }
+      var d = '';
+      for (var i = 0; i < n; i++) d += (i ? ' L' : 'M') + X(i).toFixed(1) + ' ' + Y(hist[i]).toFixed(1);
+      svg += '<path d="' + d + ' L' + X(n - 1).toFixed(1) + ' ' + (H - padY) + ' L' + X(0).toFixed(1) + ' ' + (H - padY) + ' Z" fill="url(#rzsPg)"/>';
+      svg += '<path d="' + d + '" fill="none" stroke="var(--rzs-b)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+      for (var k = 0; k < n; k++) {
+        var isLast = k === n - 1;
+        svg += '<circle cx="' + X(k).toFixed(1) + '" cy="' + Y(hist[k]).toFixed(1) + '" r="' + (isLast ? 3.2 : 2) + '" fill="' + (isLast ? 'var(--rzs-a)' : 'var(--rzs-b)') + '"/>';
+      }
+      svg += '<text x="' + padX + '" y="' + (padY - 4) + '" font-size="8" fill="rgba(190,222,248,.55)">' + esc(Math.round(hi) + ' ms') + '</text>';
+      svg += '<text x="' + padX + '" y="' + (H - 3) + '" font-size="8" fill="rgba(190,222,248,.55)">' + esc(Math.round(lo) + ' ms') + '</text>';
+      svg += '</svg>';
+      return svg;
+    }
+    function loadWho(force, silent) {
+      if (S.whoBusy) return Promise.resolve(S.who);
+      S.whoBusy = true; S.whoErr = null;
+      if (S.drawer === 'myip') renderMyIpDrawer();
+      return timedJson(PREFIX + '/api/space/whoami' + (force ? '?_=' + Date.now() : ''), 4000).then(function (d) {
+        S.who = d; S.whoAt = Date.now(); S.whoBusy = false;
+        if (S.drawer === 'myip') renderMyIpDrawer();
+        refreshPins();
+        return d;
+      }).catch(function (e) {
+        S.whoBusy = false; S.whoErr = (e && e.message) || 'Unavailable';
+        if (S.drawer === 'myip') renderMyIpDrawer();
+        if (!silent) toast('Could not read your IP', 'My IP');
+        return S.who;
+      });
+    }
+    function fmtUptime(sec) {
+      sec = Math.max(0, Math.floor(Number(sec) || 0));
+      var d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+      if (h > 0) return h + 'h ' + m + 'm';
+      if (m > 0) return m + 'm ' + s + 's';
+      return s + 's';
+    }
+    function netPlace() {
+      var n = S.net;
+      if (!n) return 'Locating…';
+      if (!n.geoOk) return 'Unavailable';
+      var p = [];
+      if (n.city) p.push(n.city);
+      if (n.region && n.region !== n.city) p.push(n.region);
+      if (n.country) p.push(n.country);
+      return p.join(', ') || n.country;
+    }
+    function netPinSub() {
+      var n = S.net;
+      if (!n) return S.netBusy ? 'Locating…' : 'tap to locate';
+      if (!n.geoOk) return 'Unavailable · ' + (n.ip || '78.154.103.54');
+      var arr = []; if (n.city) arr.push(n.city); if (n.country) arr.push(n.country);
+      return (arr.join(', ') || n.country || 'Live') + (n.flag ? ' ' + n.flag : '');
+    }
+    function netGeoStatus() { return (S.net && S.net.geoOk) ? 'ok' : (S.net ? 'warn' : 'live'); }
+    function pingPinSub() {
+      var st = pingStats();
+      if (S.ping.busy) return 'measuring…';
+      if (!st) return 'tap to test · live ms';
+      return Math.round(st.last) + ' ms · ' + st.q.label;
+    }
+    function pingPinStatus() { var st = pingStats(); if (!st) return 'live'; return st.q.key === 'excellent' ? 'ok' : (st.q.key === 'good' ? 'live' : 'warn'); }
+    function corePinSub() {
+      var h = S.health || {};
+      var sm = S.summary || h.users || null;
+      var up = (S.net && S.net.sys && S.net.sys.uptime != null) ? fmtUptime(S.net.sys.uptime) : (h.uptime != null ? fmtUptime(h.uptime) : '—');
+      return 'up ' + up + (sm ? ' · ' + (sm.active || 0) + '/' + (sm.total || 0) + ' users' : '');
+    }
+    function myIpPinSub() {
+      var w = S.who;
+      if (!w) return 'tap to check connection';
+      return (w.ip || 'unknown') + (w.matchesServer ? ' · on VPN server' : ' · external');
+    }
+
+    function renderLocationDrawer() {
+      var body = $('rzs-dw-body');
+      if (!body) return;
+      var n = S.net;
+      setDwHead('NETWORK · LOCATION', 'Server Location', 'Geo-IP of the VPN node · cached 6h · server-side lookup', 'pin');
+      if (!n && S.netBusy) {
+        body.innerHTML = '<div class="rzs-mut" style="font-size:12px;padding:18px 0">Locating server…</div>';
+        return;
+      }
+      if (!n) n = { ok: false, geoOk: false, ip: '78.154.103.54', country: 'Unavailable', countryCode: '', city: '', region: '', isp: '', org: '', asn: '', timezone: '', flag: '', vpnHost: '78.154.103.54', vpnPort: 9301, sys: null };
+      var flagHtml = n.flag ? esc(n.flag) : IC.pin;
+      var place = netPlace();
+      var sub = n.geoOk ? ((n.isp || n.org || 'ISP unknown') + (n.timezone ? ' · ' + n.timezone : '')) : (S.netErr ? ('Lookup failed (' + S.netErr + ')') : 'Outbound geo lookup unavailable on this server');
+      var html = '';
+      html += '<div class="rzs-net-hero">' +
+        '<span class="rzs-net-flag" aria-hidden="true">' + flagHtml + '</span>' +
+        '<div class="rzs-net-place"><b>' + esc(place) + '</b><span>' + esc(sub) + '</span>' +
+        '<span class="rzs-net-live"><i></i>' + (n.geoOk ? ('LIVE · ' + esc(String(n.source || 'geo').toUpperCase())) : 'FALLBACK') + '</span></div>' +
+      '</div>';
+      var endpoint = (n.vpnHost || '78.154.103.54') + ':' + (n.vpnPort || 9301);
+      html += '<div class="rzs-row" style="margin-top:12px">' +
+        '<button type="button" class="rzs-btn" id="rzs-net-refresh"' + (S.netBusy ? ' disabled' : '') + '>' + (S.netBusy ? '<span class="rzs-spin"></span>Refreshing…' : IC.refresh + 'Refresh lookup') + '</button>' +
+        '<button type="button" class="rzs-btn primary" id="rzs-net-copy-ip" data-copy="' + esc(n.ip || '') + '" data-label="Server IP">' + IC.copy + 'Copy IP</button>' +
+      '</div>';
+      html += ov('globe', 'Server identity');
+      html += '<dl class="rzs-kv">' +
+        '<dt>' + IC.globe + 'Public IP</dt><dd class="rzs-mono">' + esc(n.ip || '—') + '</dd>' +
+        '<dt>' + IC.server + 'VPN endpoint</dt><dd class="rzs-mono">' + esc(endpoint) + '</dd>' +
+        '<dt>' + IC.pin + 'Country</dt><dd>' + esc(n.country || 'Unavailable') + (n.countryCode ? ' · ' + esc(n.countryCode) : '') + '</dd>' +
+        '<dt>' + IC.home + 'City / Region</dt><dd>' + esc([n.city, n.region].filter(Boolean).join(', ') || '—') + '</dd>' +
+        '<dt>' + IC.layers + 'ISP / Org</dt><dd>' + esc(n.isp || n.org || '—') + '</dd>' +
+        '<dt>' + IC.gauge + 'ASN</dt><dd class="rzs-mono">' + esc(n.asn || '—') + '</dd>' +
+        '<dt>' + IC.clock + 'Timezone</dt><dd>' + esc(n.timezone || '—') + '</dd>' +
+      '</dl>';
+      if (n.geoOk && n.ip && n.vpnHost && n.ip !== n.vpnHost) {
+        html += '<div class="rzs-mut" style="font-size:10px;margin-top:10px;line-height:1.6"><span class="rzs-uic" style="vertical-align:-2px;margin-right:4px">' + IC.info + '</span>VPS egress IP (' + esc(n.ip) + ') differs from the VPN endpoint (' + esc(n.vpnHost) + '); both are listed.</div>';
+      }
+      html += '<div class="rzs-mut" style="font-size:9.5px;margin-top:10px;line-height:1.6">Resolved by the panel server with a 3s timeout and an in-memory 6h cache — the browser never calls external geo services.</div>';
+      body.innerHTML = html;
+      bindCopyQr(body);
+      var rb = $('rzs-net-refresh');
+      if (rb) rb.onclick = function () { loadNet(true); };
+    }
+
+    function renderPingDrawer() {
+      var body = $('rzs-dw-body');
+      if (!body) return;
+      var st = pingStats();
+      var hist = S.ping.hist || [];
+      var q = st ? st.q : (S.ping.busy ? { key: 'good', label: 'Measuring' } : { key: 'idle', label: 'Not tested' });
+      setDwHead('NETWORK · PING', 'Server Ping', 'Live client → server round-trip · fetch no-store', 'wifi');
+      var html = '';
+      html += '<div class="rzs-ping-hero">' +
+        '<div class="rzs-ping-val"><b id="rzs-ping-now">' + (st ? esc(st.last < 10 ? st.last.toFixed(1) : String(Math.round(st.last))) : '—') + '</b><span>ms</span></div>' +
+        '<span class="rzs-ping-badge ' + esc(q.key) + '" id="rzs-ping-badge"><i></i>' + esc(q.label) + '</span>' +
+      '</div>';
+      html += '<div class="rzs-net-stats">' +
+        '<div class="rzs-net-stat"><span>Min</span><b>' + (st ? esc(Math.round(st.min) + ' ms') : '—') + '</b></div>' +
+        '<div class="rzs-net-stat"><span>Average</span><b>' + (st ? esc(Math.round(st.avg) + ' ms') : '—') + '</b></div>' +
+        '<div class="rzs-net-stat"><span>Max</span><b>' + (st ? esc(Math.round(st.max) + ' ms') : '—') + '</b></div>' +
+        '<div class="rzs-net-stat"><span>Samples</span><b>' + (st ? st.count : 0) + '</b></div>' +
+      '</div>';
+      html += '<div class="rzs-row" style="margin-top:12px">' +
+        '<button type="button" class="rzs-btn primary" id="rzs-ping-run"' + (S.ping.busy ? ' disabled' : '') + '>' + (S.ping.busy ? '<span class="rzs-spin"></span>Pinging…' : IC.wifi + 'Ping now') + '</button>' +
+        '<button type="button" class="rzs-btn ghost sm" id="rzs-ping-clear">' + IC.reset + 'Clear</button>' +
+      '</div>';
+      html += ov('activity', 'Latency history · last ' + Math.max(hist.length, 1) + ' sample' + (hist.length === 1 ? '' : 's'));
+      html += pingSparkSvg(hist);
+      if (S.ping.err) html += '<div class="rzs-err" style="margin-top:8px"><span class="rzs-uic" style="vertical-align:-2px;margin-right:4px">' + IC.info + '</span>Last probe failed (' + esc(S.ping.err) + '). Check the connection and retry.</div>';
+      html += '<dl class="rzs-kv">' +
+        '<dt>' + IC.server + 'Probe endpoint</dt><dd class="rzs-mono">' + esc(PREFIX + '/api/space/ping') + '</dd>' +
+        '<dt>' + IC.zap + 'Quality scale</dt><dd>Excellent &lt; 80 ms · Good &lt; 180 ms · High ≥ 180 ms</dd>' +
+        '<dt>' + IC.shield + 'Transport</dt><dd>' + esc(String(window.location.protocol || 'http:').replace(':', '').toUpperCase()) + ' · cache no-store</dd>' +
+      '</dl>';
+      body.innerHTML = html;
+      var run = $('rzs-ping-run');
+      if (run) run.onclick = function () { pingNow(4); };
+      var clr = $('rzs-ping-clear');
+      if (clr) clr.onclick = function () { S.ping.hist = []; S.ping.err = null; renderPingDrawer(); refreshPins(); };
+    }
+
+    function renderServerDrawer() {
+      var body = $('rzs-dw-body');
+      if (!body) return;
+      var h = S.health || {};
+      var n = S.net || {};
+      var sys = n.sys || null;
+      var sm = S.summary || h.users || { active: 0, total: 0 };
+      var e = h.engines || {};
+      var protos = protoList();
+      setDwHead('NETWORK · SERVER', 'Core & Uptime', 'Process health, VPN endpoint and live inbounds', 'server');
+      var upTxt = sys && sys.uptime != null ? fmtUptime(sys.uptime) : (h.uptime != null ? fmtUptime(h.uptime) : '—');
+      var rssTxt = sys && sys.mem ? fmtBytes(sys.mem.rss) : '—';
+      var heapPct = sys && sys.mem && sys.mem.heapTotal ? clamp(sys.mem.heapUsed / sys.mem.heapTotal * 100, 0, 100) : 0;
+      var sysPct = sys && sys.mem && sys.mem.systemTotal ? clamp((1 - sys.mem.systemFree / sys.mem.systemTotal) * 100, 0, 100) : 0;
+      var loadTxt = sys && sys.loadavg && sys.loadavg.length ? (sys.loadavg[0].toFixed(2) + ' · ' + sys.loadavg[1].toFixed(2) + ' · ' + sys.loadavg[2].toFixed(2)) : '—';
+      var epRaw = endpointText();
+      var epHost = n.vpnHost || epRaw.split(':')[0] || '78.154.103.54';
+      var epPort = n.vpnPort || epRaw.split(':')[1] || '9301';
+      var epTxt = epHost + ':' + epPort;
+      var html = '';
+      html += '<div class="rzs-net-stats">' +
+        '<div class="rzs-net-stat"><span>Uptime</span><b>' + esc(upTxt) + '</b><small>process.uptime()</small></div>' +
+        '<div class="rzs-net-stat"><span>Memory RSS</span><b>' + esc(rssTxt) + '</b><small>heap ' + esc(sys && sys.mem ? fmtBytes(sys.mem.heapUsed) : '—') + '</small></div>' +
+        '<div class="rzs-net-stat"><span>Active users</span><b>' + esc(String(sm.active == null ? '—' : sm.active)) + ' / ' + esc(String(sm.total == null ? '—' : sm.total)) + '</b><small>live accounts</small></div>' +
+        '<div class="rzs-net-stat"><span>Configs</span><b>' + esc(String((h.nodes || []).length || '—')) + '</b><small>' + esc(protos.length + ' protocol' + (protos.length === 1 ? '' : 's')) + '</small></div>' +
+      '</div>';
+      html += '<div class="rzs-row" style="margin-top:12px">' +
+        '<button type="button" class="rzs-btn" id="rzs-srv-refresh"' + (S.netBusy ? ' disabled' : '') + '>' + (S.netBusy ? '<span class="rzs-spin"></span>Refreshing…' : IC.refresh + 'Refresh') + '</button>' +
+        '<button type="button" class="rzs-btn primary" id="rzs-srv-copy-ep" data-copy="' + esc(epTxt) + '" data-label="VPN endpoint">' + IC.copy + 'Copy endpoint</button>' +
+      '</div>';
+      html += ov('gauge', 'Load & memory');
+      html += '<div class="rzs-row"><span style="font-size:11.5px">Heap usage</span><span class="rzs-mut" style="font-size:10.5px">' + heapPct.toFixed(1) + '%</span></div>';
+      html += '<div class="rzs-meter"><i style="width:' + heapPct.toFixed(1) + '%"></i></div>';
+      html += '<div class="rzs-row"><span style="font-size:11.5px">System memory</span><span class="rzs-mut" style="font-size:10.5px">' + sysPct.toFixed(1) + '% used · ' + esc(sys && sys.mem ? fmtBytes(sys.mem.systemTotal) : '—') + '</span></div>';
+      html += '<div class="rzs-meter"><i style="width:' + sysPct.toFixed(1) + '%"></i></div>';
+      html += '<dl class="rzs-kv">' +
+        '<dt>' + IC.cpu + 'CPU load (1 · 5 · 15m)</dt><dd class="rzs-mono">' + esc(loadTxt) + '</dd>' +
+        '<dt>' + IC.cpu + 'CPU</dt><dd>' + esc((sys && sys.cpuModel ? sys.cpuModel : '—') + (sys && sys.cores ? ' · ' + sys.cores + ' cores' : '')) + '</dd>' +
+        '<dt>' + IC.server + 'VPN endpoint</dt><dd class="rzs-mono">' + esc(epTxt) + '</dd>' +
+        '<dt>' + IC.layers + 'Runtime</dt><dd class="rzs-mono">' + esc((sys && sys.nodeVersion ? 'Node ' + sys.nodeVersion : 'Node —') + (sys && sys.platform ? ' · ' + sys.platform + '/' + sys.arch : '')) + '</dd>' +
+        '<dt>' + IC.info + 'Panel</dt><dd>Reza Panel v' + esc((sys && sys.panelVersion) || '1.0.0') + '</dd>' +
+      '</dl>';
+      html += ov('cpu', 'Core engines');
+      html += '<div class="rzs-eng"><span><i class="' + (e.singbox ? 'on' : '') + '"></i><em class="rzs-eic">' + IC.cpu + '</em>sing-box</span><b>' + (e.singbox ? 'Running' : 'Stopped') + '</b></div>';
+      html += '<div class="rzs-eng"><span><i class="' + (e.xray ? 'on' : '') + '"></i><em class="rzs-eic">' + IC.cpu + '</em>Xray-core</span><b>' + (e.xray ? 'Running' : 'Stopped') + '</b></div>';
+      html += '<div class="rzs-eng"><span><i class="' + (e.argo ? 'on' : '') + '"></i><em class="rzs-eic">' + IC.globe + '</em>Argo tunnel</span><b>' + (e.argo ? 'Running' : 'Stopped') + '</b></div>';
+      html += ov('server', 'Inbounds · ' + protos.length + ' protocol' + (protos.length === 1 ? '' : 's'));
+      if (!protos.length) html += '<div class="rzs-mut" style="font-size:12px;padding:12px 0">Reading live inbounds…</div>';
+      for (var i = 0; i < protos.length; i++) {
+        html += '<div class="rzs-eng"><span><i class="on"></i>' + esc(protos[i].type) + '</span><b>' + protos[i].count + ' endpoint' + (protos[i].count > 1 ? 's' : '') + '</b></div>';
+      }
+      body.innerHTML = html;
+      bindCopyQr(body);
+      var rb = $('rzs-srv-refresh');
+      if (rb) rb.onclick = function () { refreshAll(); loadNet(true); };
+    }
+
+    function bindWho(scope) {
+      bindCopyQr(scope);
+      var ck = $('rzs-who-check'); if (ck) ck.onclick = function () { loadWho(true); };
+    }
+    function renderMyIpDrawer() {
+      var body = $('rzs-dw-body');
+      if (!body) return;
+      var w = S.who;
+      setDwHead('NETWORK · MY IP', 'My Connection', 'Your viewer IP exactly as the server sees it', 'target');
+      if (!w && S.whoBusy) {
+        body.innerHTML = '<div class="rzs-mut" style="font-size:12px;padding:18px 0">Checking your connection…</div>';
+        return;
+      }
+      var html = '';
+      if (!w) {
+        html += '<div class="rzs-net-hero"><span class="rzs-net-flag" aria-hidden="true">' + IC.target + '</span><div class="rzs-net-place"><b>Not checked yet</b><span>Ask the server which IP your browser is using right now.</span></div></div>';
+        html += '<div class="rzs-row" style="margin-top:12px"><button type="button" class="rzs-btn primary" id="rzs-who-check"' + (S.whoBusy ? ' disabled' : '') + '>' + (S.whoBusy ? '<span class="rzs-spin"></span>Checking…' : IC.target + 'Check my IP') + '</button></div>';
+        if (S.whoErr) html += '<div class="rzs-err" style="margin-top:10px"><span class="rzs-uic" style="vertical-align:-2px;margin-right:4px">' + IC.info + '</span>Check failed (' + esc(S.whoErr) + ').</div>';
+        body.innerHTML = html;
+        bindWho(body);
+        return;
+      }
+      var geo = w.geo;
+      var place = geo ? ([geo.city, (geo.region && geo.region !== geo.city) ? geo.region : '', geo.country].filter(Boolean).join(', ') || geo.country) : (w.isLocal ? 'Local / private network' : 'Geo unavailable');
+      var flagHtml = (geo && geo.flag) ? esc(geo.flag) : IC.target;
+      html += '<div class="rzs-net-hero">' +
+        '<span class="rzs-net-flag" aria-hidden="true">' + flagHtml + '</span>' +
+        '<div class="rzs-net-place"><b class="rzs-mono" style="font-size:17px;letter-spacing:0" id="rzs-who-ip">' + esc(w.ip || 'unknown') + '</b>' +
+        '<span>' + esc(place) + '</span>' +
+        '<span class="rzs-net-live"><i></i>' + (w.matchesServer ? 'SAME AS VPN SERVER' : 'EXTERNAL VIEWER') + '</span></div>' +
+      '</div>';
+      html += '<div class="rzs-row" style="margin-top:12px">' +
+        '<button type="button" class="rzs-btn primary" id="rzs-who-copy" data-copy="' + esc(w.ip || '') + '" data-label="My IP">' + IC.copy + 'Copy IP</button>' +
+        '<button type="button" class="rzs-btn" id="rzs-who-check"' + (S.whoBusy ? ' disabled' : '') + '>' + (S.whoBusy ? '<span class="rzs-spin"></span>Checking…' : IC.refresh + 'Check again') + '</button>' +
+      '</div>';
+      html += ov('shield', 'Connection check');
+      html += '<div class="rzs-row" style="margin:6px 0 4px"><span style="font-size:11.5px">Traffic route</span><span class="rzs-net-badge ' + (w.matchesServer ? '' : 'warn') + '">' + (w.matchesServer ? 'Via VPN server' : (w.isLocal ? 'Local network' : 'Not the VPN server IP')) + '</span></div>';
+      if (w.matchesServer) html += '<div class="rzs-mut" style="font-size:10.5px;line-height:1.6">Your requests arrive from the same IP as the VPN node (' + esc(w.vpnHost || '—') + '), so this browser is exiting through the server itself (VPN / tunnel active).</div>';
+      else if (w.isLocal) html += '<div class="rzs-mut" style="font-size:10.5px;line-height:1.6">This looks like a local network address (' + esc(w.ip) + '). Open the panel via its public address to see your real viewer IP.</div>';
+      else html += '<div class="rzs-mut" style="font-size:10.5px;line-height:1.6">Your requests come from ' + esc(w.ip) + ', different from the VPN endpoint (' + esc(w.vpnHost || '—') + '). This browser is probably not tunnelled through the panel node right now.</div>';
+      html += '<dl class="rzs-kv">' +
+        '<dt>' + IC.target + 'Viewer IP</dt><dd class="rzs-mono">' + esc(w.ip || '—') + '</dd>' +
+        '<dt>' + IC.pin + 'Location</dt><dd>' + esc(place) + '</dd>' +
+        '<dt>' + IC.layers + 'ISP / Org</dt><dd>' + esc(geo ? (geo.isp || geo.org || '—') : '—') + '</dd>' +
+        '<dt>' + IC.gauge + 'ASN</dt><dd class="rzs-mono">' + esc(geo ? (geo.asn || '—') : '—') + '</dd>' +
+        '<dt>' + IC.server + 'Server VPN IP</dt><dd class="rzs-mono">' + esc(w.vpnHost || '—') + (w.serverIp && w.serverIp !== w.vpnHost ? ' · egress ' + esc(w.serverIp) : '') + '</dd>' +
+        '<dt>' + IC.shield + 'Transport</dt><dd>' + esc(String(w.proto || 'http').toUpperCase()) + (w.behindProxy ? ' · via proxy' : ' · direct') + '</dd>' +
+      '</dl>';
+      if (S.whoErr) html += '<div class="rzs-err" style="margin-top:10px"><span class="rzs-uic" style="vertical-align:-2px;margin-right:4px">' + IC.info + '</span>Last check failed (' + esc(S.whoErr) + ').</div>';
+      body.innerHTML = html;
+      bindWho(body);
+    }
+
     /* ----- search ----- */
     function runSearch(q) {
       S.q = q;
@@ -4274,6 +4754,10 @@ const RZ_SPACE_JS = `(function () {
         }
         if (res.length < 7 && ('colors'.indexOf(ql) >= 0 || 'theme'.indexOf(ql) >= 0)) res.push({ kind: 'act', act: 'colors', ic: 'colors', title: 'Colors', sub: 'Cycle luminous theme' });
         if (res.length < 7 && ('split'.indexOf(ql) >= 0 || 'assemble'.indexOf(ql) >= 0)) res.push({ kind: 'act', act: 'split', ic: 'split', title: 'Split apart / Assemble', sub: 'Scatter the particle field' });
+        var nets = [['location', 'Server Location', 'Geo-IP · ISP · timezone', 'pin'], ['ping', 'Server Ping', 'Live RTT latency test', 'wifi'], ['server', 'Core & Uptime', 'Process health · inbounds', 'server'], ['myip', 'My Connection', 'Your viewer IP · route', 'target']];
+        for (var nv = 0; nv < nets.length && res.length < 7; nv++) {
+          if (nets[nv][0].indexOf(ql) >= 0 || nets[nv][1].toLowerCase().indexOf(ql) >= 0) res.push({ kind: 'net', drawer: nets[nv][0], ic: nets[nv][3], title: nets[nv][1], sub: nets[nv][2] });
+        }
       }
       S.results = res; S.resIdx = res.length ? 0 : -1;
       var el = $('rzs-qres');
@@ -4298,6 +4782,7 @@ const RZ_SPACE_JS = `(function () {
       if (it.kind === 'user') { setMode('cortex'); openUserDrawer(it.id); }
       else if (it.kind === 'mode') { setMode(it.shape); }
       else if (it.kind === 'act') { if (it.act === 'colors') cycleTheme(); else toggleSplit(); }
+      else if (it.kind === 'net') { openDrawer(it.drawer); }
     }
     function clearSearchBox() {
       S.q = ''; S.filter = ''; S.results = []; S.resIdx = -1;
@@ -4357,6 +4842,7 @@ const RZ_SPACE_JS = `(function () {
     syncTabs();
     syncSplitBtn();
     refreshAll(true);
+    loadNet(false, true);
     setInterval(function () {
       if (document.hidden) return;
       fetchTraffic(true);
@@ -10909,21 +11395,21 @@ html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#05080f;--bg-2:#080d17;
+  --bg:#0a0e14;--bg-2:#0b111a;
   --text:#f3f6fb;--text-2:#c8d3e2;--muted:#8b98ad;
   --line:rgba(255,255,255,.075);--line-2:rgba(255,255,255,.15);
   --card:rgba(11,17,28,.78);--card-2:rgba(255,255,255,.03);--card-hover:rgba(255,255,255,.055);
   --glass:rgba(10,15,25,.68);--glass-strong:rgba(9,14,24,.94);
   --nav-bg:rgba(9,14,24,.8);
-  --accent:#38bdf8;--accent-ink:#7dd3fc;--accent-2:#2dd4bf;
-  --active-bg:rgba(56,189,248,.11);--active-line:rgba(56,189,248,.36);
+  --accent:#2dd4bf;--accent-ink:#5eead4;--accent-2:#38bdf8;
+  --active-bg:rgba(45,212,191,.11);--active-line:rgba(45,212,191,.36);
   --good:#34d399;--good-bg:rgba(52,211,153,.1);--good-line:rgba(52,211,153,.32);
   --warn:#fbbf24;
   --bad:#fb7185;--bad-bg:rgba(251,113,133,.1);--bad-line:rgba(251,113,133,.32);
   --neutral-bg:rgba(148,163,184,.1);--neutral-line:rgba(148,163,184,.25);
   --shadow:0 24px 60px -28px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.05);
   --shadow-sm:0 14px 34px -22px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);
-  --glow-a:rgba(45,212,191,.11);--glow-b:rgba(56,132,255,.1);
+  --glow-a:rgba(45,212,191,.12);--glow-b:rgba(56,132,255,.09);
   --dot:rgba(255,255,255,.13);
   --qr-ink:#07101f;
 }
@@ -11109,7 +11595,7 @@ html[data-theme="light"] .bottom-nav{box-shadow:0 20px 44px -22px rgba(30,41,59,
 .tab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);height:62px;border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .22s var(--ease),color .22s var(--ease),border-color .22s var(--ease),transform .16s var(--ease)}
 .tab svg{width:21px;height:21px}
 .tab:active{transform:scale(.97)}
-.tab.active{color:var(--accent-ink);background:var(--active-bg);border-color:var(--active-line);box-shadow:inset 0 0 24px rgba(56,189,248,.08),0 0 0 1px rgba(56,189,248,.04)}
+.tab.active{color:var(--accent-ink);background:var(--active-bg);border-color:var(--active-line);box-shadow:inset 0 0 24px rgba(45,212,191,.08),0 0 0 1px rgba(45,212,191,.04)}
 html[data-theme="light"] .tab.active{color:#2563eb;background:rgba(219,234,254,.78);border-color:rgba(96,165,250,.55);box-shadow:0 6px 16px -10px rgba(37,99,235,.35)}
 .tab:focus-visible,.btn:focus-visible,.icon-box:focus-visible,.cfg-act:focus-visible,.seg button:focus-visible,.modal-close:focus-visible,.stat.stat-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -11169,126 +11655,37 @@ html[data-theme="light"] .modal-backdrop{background:rgba(15,23,42,.4)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* ================= V3 layered hero & usage ring ================= */
-.desk-ghost{display:none}
-@media (min-width:900px){
-  .desk-ghost{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;user-select:none}
-  .desk-ghost span{position:absolute;left:50%;transform:translateX(-50%);font-weight:900;font-size:clamp(170px,23vw,350px);line-height:.8;letter-spacing:-.065em;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(125,211,252,.12);background:linear-gradient(180deg,rgba(125,211,252,.09),rgba(125,211,252,0) 66%);-webkit-background-clip:text;background-clip:text}
-  .desk-ghost .dg-a{top:3vh}
-  .desk-ghost .dg-b{bottom:1vh;-webkit-text-stroke-color:rgba(129,140,248,.11);background:linear-gradient(0deg,rgba(129,140,248,.08),rgba(129,140,248,0) 66%);-webkit-background-clip:text;background-clip:text}
-  .desk-ghost::before{content:"";position:absolute;width:780px;height:780px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,191,.14),rgba(56,132,255,.08) 46%,transparent 72%);filter:blur(12px)}
-}
-html[data-theme="light"] .desk-ghost span{-webkit-text-stroke-color:rgba(15,23,42,.10);background:linear-gradient(180deg,rgba(37,99,235,.06),rgba(37,99,235,0) 66%);-webkit-background-clip:text;background-clip:text}
-html[data-theme="light"] .desk-ghost::before{background:radial-gradient(closest-side,rgba(147,197,253,.35),rgba(196,181,253,.2) 46%,transparent 72%)}
+/* ---------- Real usage summary ---------- */
+.usage{padding:16px 15px 15px;animation:rise .55s .1s var(--ease) both}
+.usage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.usage-title{margin:0;font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.usage-sub{margin:5px 0 0;font-size:11px;color:var(--muted);line-height:1.75}
+.bars{display:flex;flex-direction:column;gap:14px;margin-top:13px}
+.bar-row{display:flex;flex-direction:column;gap:7px}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:600;color:var(--text-2)}
+.bar-top b{font-weight:800;color:var(--text)}
+.bar-top small{font-size:10.5px;color:var(--muted);font-weight:500;direction:ltr;unicode-bidi:isolate}
+.bar-track{height:9px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);overflow:hidden}
+.bar-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .5s var(--ease)}
+.bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.bar-fill.bad{background:linear-gradient(90deg,#e11d48,#fb7185)}
+.bar-fill.full{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.bar-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
 
-.hero{position:relative;padding:15px 15px 16px;isolation:isolate;background:linear-gradient(165deg,rgba(18,26,40,.90),rgba(9,14,24,.93) 56%,rgba(6,10,18,.96));border-color:rgba(255,255,255,.09);box-shadow:0 34px 70px -30px rgba(0,0,0,.85),0 26px 60px -36px rgba(34,211,238,.32),inset 0 1px 0 rgba(255,255,255,.09)}
-.hero-deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.hero-deco::before{content:"";position:absolute;width:330px;height:330px;right:-120px;top:-165px;border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,191,.42),rgba(56,189,248,.16) 48%,transparent 72%);filter:blur(6px)}
-.hero-deco::after{content:"";position:absolute;width:280px;height:280px;left:-120px;bottom:-140px;border-radius:50%;background:radial-gradient(closest-side,rgba(99,102,241,.34),transparent 70%);filter:blur(8px)}
-.hero-ghost{position:absolute;left:50%;top:52px;transform:translateX(-50%);font-weight:900;font-size:clamp(104px,29vw,148px);line-height:.8;letter-spacing:-.06em;white-space:nowrap;color:transparent;-webkit-text-stroke:1.1px rgba(148,233,255,.12);background:linear-gradient(180deg,rgba(125,211,252,.12),rgba(125,211,252,0) 78%);-webkit-background-clip:text;background-clip:text}
-.hero > *:not(.hero-deco){position:relative;z-index:1}
-.hero-core{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}
-.hero-id{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.hero-kicker{display:inline-flex;align-items:center;gap:8px;font-size:9.5px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--accent-ink);direction:rtl}
-.hero-kicker::before{content:"";width:14px;height:1px;background:var(--accent);display:inline-block}
-.hero .brand-title{margin:0;text-align:start;font-size:clamp(33px,10.2vw,42px);letter-spacing:-.055em;line-height:.98;white-space:normal;display:flex;flex-direction:column;gap:0;text-shadow:0 14px 36px rgba(0,0,0,.35);overflow:visible;text-overflow:clip}
-.hero .brand-title span{display:block}
-.hero .brand-title .grad{background:linear-gradient(100deg,#eaf7ff 0%,#7de7f2 46%,#2dd4bf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.hero-ratio{margin-top:2px;font-size:11px;font-weight:700;color:var(--text-2);direction:ltr;unicode-bidi:isolate;letter-spacing:.01em;font-family:var(--font);white-space:nowrap}
-.ring-wrap{position:relative;width:122px;height:122px;flex:0 0 122px;display:grid;place-items:center}
-.ring-wrap::before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.22),transparent 68%);filter:blur(8px)}
-.ring-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.ring-track{fill:none;stroke:rgba(255,255,255,.09);stroke-width:8}
-.ring-value{fill:none;stroke:url(#ringGrad);stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(45,212,191,.55));transition:stroke-dashoffset 1.1s var(--ease),opacity .3s}
-.ring-wrap.is-unlimited .ring-value{opacity:.5}
-.ring-wrap.is-danger .ring-value{stroke:#fb7185;filter:drop-shadow(0 0 6px rgba(251,113,133,.55))}
-.ring-center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;padding:0 14px}
-.ring-pct{font-size:23px;font-weight:900;letter-spacing:-.03em;line-height:1.1;color:var(--text);direction:ltr}
-html[data-lang="fa"] .ring-pct{direction:rtl}
-.ring-cap{font-size:8.5px;font-weight:600;color:var(--muted);line-height:1.5}
-.quota-bar{position:relative;height:10px;border-radius:999px;margin-top:15px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);overflow:hidden;display:flex;direction:ltr}
-.qb-up{height:100%;width:var(--up,0%);background:linear-gradient(90deg,#8ceef7,#38bdf8);box-shadow:0 0 14px rgba(56,189,248,.55);transition:width .9s var(--ease)}
-.qb-down{height:100%;width:var(--down,0%);background:linear-gradient(90deg,#38bdf8,#2dd4bf);box-shadow:0 0 14px rgba(45,212,191,.55);transition:width .9s var(--ease)}
-.quota-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:9px;font-size:10.5px;color:var(--muted)}
-.quota-legend .ql{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.quota-legend b{color:var(--text);font-weight:700;font-size:11px;direction:ltr;unicode-bidi:isolate}
-.ql-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;display:inline-block}
-.ql-dot.up{background:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,.7)}
-.ql-dot.down{background:#2dd4bf;box-shadow:0 0 8px rgba(45,212,191,.7)}
-.quota-legend .ql-rem{margin-inline-start:auto}
-.hero .actions{grid-template-columns:1fr auto;margin-top:15px}
-.hero .actions .btn{height:46px;border-radius:15px}
-#copySubBtn{background:linear-gradient(135deg,#8ceef7 0%,#2dd4bf 55%,#14b8a6 100%);color:#032027;border-color:transparent;font-weight:800;box-shadow:0 16px 34px -16px rgba(45,212,191,.72),inset 0 1px 0 rgba(255,255,255,.45)}
-#copySubBtn:hover{filter:brightness(1.05);transform:translateY(-1px);background:linear-gradient(135deg,#9df3fa 0%,#3ee0cc 55%,#17c4b1 100%)}
-#qrSubBtn{padding:0 14px}
-.hero .stats{margin-top:15px}
-.hero .stat{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));min-height:90px}
-.hero .stat:hover{transform:translateY(-1px);border-color:var(--line-2)}
-#uuidCard:hover{border-color:var(--line-2)}
-html[data-theme="light"] .hero{background:linear-gradient(165deg,rgba(255,255,255,.95),rgba(246,250,255,.97));box-shadow:0 26px 50px -30px rgba(30,41,59,.32),0 20px 50px -34px rgba(37,99,235,.18),inset 0 1px 0 #fff}
-html[data-theme="light"] .hero-ghost{-webkit-text-stroke-color:rgba(15,23,42,.09);background:linear-gradient(180deg,rgba(37,99,235,.08),rgba(37,99,235,0) 78%);-webkit-background-clip:text;background-clip:text}
-html[data-theme="light"] .hero-deco::before{opacity:.5}
-html[data-theme="light"] .hero-deco::after{opacity:.5}
-html[data-theme="light"] .hero .brand-title .grad{background:linear-gradient(100deg,#0f172a 0%,#0e7490 48%,#0f766e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-html[data-theme="light"] .ring-track{stroke:rgba(15,23,42,.08)}
-html[data-theme="light"] .ring-wrap::before{background:radial-gradient(circle,rgba(147,197,253,.4),transparent 68%)}
-html[data-theme="light"] .quota-bar{background:rgba(15,23,42,.07);border-color:rgba(15,23,42,.06)}
-html[data-theme="light"] #copySubBtn{color:#fff;background:linear-gradient(135deg,#0891b2,#0e7490 55%,#0f766e);box-shadow:0 14px 30px -14px rgba(14,116,144,.5),inset 0 1px 0 rgba(255,255,255,.35)}
-html[data-theme="light"] #copySubBtn:hover{background:linear-gradient(135deg,#0aa3c7,#0f86a4 55%,#118a80)}
-html[data-theme="light"] .hero .stat{background:rgba(255,255,255,.7)}
-
-/* usage detail card */
-.usage-real{display:grid;gap:11px;margin-top:13px}
-.ur-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.ur-total{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ur-total small{font-size:10.5px;color:var(--muted);font-weight:600}
-.ur-total b{font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1.1;color:var(--text);direction:ltr;unicode-bidi:isolate}
-.ur-left{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:10px;color:var(--muted);text-align:end}
-.ur-left b{font-size:11.5px;color:var(--text-2);font-weight:700}
-.ur-bar{position:relative;height:34px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));overflow:hidden;display:flex;direction:ltr}
-.ur-seg{position:relative;height:100%;transition:width .9s var(--ease)}
-.ur-seg.up{width:var(--up,0%);background:linear-gradient(180deg,#8ceef7,#38bdf8)}
-.ur-seg.down{width:var(--down,0%);background:linear-gradient(180deg,#5eead4,#2dd4bf)}
-.ur-seg.up,.ur-seg.down{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-.ur-rem{flex:1 1 auto;height:100%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px)}
-.ur-axis{display:flex;justify-content:space-between;margin-top:-5px;font-size:9.5px;color:var(--muted);direction:ltr;font-weight:600}
-.ur-rows{display:grid;gap:7px}
-.ur-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:13px;border:1px solid var(--line);background:var(--card-2);font-size:11.5px}
-.ur-row .ur-k{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:600}
-.ur-row .ur-v{font-weight:800;color:var(--text);direction:ltr;unicode-bidi:isolate}
-html[data-theme="light"] .ur-bar{background:rgba(15,23,42,.035)}
-html[data-theme="light"] .ur-rem{background:repeating-linear-gradient(135deg,rgba(15,23,42,.06) 0 6px,transparent 6px 12px)}
-
-/* configs view */
-.configs-hero{position:relative;isolation:isolate;background:linear-gradient(165deg,rgba(18,26,40,.90),rgba(9,14,24,.93) 56%,rgba(6,10,18,.96));border-color:rgba(255,255,255,.09);box-shadow:0 34px 70px -30px rgba(0,0,0,.85),0 26px 60px -36px rgba(34,211,238,.28),inset 0 1px 0 rgba(255,255,255,.09)}
-.configs-hero > *:not(.hero-deco){position:relative;z-index:1}
-.configs-hero .hero-ghost{top:6px;transform:translateX(-52%);font-size:clamp(56px,15vw,78px);letter-spacing:-.05em;-webkit-text-stroke-color:rgba(148,233,255,.09);background:linear-gradient(180deg,rgba(125,211,252,.08),rgba(125,211,252,0) 78%);-webkit-background-clip:text;background-clip:text}
-html[data-theme="light"] .configs-hero{background:linear-gradient(165deg,rgba(255,255,255,.95),rgba(246,250,255,.97))}
-.cfg-item{position:relative;padding:10px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));overflow:hidden;animation:rise .5s var(--ease) both;animation-delay:calc(.04s + var(--i,0)*.035s)}
-.cfg-item::before{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;border-radius:999px;background:var(--pb,#38bdf8);box-shadow:0 0 12px var(--pb,#38bdf8);opacity:.9}
-.cfg-item:hover{transform:translateY(-1px);border-color:var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.03))}
-.cfg-item .cfg-act{background:rgba(255,255,255,.04)}
-.cfg-item .cfg-act:hover{background:var(--active-bg);border-color:var(--active-line);color:var(--accent-ink)}
-.sub-link-card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));padding:10px 10px 10px 12px}
-html[data-theme="light"] .cfg-item{background:rgba(255,255,255,.72)}
-html[data-theme="light"] .cfg-item:hover{background:#fff}
-html[data-theme="light"] .sub-link-card{background:rgba(255,255,255,.72)}
-@media (max-width:360px){
-  .ring-wrap{width:106px;height:106px;flex-basis:106px}
-  .ring-pct{font-size:20px}
-  .quota-legend{font-size:10px;gap:5px 10px}
-  .hero .actions{grid-template-columns:1fr auto}
-}
-/* REZA PANEL — CINEMATIC TRANSITIONS LAYER */
-${RZ_CINEMA_CSS}
-
-${RZ_SPACE_CSS}
+/* ---------- Format quick copy ---------- */
+.fmt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.fmt-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:15px;border:1px solid var(--line);background:var(--card-2);color:var(--text);font-family:inherit;cursor:pointer;text-align:start;transition:transform .16s var(--ease),background .2s,border-color .2s}
+.fmt-btn:hover{background:var(--card-hover);border-color:var(--line-2)}
+.fmt-btn:active{transform:scale(.975)}
+.fmt-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fmt-btn b{font-size:12px;font-weight:800;line-height:1.4}
+.fmt-btn small{font-size:9.5px;color:var(--muted);font-weight:500;line-height:1.5;direction:ltr}
+.fmt-kicker{display:block;width:100%;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--accent-ink);text-transform:uppercase;margin-bottom:7px}
 `;
 const BK_SUB_QR_LIB = `var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});`;
 const BK_SUB_APP_JS = `(function () {
   'use strict';
-  var D = window.__BK_SUB__;
-  if (!D) return;
+  var D = window.__BK_SUB__ || {};
   var html = document.documentElement;
   var LS_THEME = 'reza_sub_theme';
   var LS_LANG = 'reza_sub_lang';
@@ -11301,39 +11698,37 @@ const BK_SUB_APP_JS = `(function () {
       copyLink: 'کپی لینک اشتراک',
       qrSub: 'QR اشتراک',
       daysLeft: 'زمان باقی‌مانده',
+      remainingVol: 'حجم باقی‌مانده',
+      usedTotal: 'مصرف کل',
       quotaTotal: 'حجم کل',
       accountStatus: 'وضعیت حساب',
       configCount: 'تعداد کانفیگ',
       createdAt: 'تاریخ ساخت',
-      updatedAt: 'آخرین ویرایش',
+      lastConn: 'آخرین اتصال',
       uuidLabel: 'UUID',
       protocols: 'پروتکل‌ها',
       unlimited: 'نامحدود',
       days: 'روز',
       dayOne: 'روز',
       gb: 'گیگابایت',
+      mb: 'مگابایت',
+      kb: 'کیلوبایت',
+      bytes: 'بایت',
       configs: 'کانفیگ',
       configOne: 'کانفیگ',
       active: 'فعال',
       disabled: 'غیرفعال',
       expired: 'منقضی',
       unknown: 'نامشخص',
-      usageTitle: 'جزئیات مصرف',
+      usageTitle: 'خلاصهٔ مصرف',
       usageSub: 'مصرف واقعی ثبت‌شدهٔ این اشتراک روی سرور هستهٔ VPN.',
-      kicker: 'اشتراک اختصاصی',
-      upload: 'آپلود',
-      download: 'دانلود',
-      remaining: 'باقی‌مانده',
-      usageTotalUsed: 'مصرف کل',
-      usedOfTotal: 'مصرف از حجم',
-      usedUnlimited: 'مصرف کل',
-      lastUpdate: 'آخرین به‌روزرسانی',
-      day: 'روز',
-      week: 'هفته',
-      usageEmptyTitle: 'داده‌ای برای نمایش نیست',
-      usageEmptyBody: 'هنوز ترافیکی برای این اشتراک ثبت نشده است. به‌محض عبور اولین اتصال از هستهٔ VPN، مصرف واقعی همین‌جا نمایش داده می‌شود.',
+      today: 'امروز',
+      barTotalLabel: 'مصرف کل نسبت به حجم کل',
+      barDailyLabel: 'باقی‌مانده نسبت به حجم کل',
       configsTitle: 'کانفیگ‌ها',
       configsSub: 'برای کپی هر کانفیگ یا دیدن QR آن، از دکمه‌های کنارش استفاده کنید.',
+      fmtBase64Name: 'Base64 / v2rayNG',
+      fmtCopied: 'لینک {fmt} کپی شد',
       noConfigs: 'کانفیگی برای نمایش نیست',
       noConfigsBody: 'هنوز هیچ کانفیگی برای این اشتراک ساخته نشده است.',
       copyConfig: 'کپی کانفیگ',
@@ -11365,39 +11760,37 @@ const BK_SUB_APP_JS = `(function () {
       copyLink: 'Copy Sub Link',
       qrSub: 'Sub QR',
       daysLeft: 'Time Remaining',
+      remainingVol: 'Remaining Volume',
+      usedTotal: 'Total Used',
       quotaTotal: 'Total Volume',
       accountStatus: 'Account Status',
       configCount: 'Configs',
       createdAt: 'Created',
-      updatedAt: 'Last Edited',
+      lastConn: 'Last Connection',
       uuidLabel: 'UUID',
       protocols: 'Protocols',
       unlimited: 'Unlimited',
       days: 'days',
       dayOne: 'day',
       gb: 'GB',
+      mb: 'MB',
+      kb: 'KB',
+      bytes: 'B',
       configs: 'configs',
       configOne: 'config',
       active: 'Active',
       disabled: 'Disabled',
       expired: 'Expired',
       unknown: 'Unknown',
-      usageTitle: 'Usage details',
+      usageTitle: 'Usage Summary',
       usageSub: 'Real traffic recorded on the VPN core server for this subscription.',
-      kicker: 'Private subscription',
-      upload: 'Upload',
-      download: 'Download',
-      remaining: 'Remaining',
-      usageTotalUsed: 'Total used',
-      usedOfTotal: 'Used of quota',
-      usedUnlimited: 'Total usage',
-      lastUpdate: 'Last update',
-      day: 'Day',
-      week: 'Week',
-      usageEmptyTitle: 'No data to show',
-      usageEmptyBody: 'No traffic has been recorded for this subscription yet. Real usage will appear here as soon as traffic flows through the VPN core.',
+      today: 'Today',
+      barTotalLabel: 'Total used vs total volume',
+      barDailyLabel: 'Remaining vs total volume',
       configsTitle: 'Configs',
       configsSub: 'Use the buttons next to each config to copy it or show its QR code.',
+      fmtBase64Name: 'Base64 / v2rayNG',
+      fmtCopied: '{fmt} link copied',
       noConfigs: 'No configs to show',
       noConfigsBody: 'No configs have been generated for this subscription yet.',
       copyConfig: 'Copy config',
@@ -11424,12 +11817,11 @@ const BK_SUB_APP_JS = `(function () {
     }
   };
 
-  var state = { lang: 'fa', theme: 'dark', view: 'account', period: 'day', qrText: '', qrCopyMsg: '', lastFocus: null, toastTimer: 0 };
+  var state = { lang: 'fa', theme: 'dark', view: 'account', qrText: '', qrCopyMsg: '', lastFocus: null, toastTimer: 0 };
 
   function $(id) { return document.getElementById(id); }
   function qs(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function T(key) { var l = I18N[state.lang] || I18N.fa; return (l[key] !== undefined ? l[key] : (I18N.fa[key] !== undefined ? I18N.fa[key] : key)); }
-  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
 
   function fmtNum(n) {
@@ -11438,14 +11830,41 @@ const BK_SUB_APP_JS = `(function () {
     try { return new Intl.NumberFormat(state.lang === 'fa' ? 'fa-IR' : 'en-US', { maximumFractionDigits: 2 }).format(v); }
     catch (e) { return String(v); }
   }
-  function fmtDate(iso) {
-    if (!iso) return '—';
-    var d = new Date(iso);
+  function fmtInt(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '—';
+    try { return new Intl.NumberFormat(state.lang === 'fa' ? 'fa-IR' : 'en-US', { maximumFractionDigits: 0 }).format(v); }
+    catch (e) { return String(v); }
+  }
+  function fmtDate(value) {
+    if (!value) return '—';
+    var d = new Date(value);
     if (isNaN(d.getTime())) return '—';
     try {
-      if (state.lang === 'fa') return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+      if (state.lang === 'fa') {
+        if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        }
+      }
       return new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
-    } catch (e) { try { return d.toLocaleDateString(); } catch (e2) { return '—'; } }
+    } catch (e) {
+      try {
+        if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+          return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        }
+        return d.toDateString();
+      } catch (e2) { return '—'; }
+    }
+  }
+  function fmtBytes(b) {
+    var v = Number(b);
+    if (!isFinite(v) || v < 0) return '—';
+    try {
+      if (v >= 1073741824) return fmtNum(v / 1073741824) + ' ' + T('gb');
+      if (v >= 1048576) return fmtNum(v / 1048576) + ' ' + T('mb');
+      if (v >= 1024) return fmtNum(v / 1024) + ' ' + T('kb');
+      return fmtInt(v) + ' ' + T('bytes');
+    } catch (e) { return String(b); }
   }
   function unit(key, n) {
     if (state.lang === 'fa') return T(key);
@@ -11463,7 +11882,7 @@ const BK_SUB_APP_JS = `(function () {
     state.theme = theme;
     html.setAttribute('data-theme', theme);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f2f6fc' : '#05080f');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f2f6fc' : '#0a0e14');
     if (persist) lsSet(LS_THEME, theme);
   }
 
@@ -11488,107 +11907,112 @@ const BK_SUB_APP_JS = `(function () {
     renderAll();
   }
 
-  function fmtBytes(n) {
-    n = Math.max(0, Number(n) || 0);
-    var units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    var i = 0;
-    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
-    var v = i === 0 ? Math.round(n) : Math.round(n * 100) / 100;
-    return fmtNum(v) + ' ' + units[i];
-  }
-
-  function renderUsage() {
-    var u = D.user || {};
-    var up = Math.max(0, Number(u.usedUpBytes) || 0);
-    var down = Math.max(0, Number(u.usedDownBytes) || 0);
-    var used = Math.max(0, Number(u.usedBytes) || 0);
-    if (!used && (up || down)) used = up + down;
-    var qGB = (u.quotaGB === null || u.quotaGB === undefined) ? null : Number(u.quotaGB);
-    var total = (qGB && qGB > 0) ? Math.round(qGB * 1024 * 1024 * 1024) : 0;
-    var unlimited = !total;
-    var base = unlimited ? Math.max(used, 1) : total;
-    var pct = unlimited ? 0 : Math.min(100, (used / total) * 100);
-    var pctRound = pct >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10;
-    var pctTxt = unlimited ? '∞' : (fmtNum(pctRound) + (state.lang === 'fa' ? '٪' : '%'));
-    var upP = Math.min(100, up / base * 100);
-    var downP = Math.min(100, down / base * 100);
-    if (upP + downP > 100) { var k = 100 / (upP + downP); upP *= k; downP *= k; }
-    qs('[data-usage]').forEach(function (el) {
-      var k = el.getAttribute('data-usage');
-      if (k === 'pct') el.textContent = pctTxt;
-      else if (k === 'ratio') el.textContent = fmtBytes(used) + ' / ' + (unlimited ? '∞' : fmtBytes(total));
-      else if (k === 'up') el.textContent = fmtBytes(up);
-      else if (k === 'down') el.textContent = fmtBytes(down);
-      else if (k === 'used') el.textContent = fmtBytes(used);
-      else if (k === 'remain') el.textContent = unlimited ? '∞' : fmtBytes(Math.max(0, total - used));
-      else if (k === 'total') el.textContent = unlimited ? '∞' : fmtBytes(total);
-      else if (k === 'last') el.textContent = u.lastUsedAt ? fmtDate(u.lastUsedAt) : '—';
-    });
-    var cap = document.querySelector('[data-usage-cap]');
-    if (cap) cap.textContent = unlimited ? T('usedUnlimited') : T('usedOfTotal');
-    var ring = $('ringValue');
-    if (ring) ring.style.strokeDashoffset = String(unlimited ? 0 : (100 - pct));
-    var wrap = $('usageRing');
-    if (wrap) {
-      wrap.classList.toggle('is-unlimited', unlimited);
-      wrap.classList.toggle('is-danger', !unlimited && pct >= 90);
-    }
-    qs('[data-usage-bar]').forEach(function (bar) {
-      bar.style.setProperty('--up', upP.toFixed(2) + '%');
-      bar.style.setProperty('--down', downP.toFixed(2) + '%');
+  function setStat(k, txt, isFa, opts) {
+    qs('[data-stat="' + k + '"]').forEach(function (el) {
+      el.textContent = String(txt);
+      if (opts && opts.dir) el.setAttribute('dir', opts.dir);
+      else if (k !== 'uuid' && k !== 'protocols') el.setAttribute('dir', isFa ? 'rtl' : 'ltr');
+      if (opts && opts.empty !== undefined) el.classList.toggle('empty', !!opts.empty);
+      if (opts && opts.cls) el.classList.toggle(opts.cls, !!opts.on);
+      if (opts && opts.title !== undefined) el.setAttribute('title', opts.title);
     });
   }
 
   function renderAll() {
-    var u = D.user || {};
-    var configs = D.configs || [];
-    var n = configs.length;
-    var isFa = state.lang === 'fa';
+    try {
+      var u = D.user || {};
+      var configs = Array.isArray(D.configs) ? D.configs : [];
+      var n = configs.length;
+      var isFa = state.lang === 'fa';
 
-    var daysVal = null;
-    if (u.expiresAt) { var et = Date.parse(u.expiresAt); if (isFinite(et)) daysVal = Math.max(0, Math.ceil((et - Date.now()) / 86400000)); }
-    var daysTxt = (u.expiresAt && daysVal !== null) ? (fmtNum(Math.max(1, daysVal)) + ' ' + unit('days', Math.max(1, daysVal))) : T('unlimited');
-    var quotaTxt = (u.quotaGB === null || u.quotaGB === undefined || Number(u.quotaGB) <= 0) ? T('unlimited') : (fmtNum(u.quotaGB) + ' ' + T('gb'));
-    var stKey = u.status === 'active' ? 'active' : u.status === 'expired' ? 'expired' : u.status === 'disabled' ? 'disabled' : 'unknown';
-    var statusTxt = T(stKey);
-    var countTxt = fmtNum(n) + ' ' + unit('configs', n);
-    var createdTxt = u.createdAt ? fmtDate(u.createdAt) : '—';
-    var updatedTxt = u.updatedAt ? fmtDate(u.updatedAt) : '—';
-    var protosAll = (D.protocols && D.protocols.list && D.protocols.list.length) ? D.protocols.list.slice() : [];
-    if (!protosAll.length) {
-      var counts = {};
-      configs.forEach(function (c) { if (c && c.proto) counts[c.proto] = (counts[c.proto] || 0) + 1; });
-      protosAll = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
-    }
-    var protoSummary = protosAll.length
-      ? (protosAll.length > 3 ? (protosAll.slice(0, 3).join(' · ') + ' +' + fmtNum(protosAll.length - 3)) : protosAll.join(' · '))
-      : '—';
-    var protosTxt = (D.protocols && (isFa ? D.protocols.summaryFa : D.protocols.summaryEn)) || protoSummary;
-    var protosTitle = protosAll.length ? protosAll.join(' · ') : '—';
+      var daysVal = null;
+      if (u.expiresAt) { var et = Date.parse(u.expiresAt); if (isFinite(et)) daysVal = Math.max(0, Math.ceil((et - Date.now()) / 86400000)); }
+      var daysTxt = u.expiresAt ? (daysVal === null ? '—' : (fmtNum(Math.max(1, daysVal)) + ' ' + unit('days', Math.max(1, daysVal)))) : T('unlimited');
 
-    qs('[data-stat]').forEach(function (el) {
-      var k = el.getAttribute('data-stat');
-      if (k === 'days') { el.textContent = daysTxt; el.setAttribute('dir', isFa ? 'rtl' : 'ltr'); }
-      else if (k === 'quota') { el.textContent = quotaTxt; el.setAttribute('dir', isFa ? 'rtl' : 'ltr'); }
-      else if (k === 'status') { el.textContent = statusTxt; el.setAttribute('dir', isFa ? 'rtl' : 'ltr'); }
-      else if (k === 'configs') { el.textContent = countTxt; el.setAttribute('dir', isFa ? 'rtl' : 'ltr'); }
-      else if (k === 'created') { el.textContent = createdTxt; el.setAttribute('dir', isFa ? 'rtl' : 'ltr'); }
-      else if (k === 'updated') { el.textContent = updatedTxt; el.setAttribute('dir', isFa ? 'rtl' : 'ltr'); el.classList.toggle('empty', updatedTxt === '—'); }
-      else if (k === 'uuid') { el.textContent = maskUuid(u.uuid); el.setAttribute('dir', 'ltr'); }
-      else if (k === 'protocols') { el.textContent = protosTxt; el.setAttribute('dir', 'ltr'); el.classList.toggle('sm', protosTxt.length > 11); el.setAttribute('title', protosTitle); }
-    });
+      var quotaBytes = Number(u.quotaBytes);
+      if (!isFinite(quotaBytes) || quotaBytes < 0) quotaBytes = 0;
+      if (!quotaBytes && Number(u.quotaGB) > 0) quotaBytes = Math.round(Number(u.quotaGB) * 1073741824);
+      var usedBytes = Number(u.usedBytes);
+      if (!isFinite(usedBytes) || usedBytes < 0) usedBytes = Math.max(0, (Number(u.usedUpBytes) || 0) + (Number(u.usedDownBytes) || 0));
+      var remainingBytes = quotaBytes > 0 ? Math.max(0, quotaBytes - usedBytes) : null;
 
-    var st = $('statusText'); if (st) st.textContent = statusTxt;
-    var cp = $('countPill'); if (cp) cp.textContent = countTxt;
-    var ep = $('expiryPill'); if (ep) ep.textContent = daysTxt;
-    var ccp = $('cfgCountPill'); if (ccp) ccp.textContent = countTxt;
-    var sl = $('subLinkText'); if (sl) sl.textContent = D.subUrl || '';
+      var quotaTxt = quotaBytes > 0 ? fmtBytes(quotaBytes) : T('unlimited');
+      var remainingTxt = remainingBytes === null ? T('unlimited') : fmtBytes(remainingBytes);
+      var usedTxt = fmtBytes(usedBytes);
 
-    renderUsage();
-    document.title = D.brand + ' · ' + T('subtitle');
+      var stKey = u.status === 'active' ? 'active' : u.status === 'expired' ? 'expired' : u.status === 'disabled' ? 'disabled' : 'unknown';
+      var statusTxt = T(stKey);
+      var countTxt = fmtInt(n) + ' ' + unit('configs', n);
+      var createdTxt = u.createdAt ? fmtDate(u.createdAt) : '—';
+      var lastSrc = u.lastUsedAt || u.updatedAt || null;
+      var lastTxt = lastSrc ? fmtDate(lastSrc) : '—';
+
+      var protosAll = (D.protocols && Array.isArray(D.protocols.list)) ? D.protocols.list.slice() : [];
+      if (!protosAll.length) {
+        var counts = {};
+        configs.forEach(function (c) { if (c && c.proto) counts[c.proto] = (counts[c.proto] || 0) + 1; });
+        protosAll = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+      }
+      var protoSummary = protosAll.length
+        ? (protosAll.length > 3 ? (protosAll.slice(0, 3).join(' · ') + ' +' + fmtInt(protosAll.length - 3)) : protosAll.join(' · '))
+        : '—';
+      var protosTxt = (D.protocols && (isFa ? D.protocols.summaryFa : D.protocols.summaryEn)) || protoSummary;
+      var protosTitle = protosAll.length ? protosAll.join(' · ') : '—';
+
+      setStat('days', daysTxt, isFa, { empty: daysTxt === '—' });
+      setStat('remaining', remainingTxt, isFa);
+      setStat('used', usedTxt, isFa);
+      setStat('quota', quotaTxt, isFa);
+      setStat('status', statusTxt, isFa);
+      setStat('configs', countTxt, isFa);
+      setStat('created', createdTxt, isFa, { empty: createdTxt === '—' });
+      setStat('last', lastTxt, isFa, { empty: lastTxt === '—' });
+      setStat('uuid', maskUuid(u.uuid), isFa, { dir: 'ltr' });
+      setStat('protocols', protosTxt, isFa, { dir: 'ltr', cls: 'sm', on: protosTxt.length > 11, title: protosTitle });
+
+      var st = $('statusText'); if (st) st.textContent = statusTxt;
+      var sp = $('statusPill'); if (sp) { sp.classList.remove('active', 'disabled', 'expired'); sp.classList.add(stKey === 'active' ? 'active' : (stKey === 'expired' ? 'expired' : 'disabled')); }
+      var cp = $('countPill'); if (cp) cp.textContent = countTxt;
+      var ep = $('expiryPill'); if (ep) ep.textContent = daysTxt;
+      var ccp = $('cfgCountPill'); if (ccp) ccp.textContent = countTxt;
+      var sl = $('subLinkText'); if (sl) sl.textContent = D.subUrl || '';
+
+      var badge = document.querySelector('[data-bar="todayBadge"]');
+      if (badge) badge.textContent = T('remainingVol') + ' · ' + remainingTxt;
+
+      var totalFill = $('barTotalFill');
+      var totalPct = document.querySelector('[data-bar="totalPct"]');
+      var totalMeta = document.querySelector('[data-bar="totalMeta"]');
+      if (quotaBytes > 0) {
+        var pct = Math.min(100, Math.max(0, (usedBytes / quotaBytes) * 100));
+        if (totalFill) { totalFill.style.width = pct.toFixed(1) + '%'; totalFill.className = 'bar-fill' + (pct > 90 ? ' bad' : (pct > 75 ? ' warn' : '')); }
+        if (totalPct) totalPct.textContent = fmtNum(pct.toFixed(1)) + (isFa ? '٪' : '%');
+        if (totalMeta) totalMeta.textContent = fmtBytes(usedBytes) + ' / ' + fmtBytes(quotaBytes);
+      } else {
+        if (totalFill) { totalFill.style.width = '100%'; totalFill.className = 'bar-fill full'; }
+        if (totalPct) totalPct.textContent = T('unlimited');
+        if (totalMeta) totalMeta.textContent = fmtBytes(usedBytes) + ' / ∞';
+      }
+
+      var dailyFill = $('barDailyFill');
+      var dailyPct = document.querySelector('[data-bar="dailyPct"]');
+      var dailyMeta = document.querySelector('[data-bar="dailyMeta"]');
+      if (quotaBytes > 0) {
+        var rpct = Math.min(100, Math.max(0, (remainingBytes / quotaBytes) * 100));
+        if (dailyFill) { dailyFill.style.width = rpct.toFixed(1) + '%'; dailyFill.className = 'bar-fill' + (rpct < 10 ? ' bad' : (rpct < 25 ? ' warn' : '')); }
+        if (dailyPct) dailyPct.textContent = fmtNum(rpct.toFixed(1)) + (isFa ? '٪' : '%');
+        if (dailyMeta) dailyMeta.textContent = fmtBytes(remainingBytes) + ' / ' + fmtBytes(quotaBytes);
+      } else {
+        if (dailyFill) { dailyFill.style.width = '100%'; dailyFill.className = 'bar-fill full'; }
+        if (dailyPct) dailyPct.textContent = T('unlimited');
+        if (dailyMeta) dailyMeta.textContent = fmtBytes(usedBytes) + ' / ∞';
+      }
+
+      document.title = (D.brand || 'REZA PANEL') + ' · ' + T('subtitle');
+    } catch (e) {}
   }
 
-  function applyView(name) {
+  function setView(name) {
     state.view = name === 'configs' ? 'configs' : 'account';
     qs('.tab').forEach(function (b) {
       var on = b.getAttribute('data-view') === state.view;
@@ -11605,16 +12029,6 @@ const BK_SUB_APP_JS = `(function () {
       activeView.classList.add('view-in');
     }
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  }
-  function setView(name) {
-    var next = name === 'configs' ? 'configs' : 'account';
-    var prev = state.view;
-    if (prev === next) return;
-    if (prev && window.__rzPortalCut && !window.__rzCinemaSuppress) {
-      window.__rzPortalCut(next, prev, function () { applyView(next); });
-      return;
-    }
-    applyView(next);
   }
 
   function showToast(msg) {
@@ -11839,15 +12253,16 @@ const BK_SUB_APP_JS = `(function () {
         return;
       }
       var uuidBtn = t.closest('[data-copy-uuid]');
-      if (uuidBtn && D.user && D.user.uuid) { copyText(D.user.uuid, T('uuidCopied')); }
-    });
-
-    var seg = qs('#periodSeg button');
-    seg.forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.period = b.getAttribute('data-period');
-        seg.forEach(function (x) { x.classList.toggle('active', x === b); });
-      });
+      if (uuidBtn && D.user && D.user.uuid) { copyText(D.user.uuid, T('uuidCopied')); return; }
+      var fmtBtn = t.closest('[data-fmt]');
+      if (fmtBtn) {
+        var fk = fmtBtn.getAttribute('data-fmt');
+        var url = D.formats && D.formats[fk];
+        if (url) {
+          var label = fmtBtn.querySelector('.fmt-kicker');
+          copyText(url, T('fmtCopied').replace('{fmt}', label ? label.textContent : fk));
+        }
+      }
     });
 
     var qc = $('qrClose'); if (qc) qc.addEventListener('click', closeQr);
@@ -11866,9 +12281,6 @@ const BK_SUB_APP_JS = `(function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-${RZ_CINEMA_PORTAL_JS}
-
-${RZ_SPACE_JS}
 `;
 const BK_SUB_STATUS_JS = `(function () {
   'use strict';
@@ -11960,7 +12372,7 @@ const BK_SUB_PORTAL_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05080f">
+<meta name="theme-color" content="#0a0e14">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>__BK_BRAND_UPPER__ · پنل اشتراک</title>
@@ -11968,8 +12380,6 @@ const BK_SUB_PORTAL_HTML = `<!doctype html>
 <style>__BK_CSS__</style>
 </head>
 <body>
-${RZS_FIRSTPAINT}
-<div class="desk-ghost" aria-hidden="true"><span class="dg-a">__BK_GHOST_A__</span><span class="dg-b">__BK_GHOST_B__</span></div>
 <div class="shell">
   <header class="topbar glass">
     <div class="who">
@@ -11991,7 +12401,6 @@ ${RZS_FIRSTPAINT}
 
   <section class="view view-account" id="viewAccount">
     <article class="card hero">
-      <div class="hero-deco" aria-hidden="true"><span class="hero-ghost">__BK_GHOST_A__</span></div>
       <div class="pill-row">
         <span class="pill status __BK_STATUS_CLASS__" id="statusPill"><i class="dot"></i><span id="statusText">__BK_STATUS_TEXT__</span></span>
         <div class="pill-group">
@@ -11999,36 +12408,7 @@ ${RZS_FIRSTPAINT}
           <span class="pill" id="expiryPill">__BK_EXPIRY_PILL__</span>
         </div>
       </div>
-      <div class="hero-core">
-        <div class="hero-id">
-          <span class="hero-kicker" data-i18n="kicker">اشتراک اختصاصی</span>
-          <h1 class="brand-title">__BK_BRAND_STACK__</h1>
-          <div class="hero-ratio" data-usage="ratio">__BK_USAGE_RATIO__</div>
-        </div>
-        <div class="ring-wrap" id="usageRing">
-          <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#8ceef7"/>
-                <stop offset=".55" stop-color="#2dd4bf"/>
-                <stop offset="1" stop-color="#6366f1"/>
-              </linearGradient>
-            </defs>
-            <circle class="ring-track" cx="60" cy="60" r="50"/>
-            <circle class="ring-value" id="ringValue" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="100" stroke-dashoffset="__BK_RING_OFFSET__"/>
-          </svg>
-          <div class="ring-center">
-            <b class="ring-pct" data-usage="pct">__BK_USAGE_PCT_TEXT__</b>
-            <span class="ring-cap" data-usage-cap>__BK_USAGE_CAP__</span>
-          </div>
-        </div>
-      </div>
-      <div class="quota-bar" data-usage-bar style="--up:__BK_UP_PCT__%;--down:__BK_DOWN_PCT__%"><span class="qb-up"></span><span class="qb-down"></span></div>
-      <div class="quota-legend">
-        <span class="ql"><i class="ql-dot up"></i><span data-i18n="upload">آپلود</span><b data-usage="up">__BK_USAGE_UP__</b></span>
-        <span class="ql"><i class="ql-dot down"></i><span data-i18n="download">دانلود</span><b data-usage="down">__BK_USAGE_DOWN__</b></span>
-        <span class="ql ql-rem"><span data-i18n="remaining">باقی‌مانده</span><b data-usage="remain">__BK_USAGE_REMAIN__</b></span>
-      </div>
+      <h1 class="brand-title">__BK_BRAND_UPPER__</h1>
       <div class="actions">
         <button type="button" class="btn" id="copySubBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H5.7A2.2 2.2 0 0 0 3.5 6.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.3"/></svg><span data-i18n="copyLink">کپی لینک اشتراک</span></button>
         <button type="button" class="btn" id="qrSubBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.4"/><path d="M14 14h2.4v2.4H14zM18 14h2.5v2.4H18zM14 18.2h2.4v2.3H14zM18.5 18.5h2v2h-2z"/></svg><span data-i18n="qrSub">QR اشتراک</span></button>
@@ -12037,6 +12417,14 @@ ${RZS_FIRSTPAINT}
         <div class="stat">
           <div class="stat-top"><span class="stat-label" data-i18n="daysLeft">زمان باقی‌مانده</span><span class="stat-ico t-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M8 3v3.6M16 3v3.6M3.5 9.6h17"/></svg></span></div>
           <div class="stat-val" data-stat="days" dir="auto">__BK_STAT_DAYS__</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span class="stat-label" data-i18n="remainingVol">حجم باقی‌مانده</span><span class="stat-ico t-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4c3.7 4.2 6.2 7.3 6.2 10.5a6.2 6.2 0 1 1-12.4 0c0-3.2 2.5-6.3 6.2-10.5z"/></svg></span></div>
+          <div class="stat-val" data-stat="remaining" dir="auto">__BK_STAT_REMAINING__</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span class="stat-label" data-i18n="usedTotal">مصرف کل</span><span class="stat-ico t-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17.5 9 11l4 3.6 7.5-8.1"/><path d="M15.5 6.5h5v5"/></svg></span></div>
+          <div class="stat-val" data-stat="used" dir="auto">__BK_STAT_USED__</div>
         </div>
         <div class="stat">
           <div class="stat-top"><span class="stat-label" data-i18n="quotaTotal">حجم کل</span><span class="stat-ico t-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.6" rx="7" ry="2.8"/><path d="M5 5.6v6.2c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V5.6"/><path d="M5 11.8v6.2c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6.2"/></svg></span></div>
@@ -12052,11 +12440,11 @@ ${RZS_FIRSTPAINT}
         </div>
         <div class="stat">
           <div class="stat-top"><span class="stat-label" data-i18n="createdAt">تاریخ ساخت</span><span class="stat-ico t-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M8 3v3.6M16 3v3.6M3.5 9.6h17M12 12.6v4M10 14.6h4"/></svg></span></div>
-          <div class="stat-val" data-stat="created" dir="auto">__BK_STAT_CREATED__</div>
+          <div class="stat-val __BK_STAT_CREATED_CLASS__" data-stat="created" dir="auto">__BK_STAT_CREATED__</div>
         </div>
         <div class="stat">
-          <div class="stat-top"><span class="stat-label" data-i18n="updatedAt">آخرین ویرایش</span><span class="stat-ico t-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 0 0 5.8 6.9L4 8.6"/><path d="M4 4.4v4.2h4.2"/><path d="M4 12.5a8 8 0 0 0 14.2 4.6l1.8-1.7"/><path d="M20 19.6v-4.2h-4.2"/></svg></span></div>
-          <div class="stat-val __BK_STAT_UPDATED_CLASS__" data-stat="updated" dir="auto">__BK_STAT_UPDATED__</div>
+          <div class="stat-top"><span class="stat-label" data-i18n="lastConn">آخرین اتصال</span><span class="stat-ico t-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5h4l2.2-5.5 4.1 11 2.3-5.5H21"/></svg></span></div>
+          <div class="stat-val __BK_STAT_LAST_CLASS__" data-stat="last" dir="auto">__BK_STAT_LAST__</div>
         </div>
         <button type="button" class="stat stat-btn" id="uuidCard" data-copy-uuid="1" aria-label="کپی UUID" title="کپی UUID">
           <div class="stat-top"><span class="stat-label" data-i18n="uuidLabel">UUID</span><span class="stat-ico t-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.9 12.1 19 4M15.4 7.6l2.5 2.5M12.8 10.2l2 2"/></svg></span></div>
@@ -12072,26 +12460,39 @@ ${RZS_FIRSTPAINT}
     <article class="card usage">
       <div class="usage-head">
         <div>
-          <h2 class="usage-title" data-i18n="usageTitle">جزئیات مصرف</h2>
-          <p class="usage-sub" data-i18n="usageSub">مصرف واقعی ثبت‌شدهٔ این اشتراک روی سرور هستهٔ VPN.</p>
+          <h2 class="usage-title" data-i18n="usageTitle">خلاصهٔ مصرف</h2>
+          <p class="usage-sub" data-i18n="usageSub">مصرف واقعی ثبت‌شده در پایگاه‌دادهٔ D1</p>
         </div>
-        <div class="seg" id="periodSeg" role="group" aria-label="بازهٔ نمودار">
-          <button type="button" class="active" data-period="day" data-i18n="day">روز</button>
-          <button type="button" data-period="week" data-i18n="week">هفته</button>
+        <span class="pill" data-bar="todayBadge">—</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row">
+          <div class="bar-top"><span data-i18n="barTotalLabel">مصرف کل نسبت به حجم کل</span><b data-bar="totalPct">—</b></div>
+          <div class="bar-track"><div class="bar-fill" id="barTotalFill"></div></div>
+          <div class="bar-meta"><span data-bar="totalMeta">—</span></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span data-i18n="barDailyLabel">مصرف امروز نسبت به سقف روزانه</span><b data-bar="dailyPct">—</b></div>
+          <div class="bar-track"><div class="bar-fill" id="barDailyFill"></div></div>
+          <div class="bar-meta"><span data-bar="dailyMeta">—</span></div>
         </div>
       </div>
-      __BK_USAGE_HTML__
     </article>
   </section>
 
   <section class="view view-configs" id="viewConfigs" hidden>
     <article class="card configs-hero">
-      <div class="hero-deco" aria-hidden="true"><span class="hero-ghost">CONFIGS</span></div>
       <div class="pill-row" style="justify-content:center">
         <span class="pill" id="cfgCountPill">__BK_COUNT_TEXT__</span>
       </div>
       <h1 class="brand-title section-title" data-i18n="configsTitle">کانفیگ‌ها</h1>
       <p class="view-sub" data-i18n="configsSub">برای کپی هر کانفیگ یا دیدن QR آن، از دکمه‌های کنارش استفاده کنید.</p>
+      <div class="fmt-grid">
+        <button type="button" class="fmt-btn" data-fmt="clash"><span class="fmt-kicker">Clash</span><b>Clash Meta / Mihomo</b><small dir="ltr">flag=clash</small></button>
+        <button type="button" class="fmt-btn" data-fmt="singbox"><span class="fmt-kicker">Sing-box</span><b>Sing-box / Hiddify</b><small dir="ltr">flag=singbox</small></button>
+        <button type="button" class="fmt-btn" data-fmt="v2ray"><span class="fmt-kicker">V2Ray</span><b>V2Ray / Xray</b><small dir="ltr">flag=vjson</small></button>
+        <button type="button" class="fmt-btn" data-fmt="base64"><span class="fmt-kicker">Base64</span><b data-i18n="fmtBase64Name">Base64 / v2rayNG</b><small dir="ltr">base64</small></button>
+      </div>
       <div class="sub-link-card">
         <span class="sub-link-url" id="subLinkText" dir="ltr">__BK_SUB_URL__</span>
         <button type="button" class="cfg-act" id="copySubBtn2" aria-label="کپی لینک اشتراک" title="کپی لینک اشتراک"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H5.7A2.2 2.2 0 0 0 3.5 6.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.3"/></svg></button>
@@ -12337,10 +12738,15 @@ function bkRenderSubPortal(model) {
     '__BK_COUNT_TEXT__': esc(fa.count),
     '__BK_EXPIRY_PILL__': esc(fa.days),
     '__BK_STAT_DAYS__': esc(fa.days),
+    '__BK_STAT_REMAINING__': esc(fa.remaining || '—'),
+    '__BK_STAT_USED__': esc(fa.used || '—'),
     '__BK_STAT_QUOTA__': esc(fa.quota),
     '__BK_STAT_STATUS__': esc(fa.status),
     '__BK_STAT_CONFIGS__': esc(fa.count),
     '__BK_STAT_CREATED__': esc(fa.created),
+    '__BK_STAT_CREATED_CLASS__': fa.created === '—' ? 'empty' : '',
+    '__BK_STAT_LAST__': esc(fa.last || '—'),
+    '__BK_STAT_LAST_CLASS__': model.user.lastUsedAt ? '' : 'empty',
     '__BK_STAT_UPDATED__': esc(fa.updated),
     '__BK_STAT_UPDATED_CLASS__': model.user.updatedAt ? '' : 'empty',
     '__BK_STAT_UUID__': esc(fa.uuid),
@@ -12477,17 +12883,24 @@ function bkSubBuildModel(user, nodes, opts) {
   // BK_USER_STATS: real usage from the engine stats poller (BkUsers.getTraffic).
   const usageRaw = (typeof BkUsers !== 'undefined' && BkUsers && BkUsers.getTraffic) ? BkUsers.getTraffic(user) : { usedUpBytes: 0, usedDownBytes: 0, usedBytes: 0, lastUsedAt: null };
   const usage = { usedUpBytes: usageRaw.usedUpBytes || 0, usedDownBytes: usageRaw.usedDownBytes || 0, usedBytes: usageRaw.usedBytes || 0, lastUsedAt: usageRaw.lastUsedAt || null };
+  const usageInfo = bkSubUsageInfo(usage, quotaGB);
   const daysFa = (expiresAt && daysLeft !== null) ? (bkSubFmtNumFa(Math.max(1, daysLeft)) + ' روز') : 'نامحدود';
   const countFa = bkSubFmtNumFa(configs.length) + ' کانفیگ';
   const statusFa = status === 'active' ? 'فعال' : (status === 'expired' ? 'منقضی' : (status === 'disabled' ? 'غیرفعال' : 'نامشخص'));
   const updatedAt = user.updatedAt || null;
+  const remainingFa = usageInfo.unlimited ? 'نامحدود' : bkSubFmtBytes(usageInfo.remain);
+  const usedFa = bkSubFmtBytes(usageInfo.used);
+  const lastFa = usage.lastUsedAt ? bkSubFmtDateFa(usage.lastUsedAt) : '—';
   const fa = {
     status: statusFa,
     quota: quotaFa,
+    remaining: remainingFa,
+    used: usedFa,
     days: daysFa,
     count: countFa,
     created: bkSubFmtDateFa(user.createdAt),
     updated: updatedAt ? bkSubFmtDateFa(updatedAt) : '—',
+    last: lastFa,
     uuid: bkSubMaskUuid(user.uuid),
     protocols: protoSummaryFa
   };
@@ -12506,6 +12919,7 @@ function bkSubBuildModel(user, nodes, opts) {
       updatedAt: updatedAt || null,
       expiresAt: expiresAt || null,
       quotaGB: (quotaGB === undefined ? null : quotaGB),
+      quotaBytes: usageInfo.total,
       note: String(user.note || ''),
       usedUpBytes: usage.usedUpBytes,
       usedDownBytes: usage.usedDownBytes,
@@ -12513,7 +12927,13 @@ function bkSubBuildModel(user, nodes, opts) {
       lastUsedAt: usage.lastUsedAt
     },
     configs: configs.map((c) => ({ name: c.name, label: c.label, type: c.type, proto: c.proto, uri: c.uri })),
-    protocols: { list: protos, summaryFa: protoSummaryFa, summaryEn: protoSummaryEn }
+    protocols: { list: protos, summaryFa: protoSummaryFa, summaryEn: protoSummaryEn },
+    formats: {
+      clash: subUrl ? (subUrl.replace(/\/+$/, '') + '/clash') : '',
+      singbox: subUrl ? (subUrl.replace(/\/+$/, '') + '/sb/raw') : '',
+      v2ray: subUrl ? (subUrl.replace(/\/+$/, '') + '/raw') : '',
+      base64: subUrl || ''
+    }
   };
   return {
     brandRaw, brandUpper, channelUrl, subUrl, status,
@@ -13166,6 +13586,172 @@ var f=document.getElementById("bk-form");if(f)f.addEventListener("submit",functi
     cachedLocation = ip || 'Global';
     return cachedLocation;
   };
+
+  // ===== REZA SPACE — live VPN network endpoints (Location / Ping / Server / My IP) =====
+  const SPACE_GEO_TTL = 6 * 60 * 60 * 1000;
+  let spaceNetCache = { at: 0, geo: null };
+  let spaceNetPending = null;
+  const spaceWhoCache = new Map();
+  const spaceWithTimeout = (promise, ms) => Promise.race([
+    promise,
+    new Promise((resolve) => setTimeout(() => resolve(null), ms))
+  ]);
+  const spaceVpnEndpoint = () => {
+    let h = '';
+    try { h = normalizeHost(process.env.VPN_HOST || process.env.FORCE_HOST || '') || DEFAULT_VPN_HOST; } catch (_) { h = DEFAULT_VPN_HOST; }
+    const p = parseInt(process.env.VPN_PORT || process.env.LINK_PORT || '', 10);
+    return { host: h, port: (p > 0 && p <= 65535) ? p : DEFAULT_VPN_PORT };
+  };
+  const spaceCleanIp = (s) => {
+    let ip = String(s || '').split(',')[0].trim();
+    if (/^::ffff:/i.test(ip)) ip = ip.slice(7);
+    if (ip === '::1') ip = '127.0.0.1';
+    return ip;
+  };
+  const spaceIsPrivateIp = (ip) => {
+    const v = net.isIP(ip);
+    if (!v) return true;
+    if (v === 4) return /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(ip);
+    return /^(::1$|fc|fd|fe80|::)/i.test(ip);
+  };
+  const spaceGeoLookup = async (ip) => {
+    const q = (ip && !spaceIsPrivateIp(ip)) ? encodeURIComponent(ip) : '';
+    // 1) ipwho.is (HTTPS, no key)
+    try {
+      const r = await axios.get('https://ipwho.is/' + q, { timeout: 2200, headers: { 'User-Agent': 'RezaPanel/1.0' } });
+      const d = r.data;
+      if (d && d.success !== false && d.country) {
+        return {
+          ok: true, source: 'ipwho.is', ip: d.ip || ip || '', country: d.country || '', countryCode: d.country_code || '',
+          region: d.region || '', city: d.city || '', flag: (d.flag && d.flag.emoji) || '',
+          isp: (d.connection && (d.connection.isp || d.connection.org)) || '', org: (d.connection && d.connection.org) || '',
+          asn: (d.connection && d.connection.asn) ? ('AS' + d.connection.asn) : '', timezone: (d.timezone && d.timezone.id) || ''
+        };
+      }
+    } catch (_) {}
+    // 2) freeipapi.com (HTTPS, no key)
+    try {
+      const r = await axios.get('https://freeipapi.com/api/json' + (q ? '/' + q : ''), { timeout: 1800 });
+      const d = r.data;
+      if (d && d.countryName) {
+        return {
+          ok: true, source: 'freeipapi.com', ip: d.ipAddress || ip || '', country: d.countryName || '', countryCode: d.countryCode || '',
+          region: d.regionName || '', city: d.cityName || '', flag: '',
+          isp: d.asnOrganization || '', org: d.asnOrganization || '', asn: d.asn || '', timezone: (Array.isArray(d.timeZones) && d.timeZones[0]) || ''
+        };
+      }
+    } catch (_) {}
+    // 3) Cloudflare trace (country only)
+    try {
+      const r = await axios.get('https://1.1.1.1/cdn-cgi/trace', { timeout: 1200, responseType: 'text' });
+      const m = String(r.data || '').match(/loc=([^\r\n]+)/);
+      const ipm = String(r.data || '').match(/ip=([^\r\n]+)/);
+      if (m && m[1]) {
+        return { ok: true, source: '1.1.1.1', ip: (ipm && ipm[1]) || ip || '', country: m[1].trim(), countryCode: m[1].trim(), region: '', city: '', flag: '', isp: '', org: '', asn: '', timezone: '' };
+      }
+    } catch (_) {}
+    return null;
+  };
+  const spaceNetinfo = async (force) => {
+    const now = Date.now();
+    if (!force && spaceNetCache.geo && (now - spaceNetCache.at) < SPACE_GEO_TTL) return spaceNetCache.geo;
+    if (!spaceNetPending) {
+      spaceNetPending = spaceGeoLookup('').then((g) => {
+        spaceNetCache = { at: Date.now(), geo: g };
+        return g;
+      }).catch(() => null).then((g) => { spaceNetPending = null; return g; });
+    }
+    try { return await spaceNetPending; } catch (_) { return null; }
+  };
+  // Tiny unauthenticated latency probe: no session/file reads, just a timestamp.
+  app.get(`/${panelPath}/api/space/ping`, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.json({ ok: true, ts: Date.now() });
+  });
+  app.get(`/${panelPath}/api/space/netinfo`, authMiddleware, async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const ep = spaceVpnEndpoint();
+    const force = String(req.query.refresh || '') === '1';
+    let geo = null;
+    try { geo = await spaceWithTimeout(spaceNetinfo(force), 3200); } catch (_) { geo = null; }
+    const gOk = !!(geo && geo.ok);
+    let mem = {}, load = [], cpus = [];
+    try { mem = process.memoryUsage(); } catch (_) {}
+    try { load = os.loadavg(); } catch (_) {}
+    try { cpus = os.cpus() || []; } catch (_) {}
+    let panelVersion = '1.0.0';
+    try { panelVersion = require('./package.json').version || panelVersion; } catch (_) {}
+    let sysTotal = 0, sysFree = 0;
+    try { sysTotal = os.totalmem(); sysFree = os.freemem(); } catch (_) {}
+    const sys = {
+      uptime: Math.round(process.uptime()),
+      nodeVersion: process.version || '',
+      platform: process.platform || '',
+      arch: process.arch || '',
+      hostname: (() => { try { return os.hostname() || ''; } catch (_) { return ''; } })(),
+      pid: process.pid,
+      mem: {
+        rss: mem.rss || 0, heapUsed: mem.heapUsed || 0, heapTotal: mem.heapTotal || 0,
+        systemTotal: sysTotal, systemFree: sysFree
+      },
+      loadavg: Array.isArray(load) ? load.map((v) => Math.round(Number(v) * 100) / 100) : [],
+      cores: cpus.length,
+      cpuModel: (cpus[0] && cpus[0].model) ? String(cpus[0].model).trim() : '',
+      panelVersion
+    };
+    res.json({
+      ok: true,
+      vpnHost: ep.host,
+      vpnPort: ep.port,
+      serverIp: gOk ? (geo.ip || ep.host) : ep.host,
+      geoOk: gOk,
+      ip: gOk ? (geo.ip || ep.host) : ep.host,
+      country: gOk ? geo.country : 'Unavailable',
+      countryCode: gOk ? geo.countryCode : '',
+      region: gOk ? geo.region : '',
+      city: gOk ? geo.city : '',
+      flag: gOk ? geo.flag : '',
+      isp: gOk ? geo.isp : '',
+      org: gOk ? geo.org : '',
+      asn: gOk ? geo.asn : '',
+      timezone: gOk ? geo.timezone : '',
+      source: gOk ? geo.source : 'fallback',
+      cachedAt: spaceNetCache.at || 0,
+      sys
+    });
+  });
+  app.get(`/${panelPath}/api/space/whoami`, authMiddleware, async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const ep = spaceVpnEndpoint();
+    const xff = String(req.headers['x-forwarded-for'] || '').trim();
+    const ip = spaceCleanIp(xff || req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || '');
+    const isLocal = spaceIsPrivateIp(ip);
+    let geo = null;
+    if (!isLocal) {
+      const c = spaceWhoCache.get(ip);
+      if (c && (Date.now() - c.at) < SPACE_GEO_TTL) geo = c.geo;
+      else {
+        try { geo = await spaceWithTimeout(spaceGeoLookup(ip), 2800); } catch (_) { geo = null; }
+        try {
+          if (spaceWhoCache.size > 60) { const first = spaceWhoCache.keys().next().value; spaceWhoCache.delete(first); }
+          spaceWhoCache.set(ip, { at: Date.now(), geo });
+        } catch (_) {}
+      }
+    }
+    let netIp = '';
+    try {
+      const g = spaceNetCache.geo || (await spaceWithTimeout(spaceNetinfo(false), 3200));
+      netIp = (g && g.ok && g.ip) ? g.ip : '';
+    } catch (_) {}
+    const matchesServer = !!(ip && (ip === ep.host || (netIp && ip === netIp)));
+    res.json({
+      ok: true, ip: ip || 'unknown', isLocal, behindProxy: !!xff,
+      proto: bkIsHttps(req) ? 'https' : 'http',
+      vpnHost: ep.host, serverIp: netIp || ep.host, matchesServer,
+      geo: (geo && geo.ok) ? { country: geo.country, countryCode: geo.countryCode, region: geo.region, city: geo.city, isp: geo.isp, org: geo.org, asn: geo.asn, flag: geo.flag, timezone: geo.timezone, source: geo.source } : null
+    });
+  });
 
   // Health endpoint
   app.get('/health', authMiddleware, async (req, res) => {
