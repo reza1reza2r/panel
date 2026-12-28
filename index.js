@@ -1513,6 +1513,42 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-modal-actions { display: flex; gap: 8px; margin-top: 14px; }
 .rzs-modal-actions .rzs-btn { flex: 1 1 0; }
 
+/* ---------- MANUAL COPY OVERLAY (when the browser blocks clipboard access) ---------- */
+.rzs-copyrep {
+  position: absolute; inset: 0; z-index: 75; display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+  background: rgba(1, 4, 9, .64); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity .24s ease;
+}
+.rzs-copyrep.open { opacity: 1; pointer-events: auto; }
+.rzs-copyrep-card {
+  width: min(350px, 92vw); padding: 18px 18px 16px; border-radius: 16px;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(120, 190, 255, .12), transparent 58%),
+    linear-gradient(180deg, rgba(9, 18, 34, .94), rgba(4, 9, 18, .97));
+  border: 1px solid rgba(160, 220, 255, .26);
+  box-shadow: 0 40px 90px -34px rgba(0, 0, 0, .92), 0 0 60px -28px var(--rzs-glow), inset 0 1px 0 rgba(255, 255, 255, .09);
+  transform: translateY(10px) scale(.97); transition: transform .32s cubic-bezier(.2, 1.2, .3, 1);
+}
+.rzs-copyrep.open .rzs-copyrep-card { transform: none; }
+.rzs-copyrep-card h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; letter-spacing: -.015em; }
+.rzs-copyrep-card p { margin: 0 0 12px; font-size: 10.5px; color: var(--rzs-mut); line-height: 1.45; }
+.rzs-copyrep-text {
+  display: block; width: 100%; min-height: 64px; max-height: 168px; padding: 10px 11px; margin: 0;
+  border-radius: 10px; border: 1px solid rgba(170, 220, 255, .22);
+  background: rgba(4, 10, 20, .72); color: #eef8ff;
+  font-family: var(--rzs-mono); font-size: 16px; line-height: 1.4; letter-spacing: .01em;
+  direction: ltr; text-align: left; resize: none; outline: none; box-sizing: border-box;
+  -webkit-appearance: none; appearance: none; color-scheme: dark;
+  word-break: break-all; white-space: pre-wrap; overflow: auto;
+  user-select: text; -webkit-user-select: text;
+}
+.rzs-copyrep-text:focus { border-color: rgba(180, 232, 255, .6); box-shadow: 0 0 0 1px rgba(56, 168, 255, .28), 0 0 22px -10px var(--rzs-glow); }
+.rzs-copyrep .rzs-modal-actions { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .rzs-copyrep, .rzs-copyrep-card { transition-duration: .01ms !important; }
+}
+
 /* ---------- TOAST ---------- */
 .rzs-toast {
   position: absolute; left: 50%; bottom: 24px; z-index: 80;
@@ -3134,23 +3170,137 @@ const RZ_SPACE_JS = `(function () {
     clearTimeout(UI.toastTimer);
     UI.toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
   }
-  function copyText(text, accent) {
-    if (!text) return;
-    function done() { toast('Copied to clipboard', accent || 'Copied'); }
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
-        return;
-      }
-    } catch (e) {}
-    fallbackCopy(text, done);
-  }
-  function fallbackCopy(text, done) {
+  /* ----- clipboard : reliable on HTTP + HTTPS, Android + iOS ----- */
+  var COPY_UI = { el: null, input: null, title: null, text: '', label: '' };
+  function copyViaTextarea(text) {
+    var ok = false, prev = null;
+    try { prev = document.activeElement; } catch (e) {}
     var ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.focus(); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); }
-    document.body.removeChild(ta);
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.setAttribute('tabindex', '-1');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;margin:0;border:0;outline:0;box-shadow:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px;line-height:1;opacity:0.01;';
+    document.body.appendChild(ta);
+    try {
+      try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+      try { ta.select(); ta.setSelectionRange(0, text.length); } catch (e) { ta.select(); }
+      ok = document.execCommand('copy') === true;
+    } catch (e) { ok = false; }
+    try { if (ta.parentNode) ta.parentNode.removeChild(ta); } catch (e) {}
+    try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    return ok;
+  }
+  function copyViaEditable(text) {
+    var ok = false, prev = null;
+    try { prev = document.activeElement; } catch (e) {}
+    var div = document.createElement('div');
+    div.setAttribute('aria-hidden', 'true');
+    div.contentEditable = 'true';
+    div.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;margin:0;border:0;outline:0;overflow:hidden;opacity:0.01;font-size:16px;line-height:1;white-space:pre;user-select:text;-webkit-user-select:text;';
+    div.textContent = text;
+    document.body.appendChild(div);
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(div);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try { div.focus({ preventScroll: true }); } catch (e) {}
+      ok = document.execCommand('copy') === true;
+    } catch (e) { ok = false; }
+    try { var s2 = window.getSelection(); if (s2) s2.removeAllRanges(); } catch (e) {}
+    try { if (div.parentNode) div.parentNode.removeChild(div); } catch (e) {}
+    try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    return ok;
+  }
+  function execCommandCopy(text) {
+    if (copyViaTextarea(text)) return true;
+    if (/iP(hone|ad|od)/.test(String(navigator.userAgent || ''))) return copyViaEditable(text);
+    return false;
+  }
+  function tryCopy(text, cb) {
+    var secure = false;
+    try { secure = !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText); } catch (e) {}
+    if (secure) {
+      try {
+        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(execCommandCopy(text)); });
+        return;
+      } catch (e) {}
+    }
+    cb(execCommandCopy(text));
+  }
+  function copyText(text, accent) {
+    text = String(text == null ? '' : text).trim();
+    if (!text) { toast('No link to copy', accent || 'Copy'); return; }
+    tryCopy(text, function (ok) {
+      if (ok) toast('Copied to clipboard', accent || 'Copied');
+      else openManualCopy(text, accent);
+    });
+  }
+  function ensureManualCopy() {
+    if (COPY_UI.el && document.body.contains(COPY_UI.el)) return COPY_UI.el;
+    var host = $('rzs-root') || document.body;
+    var el = document.createElement('div');
+    el.id = 'rzs-copyrep';
+    el.className = 'rzs-copyrep';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<div class="rzs-copyrep-card">' +
+        '<div class="rzs-modal-head"><span class="rzs-modal-ic">' + IC.copy + '</span><h3 id="rzs-copyrep-title">Copy manually</h3></div>' +
+        '<p id="rzs-copyrep-note">Your browser blocked automatic copying. Tap Copy, or long-press the selected link and choose Copy.</p>' +
+        '<textarea id="rzs-copyrep-text" class="rzs-copyrep-text" readonly rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" dir="ltr"></textarea>' +
+        '<div class="rzs-modal-actions">' +
+          '<button type="button" class="rzs-btn primary" id="rzs-copyrep-copy">' + IC.copy + 'Copy</button>' +
+          '<button type="button" class="rzs-btn" id="rzs-copyrep-close">' + IC.close + 'Close</button>' +
+        '</div>' +
+      '</div>';
+    host.appendChild(el);
+    COPY_UI.el = el;
+    COPY_UI.input = $('rzs-copyrep-text');
+    COPY_UI.title = $('rzs-copyrep-title');
+    el.addEventListener('click', function (ev) { if (ev.target === el) closeManualCopy(); });
+    $('rzs-copyrep-close').addEventListener('click', closeManualCopy);
+    $('rzs-copyrep-copy').addEventListener('click', function () {
+      var val = COPY_UI.text, label = COPY_UI.label || 'Copied';
+      if (!val) return;
+      tryCopy(val, function (ok) {
+        if (ok) { toast('Copied to clipboard', label); closeManualCopy(); }
+        else { selectManualCopy(); toast('Still blocked — long-press the selected link', 'Manual'); }
+      });
+    });
+    COPY_UI.input.addEventListener('focus', function () { try { COPY_UI.input.select(); } catch (e) {} });
+    COPY_UI.input.addEventListener('click', function () { try { COPY_UI.input.select(); } catch (e) {} });
+    return el;
+  }
+  function selectManualCopy() {
+    var inp = COPY_UI.input;
+    if (!inp) return;
+    try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} }
+    try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
+  }
+  function openManualCopy(text, accent) {
+    var el = ensureManualCopy();
+    COPY_UI.text = text;
+    COPY_UI.label = accent || 'Copied';
+    if (COPY_UI.title) COPY_UI.title.textContent = accent ? (String(accent) + ' · manual copy') : 'Copy manually';
+    if (COPY_UI.input) {
+      COPY_UI.input.value = text;
+      try { COPY_UI.input.rows = Math.min(6, Math.max(2, Math.ceil(text.length / 40))); } catch (e) {}
+    }
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+    selectManualCopy();
+    setTimeout(selectManualCopy, 60);
+  }
+  function closeManualCopy() {
+    var el = COPY_UI.el;
+    if (!el) return;
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+    COPY_UI.text = '';
   }
   function makeQrTo(canvas, text) {
     try {
@@ -3241,7 +3391,7 @@ const RZ_SPACE_JS = `(function () {
     PinSys.el = $('rzs-pins');
     $('rzs-qr-close').addEventListener('click', closeQr);
     $('rzs-modal').addEventListener('click', function (ev) { if (ev.target && ev.target.id === 'rzs-modal') closeQr(); });
-    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeQr(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeQr(); closeManualCopy(); } });
     return el;
   }
 
@@ -11138,6 +11288,8 @@ const BK_SUB_APP_JS = `(function () {
       configCopied: 'کانفیگ کپی شد',
       uuidCopied: 'UUID کپی شد',
       copyFail: 'کپی نشد؛ به‌صورت دستی انتخاب کن',
+      copyManualTitle: 'کپی دستی',
+      copyManualNote: 'مرورگر کپی خودکار را مسدود کرد. دکمهٔ کپی را بزن یا متن انتخاب‌شده را نگه دار و «کپی» را انتخاب کن.',
       qrFail: 'ساخت QR ممکن نشد',
       ariaTheme: 'تغییر تم',
       ariaLang: 'تغییر زبان'
@@ -11195,6 +11347,8 @@ const BK_SUB_APP_JS = `(function () {
       configCopied: 'Config copied',
       uuidCopied: 'UUID copied',
       copyFail: 'Copy failed; select it manually',
+      copyManualTitle: 'Copy manually',
+      copyManualNote: 'Your browser blocked automatic copying. Tap Copy, or long-press the selected link and choose Copy.',
       qrFail: 'Could not generate QR',
       ariaTheme: 'Toggle theme',
       ariaLang: 'Toggle language'
@@ -11403,22 +11557,95 @@ const BK_SUB_APP_JS = `(function () {
     state.toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2100);
   }
 
-  function copyText(text, okMsg) {
-    if (!text) return;
-    function done() { showToast(okMsg || T('copyDone')); }
-    function fallback() {
+  var copyBox = null;
+  function execCopyText(text) {
+    var ok = false, prev = null;
+    try { prev = document.activeElement; } catch (e) {}
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.setAttribute('tabindex', '-1');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;margin:0;border:0;outline:0;box-shadow:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px;line-height:1;opacity:0.01;';
+    document.body.appendChild(ta);
+    try {
+      try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+      try { ta.select(); ta.setSelectionRange(0, text.length); } catch (e) { ta.select(); }
+      ok = document.execCommand('copy') === true;
+    } catch (e) { ok = false; }
+    try { if (ta.parentNode) ta.parentNode.removeChild(ta); } catch (e) {}
+    try { if (prev && prev.focus && prev !== document.body) prev.focus({ preventScroll: true }); } catch (e) {}
+    return ok;
+  }
+  function tryCopyText(text, cb) {
+    var secure = false;
+    try { secure = !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText); } catch (e) {}
+    if (secure) {
       try {
-        var ta = document.createElement('textarea');
-        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) done(); else showToast(T('copyFail'));
-      } catch (e) { showToast(T('copyFail')); }
+        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(execCopyText(text)); });
+        return;
+      } catch (e) {}
     }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else { fallback(); }
+    cb(execCopyText(text));
+  }
+  function closeCopyBox() {
+    if (!copyBox) return;
+    if (copyBox.parentNode) copyBox.parentNode.removeChild(copyBox);
+    copyBox = null;
+  }
+  function openCopyBox(text, okMsg) {
+    closeCopyBox();
+    var box = document.createElement('div');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,16,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);';
+    var card = document.createElement('div');
+    card.style.cssText = 'width:min(360px,92vw);box-sizing:border-box;padding:18px;border-radius:16px;background:#0b1526;border:1px solid rgba(140,220,255,.28);box-shadow:0 24px 70px -20px rgba(0,0,0,.9);color:#eef8ff;font-family:inherit;direction:' + (html.getAttribute('dir') || 'rtl') + ';';
+    var tt = document.createElement('b');
+    tt.style.cssText = 'display:block;font-size:14px;margin-bottom:6px;';
+    tt.textContent = T('copyManualTitle');
+    var note = document.createElement('p');
+    note.style.cssText = 'margin:0 0 10px;font-size:12px;line-height:1.5;color:rgba(200,228,250,.72);';
+    note.textContent = T('copyManualNote');
+    var ta = document.createElement('textarea');
+    ta.readOnly = true;
+    ta.value = text;
+    ta.setAttribute('dir', 'ltr');
+    ta.setAttribute('aria-label', T('copyManualTitle'));
+    ta.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:74px;max-height:180px;padding:10px;border-radius:10px;border:1px solid rgba(140,220,255,.25);background:#050c18;color:#eef8ff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.4;resize:none;outline:none;direction:ltr;text-align:left;word-break:break-all;user-select:text;-webkit-user-select:text;';
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;margin-top:12px;';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = T('copy');
+    btn.style.cssText = 'flex:1;height:38px;border-radius:999px;border:1px solid rgba(150,225,255,.5);background:linear-gradient(180deg,rgba(52,158,240,.45),rgba(20,88,176,.4));color:#f4fcff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;';
+    var cls = document.createElement('button');
+    cls.type = 'button';
+    cls.textContent = T('close');
+    cls.style.cssText = 'flex:1;height:38px;border-radius:999px;border:1px solid rgba(190,226,255,.3);background:rgba(12,26,46,.6);color:#eaf7ff;font-size:13px;cursor:pointer;font-family:inherit;';
+    row.appendChild(btn); row.appendChild(cls);
+    card.appendChild(tt); card.appendChild(note); card.appendChild(ta); card.appendChild(row);
+    box.appendChild(card);
+    box.addEventListener('click', function (ev) { if (ev.target === box) closeCopyBox(); });
+    cls.addEventListener('click', closeCopyBox);
+    btn.addEventListener('click', function () {
+      tryCopyText(text, function (ok) {
+        if (ok) { showToast(okMsg || T('copyDone')); closeCopyBox(); }
+        else { try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {} showToast(T('copyFail')); }
+      });
+    });
+    document.body.appendChild(box);
+    copyBox = box;
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {}
+    setTimeout(function () { try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {} }, 60);
+  }
+  function copyText(text, okMsg) {
+    text = String(text == null ? '' : text).trim();
+    if (!text) { showToast(T('copyFail')); return; }
+    tryCopyText(text, function (ok) {
+      if (ok) showToast(okMsg || T('copyDone'));
+      else openCopyBox(text, okMsg);
+    });
   }
 
   function drawQr(text) {
@@ -11516,7 +11743,7 @@ const BK_SUB_APP_JS = `(function () {
     var qbk = $('qrBackdrop'); if (qbk) qbk.addEventListener('click', closeQr);
     var qcp = $('qrCopyBtn'); if (qcp) qcp.addEventListener('click', function () { if (state.qrText) copyText(state.qrText, state.qrCopyMsg || T('copyDone')); });
     document.addEventListener('keydown', function (e) {
-      if ((e.key === 'Escape' || e.keyCode === 27)) { var m = $('qrModal'); if (m && !m.hidden) closeQr(); }
+      if ((e.key === 'Escape' || e.keyCode === 27)) { var m = $('qrModal'); if (m && !m.hidden) closeQr(); closeCopyBox(); }
     });
 
     applyTheme(state.theme, false);
