@@ -4952,8 +4952,15 @@ const RZ_SPACE_JS = `(function () {
       h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-ft-gb', 'حجم تست (گیگ)', ft.quotaGB, 'number') + '</div><div>' + bField('rzs-bot-ft-days', 'مدت تست (روز)', ft.days, 'number') + '</div></div>';
       h += '<div class="rzs-bot-sec">سرویس دلخواه</div>';
       h += bCheck('rzs-bot-cp-en', cp.enabled !== false, 'سرویس دلخواه فعال باشد');
-      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-cp-ppg', 'قیمت هر گیگ (تومان)', cp.pricePerGB, 'number') + '</div><div>' + bField('rzs-bot-cp-days', 'مدت پیش‌فرض (روز)', cp.days, 'number') + '</div></div>';
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-cp-ppg', 'قیمت هر گیگ (تومان)', cp.pricePerGB, 'number') + '</div><div>' + bField('rzs-bot-cp-pd', 'هزینه هر روز اضافه (تومان)', cp.pricePerDay, 'number') + '</div></div>';
       h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-cp-min', 'حداقل گیگ', cp.minGB, 'number') + '</div><div>' + bField('rzs-bot-cp-max', 'حداکثر گیگ', cp.maxGB, 'number') + '</div></div>';
+      h += '<div class="rzs-bot-grid3"><div>' + bField('rzs-bot-cp-mind', 'حداقل روز', cp.minDays, 'number') + '</div><div>' + bField('rzs-bot-cp-maxd', 'حداکثر روز', cp.maxDays, 'number') + '</div><div>' + bField('rzs-bot-cp-days', 'پیش‌فرض روز', cp.defaultDays != null ? cp.defaultDays : cp.days, 'number') + '</div></div>';
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-cp-bulk-min', 'آستانه تخفیف عمده (گیگ — پیش‌فرض 100)', cp.bulkDiscountMinGB != null ? cp.bulkDiscountMinGB : 100, 'number') + '</div><div>' + bField('rzs-bot-cp-bulk-pct', 'درصد تخفیف خرید عمده (٪ — پیش‌فرض 15)', cp.bulkDiscountPercent != null ? cp.bulkDiscountPercent : 15, 'number') + '</div></div>';
+      h += '<div class="rzs-bot-muted">تخفیف عمده وقتی اعمال می‌شود که حجم خریداری‌شده بیشتر از آستانه باشد (مثلاً ۱۰۱ گیگ به بالا). درصد بین ۰ تا ۹۰ است (۰ = بدون تخفیف).</div>';
+      h += '<div class="rzs-bot-sec">آدرس لینک اشتراک</div>';
+      var effOrigin = c.effectiveOrigin || c.subBaseUrl || '';
+      h += bField('rzs-bot-subbase', 'آدرس پایه لینک اشتراک (اختیاری)', c.subBaseUrl || '', 'url', effOrigin || 'http://...');
+      h += '<div class="rzs-bot-muted">آدرس مؤثر فعلی: <span dir="ltr" style="font-family:monospace">' + esc(effOrigin) + '</span><br>اگر دامنه یا کلودفلر جلوی سرور گذاشتید، آدرس پایه را اینجا وارد کنید؛ خالی بگذارید تا خودکار با پورت ساخته شود.</div>';
       h += '<div class="rzs-bot-sec">گردونه شانس و معرفی دوستان</div>';
       h += bCheck('rzs-bot-wh-en', wh.enabled !== false, 'گردونه شانس فعال باشد');
       h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-wh-cd', 'فاصله هر چرخش (ساعت)', wh.cooldownHours, 'number') + '</div><div>' + bField('rzs-bot-rf-bonus', 'پاداش معرفی (تومان)', rf.bonusToman, 'number') + '</div></div>';
@@ -5167,7 +5174,8 @@ const RZ_SPACE_JS = `(function () {
         channelUrl: v('rzs-bot-churl'),
         notifyLogin: ck('rzs-bot-notify'),
         freeTest: { enabled: ck('rzs-bot-ft-en'), quotaGB: n('rzs-bot-ft-gb'), days: n('rzs-bot-ft-days') },
-        customPlan: { enabled: ck('rzs-bot-cp-en'), pricePerGB: n('rzs-bot-cp-ppg'), minGB: n('rzs-bot-cp-min'), maxGB: n('rzs-bot-cp-max'), days: n('rzs-bot-cp-days') },
+        customPlan: { enabled: ck('rzs-bot-cp-en'), pricePerGB: n('rzs-bot-cp-ppg'), minGB: n('rzs-bot-cp-min'), maxGB: n('rzs-bot-cp-max'), days: n('rzs-bot-cp-days'), defaultDays: n('rzs-bot-cp-days'), minDays: n('rzs-bot-cp-mind'), maxDays: n('rzs-bot-cp-maxd'), pricePerDay: n('rzs-bot-cp-pd'), bulkDiscountMinGB: n('rzs-bot-cp-bulk-min'), bulkDiscountPercent: n('rzs-bot-cp-bulk-pct') },
+        subBaseUrl: v('rzs-bot-subbase'),
         wheel: { enabled: ck('rzs-bot-wh-en'), cooldownHours: n('rzs-bot-wh-cd') },
         referral: { enabled: ck('rzs-bot-rf-en'), bonusToman: n('rzs-bot-rf-bonus') }
       };
@@ -8781,6 +8789,129 @@ function normalizeHost(v) {
 }
 function isIpLiteral(h) {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(':') || h.startsWith('[');
+}
+// ===== BK_SUB_ORIGIN_FIX: public origin helpers (never drop a non-default port) =====
+/** True for localhost/private/link-local host names that must never become a public subscription origin. */
+function bkIsLocalHostName(host) {
+  const s = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
+  if (!s) return true;
+  if (s === 'localhost' || s.endsWith('.localhost') || s === '0.0.0.0' || s === '::1' || s === '::') return true;
+  if (/^(127\.|10\.|192\.168\.|169\.254\.)/.test(s)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(s)) return true;
+  if (s.endsWith('.local') || s.endsWith('.internal')) return true;
+  return false;
+}
+/** Parse a Host header ("88.211.218.115", "88.211.218.115:28428", "[::1]:80", "example.com:443") -> { host, port } or null. */
+function bkParseHostHeader(raw) {
+  let h = String(raw || '').trim().toLowerCase();
+  if (!h || h.length > 255 || /[\s\/\\@?#]/.test(h)) return null;
+  let port = null;
+  if (h.startsWith('[')) {
+    const j = h.indexOf(']');
+    if (j < 0) return null;
+    const hostPart = h.slice(0, j + 1);
+    const rest = h.slice(j + 1);
+    if (rest) { const m = /^:(\d{1,5})$/.exec(rest); if (!m) return null; port = Number(m[1]); }
+    if (!/^\[[0-9a-f:]+\]$/.test(hostPart)) return null;
+    h = hostPart;
+  } else {
+    const m = /^([^:]+)(?::(\d{1,5}))?$/.exec(h);
+    if (!m) return null;
+    h = m[1];
+    if (m[2] !== undefined) port = Number(m[2]);
+    const isV4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(h) && h.split('.').every((x) => Number(x) <= 255);
+    const isDns = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(h);
+    if (!isV4 && !isDns) return null;
+  }
+  if (port !== null && (!isFinite(port) || port < 1 || port > 65535)) return null;
+  return { host: h, port };
+}
+/** Build "http(s)://host[:port]" and omit only the scheme's default port (80/443). */
+function bkFormatOrigin(proto, host, port) {
+  const p = String(proto || '').toLowerCase() === 'https' ? 'https' : 'http';
+  const h = String(host || '').trim().toLowerCase();
+  const n = Number(port) || 0;
+  const def = p === 'https' ? 443 : 80;
+  if (!h) return '';
+  return p + '://' + h + (n && n !== def ? ':' + n : '');
+}
+/**
+ * Compute a safe public origin from a request Host header.
+ * opts: { proto, publicPort, vpnPort, envPort, resolvedHost, knownHosts }
+ * - Bare IPv4 Host headers (the bug: "88.211.218.115" without ":28428") get the authoritative
+ *   panel/VPN port appended whenever it is not 80/443.
+ * - localhost / private / spoofed hosts are ignored (return '').
+ */
+function bkComputePublicOrigin(rawHost, opts) {
+  opts = opts || {};
+  const parsed = bkParseHostHeader(rawHost);
+  if (!parsed || bkIsLocalHostName(parsed.host)) return '';
+  const proto = String(opts.proto || '').toLowerCase() === 'https' ? 'https' : 'http';
+  const def = proto === 'https' ? 443 : 80;
+  let authPort = 0;
+  for (const c of [opts.publicPort, opts.envPort, opts.vpnPort]) { const n = Number(c); if (isFinite(n) && n > 0 && n <= 65535) { authPort = n; break; } }
+  if (!authPort) authPort = def;
+  const resolved = String(opts.resolvedHost || '').trim().toLowerCase();
+  const resolvedIsV4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(resolved);
+  const known = (Array.isArray(opts.knownHosts) ? opts.knownHosts : []).map((x) => String(x || '').trim().toLowerCase()).filter(Boolean);
+  const isV4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(parsed.host);
+  if (isV4) {
+    // Ignore unrelated public IP hosts once the server's own IP is known.
+    if (resolvedIsV4 && parsed.host !== resolved && !known.includes(parsed.host)) return '';
+    let port = parsed.port || authPort;
+    // The server's own IP always uses the authoritative port (scanners often send wrong/missing ones).
+    if (parsed.host === resolved || known.includes(parsed.host)) port = authPort;
+    return bkFormatOrigin(proto, parsed.host, port === def ? 0 : port);
+  }
+  // Domain host: accept when the server is not IP-addressed, or the domain is explicitly known.
+  if (resolvedIsV4 && !known.includes(parsed.host)) return '';
+  if (resolved && !resolvedIsV4 && known.length && !known.includes(parsed.host) && parsed.host !== resolved) return '';
+  const port = parsed.port || def;
+  return bkFormatOrigin(proto, parsed.host, port === def ? 0 : port);
+}
+// ===== BK_CUSTOM_PLAN_V2: customizable days + bulk (>100GB) discount =====
+function bkNormalizeCustomPlan(src) {
+  const cp = Object.assign({}, src || {});
+  cp.enabled = cp.enabled !== false;
+  cp.pricePerGB = Math.max(0, Math.round(Number(cp.pricePerGB) || 0));
+  const minGB = Number(cp.minGB); cp.minGB = isFinite(minGB) && minGB >= 0 ? minGB : 1;
+  const maxGB = Number(cp.maxGB); cp.maxGB = isFinite(maxGB) && maxGB >= cp.minGB ? maxGB : Math.max(cp.minGB, 200);
+  const dRaw = cp.defaultDays != null && cp.defaultDays !== '' ? Number(cp.defaultDays) : Number(cp.days);
+  cp.defaultDays = Math.max(1, Math.round(isFinite(dRaw) && dRaw > 0 ? dRaw : 30));
+  const minD = Number(cp.minDays); cp.minDays = Math.max(1, Math.round(isFinite(minD) && minD > 0 ? minD : 1));
+  const maxD = Number(cp.maxDays); cp.maxDays = Math.max(cp.minDays, Math.round(isFinite(maxD) && maxD > 0 ? maxD : 365));
+  if (cp.defaultDays < cp.minDays) cp.defaultDays = cp.minDays;
+  if (cp.defaultDays > cp.maxDays) cp.defaultDays = cp.maxDays;
+  cp.days = cp.defaultDays;
+  cp.pricePerDay = Math.max(0, Math.round(Number(cp.pricePerDay) || 0));
+  const thr = Number(cp.bulkDiscountMinGB); cp.bulkDiscountMinGB = Math.max(0, Math.round(isFinite(thr) && cp.bulkDiscountMinGB !== '' && cp.bulkDiscountMinGB != null ? thr : 100));
+  const pct = Number(cp.bulkDiscountPercent); cp.bulkDiscountPercent = Math.round(Math.min(90, Math.max(0, isFinite(pct) && cp.bulkDiscountPercent !== '' && cp.bulkDiscountPercent != null ? pct : 15)));
+  return cp;
+}
+/** Price breakdown for a custom (GB + days) order. Bulk discount applies strictly above bulkDiscountMinGB. */
+function calcCustomPlanPrice(cp, gb, days) {
+  cp = cp || {};
+  const basePricePerGB = Math.max(0, Number(cp.pricePerGB) || 0);
+  const g = Math.max(0, Number(gb) || 0);
+  const d = Math.max(1, Math.round(Number(days) || 0) || 30);
+  const thresholdRaw = cp.bulkDiscountMinGB != null && cp.bulkDiscountMinGB !== '' ? Number(cp.bulkDiscountMinGB) : 100;
+  const threshold = isFinite(thresholdRaw) ? thresholdRaw : 100;
+  const pctRaw = cp.bulkDiscountPercent != null && cp.bulkDiscountPercent !== '' ? Number(cp.bulkDiscountPercent) : 15;
+  const configuredPercent = Math.round(Math.min(90, Math.max(0, isFinite(pctRaw) ? pctRaw : 15)));
+  const discountApplied = configuredPercent > 0 && g > threshold;
+  const discountPercent = discountApplied ? configuredPercent : 0;
+  const effectivePricePerGB = Math.round(basePricePerGB * (1 - discountPercent / 100) * 100) / 100;
+  const gbSubtotal = Math.round(g * effectivePricePerGB);
+  const fullSubtotal = Math.round(g * basePricePerGB);
+  const defaultDays = Math.max(1, Math.round(Number(cp.defaultDays != null && cp.defaultDays !== '' ? cp.defaultDays : (cp.days != null ? cp.days : 30)) || 30));
+  const pricePerDay = Math.max(0, Number(cp.pricePerDay) || 0);
+  const extraDays = Math.max(0, d - defaultDays);
+  const daysSubtotal = Math.round(extraDays * pricePerDay);
+  const savings = Math.max(0, fullSubtotal - gbSubtotal);
+  return {
+    gb: g, days: d, basePricePerGB, effectivePricePerGB, discountPercent, discountApplied,
+    gbSubtotal, daysSubtotal, total: gbSubtotal + daysSubtotal, savings
+  };
 }
 // BK_PROTOCOLS_APPLIED: every path / gRPC service routed on the single public port
 const BK_P = '/@Reza_s86--';
@@ -13981,27 +14112,60 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
   };
 
   // ===== BK_BOT: Reza Panel Telegram Shop Bot (dynamic controller; configured from the Web Panel or BOT_TOKEN env) =====
+  // ===== BK_SUB_ORIGIN_FIX: public origin for the shop bot (never drops :28428) =====
   let bkLastPublicOrigin = '';
+  const bkAuthoritativePort = () => {
+    for (const c of [config.publicPort, process.env.PORT, process.env.VPN_PORT, process.env.SERVER_PORT]) {
+      const n = Number(c);
+      if (isFinite(n) && n > 0 && n <= 65535) return n;
+    }
+    return 80;
+  };
+  const bkKnownPublicHosts = () => {
+    const arr = [];
+    if (config.domain) arr.push(config.domain);
+    if (config.forceHost) arr.push(config.forceHost);
+    try { if (stateManager && stateManager.state && stateManager.state.publicHost) arr.push(stateManager.state.publicHost); } catch (_) {}
+    return arr;
+  };
+  const bkResolvedHostNow = () => {
+    try { if (typeof resolvedHostGetter === 'function' && resolvedHostGetter()) return String(resolvedHostGetter()); } catch (_) {}
+    return '';
+  };
   app.use((req, res, next) => {
     try {
-      const host = String(req.headers.host || '').trim();
-      if (host) {
-        const proto = (req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') ? 'https' : 'http';
-        bkLastPublicOrigin = proto + '://' + host;
-      }
+      const rawHost = String(req.headers.host || '').trim();
+      const proto = (req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') ? 'https' : 'http';
+      const cand = bkComputePublicOrigin(rawHost, {
+        proto, publicPort: config.publicPort, vpnPort: process.env.VPN_PORT, envPort: process.env.PORT,
+        resolvedHost: bkResolvedHostNow(), knownHosts: bkKnownPublicHosts()
+      });
+      if (cand) bkLastPublicOrigin = cand;
     } catch (_) {}
     next();
   });
   const bkBotOrigin = () => {
     if (config.publicBaseUrl) return String(config.publicBaseUrl).replace(/\/+$/, '');
     if (config.subBase) return String(config.subBase).replace(/\/+$/, '');
-    if (bkLastPublicOrigin) return bkLastPublicOrigin;
-    let host = '127.0.0.1';
-    try { if (typeof resolvedHostGetter === 'function' && resolvedHostGetter()) host = String(resolvedHostGetter()); } catch (_) {}
-    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.indexOf(':') >= 0;
+    const resolved = bkResolvedHostNow();
+    if (bkLastPublicOrigin) {
+      // Re-normalise so a bare-IP origin can never lose its non-default port.
+      const m = /^(https?):\/\/(.+)$/i.exec(bkLastPublicOrigin);
+      if (m) {
+        const re = bkComputePublicOrigin(m[2], {
+          proto: m[1].toLowerCase(), publicPort: config.publicPort, vpnPort: process.env.VPN_PORT, envPort: process.env.PORT,
+          resolvedHost: resolved, knownHosts: bkKnownPublicHosts()
+        });
+        if (re) return re;
+      }
+      return bkLastPublicOrigin;
+    }
+    const host = normalizeHost(resolved) || '127.0.0.1';
+    const isIp = isIpLiteral(host);
     const https = Boolean(config.forceHttps) && !isIp;
-    const port = Number(config.publicPort) || 80;
-    return (https ? 'https://' : 'http://') + host + (port && port !== 80 && port !== 443 ? ':' + port : '');
+    const proto = https ? 'https' : 'http';
+    const port = bkAuthoritativePort();
+    return bkFormatOrigin(proto, host, port);
   };
   try {
     BkBot.attach({
@@ -19666,6 +19830,223 @@ async function startGate(userConfig = {}) {
 }
 
 // =====================================================================================
+// BK_QR_CARD: pure-JS QR matrix + obsidian burgundy-wine PNG delivery card (zlib only, zero deps)
+// Palette (Reza's rule: NO pink/rose/magenta): #120307 / #18040A / #2B0710 / #4F0E1D velvet
+// with faint platinum-silver highlights (#FFFFFF / #D4D4D8 / #A1A1AA).
+// =====================================================================================
+const BkQrCard = (() => {
+  let qrLib = null;
+  function qrEncoder() {
+    if (qrLib) return qrLib;
+    const mod = { exports: {} };
+    new Function('module', 'exports', BK_SUB_QR_LIB + '; return module.exports;')(mod, mod.exports);
+    qrLib = mod.exports;
+    return qrLib;
+  }
+  function buildMatrix(text, ec) {
+    const qrcode = qrEncoder();
+    const qr = qrcode(0, ec || 'M');
+    qr.addData(String(text == null ? '' : text), 'Byte');
+    qr.make();
+    return qr;
+  }
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(buf) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function chunk(type, data) {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+    const t = Buffer.from(type, 'ascii');
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+    return Buffer.concat([len, t, data, crc]);
+  }
+  function encodePng(width, height, rgb) {
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4);
+    ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+    const stride = width * 3;
+    const raw = Buffer.alloc((stride + 1) * height);
+    for (let y = 0; y < height; y++) {
+      raw[y * (stride + 1)] = 0;
+      rgb.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    }
+    const idat = zlib.deflateSync(raw, { level: 9 });
+    const sig = Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+    return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', Buffer.alloc(0))]);
+  }
+  const PALETTE = {
+    obsidian: [18, 3, 7], ink: [24, 4, 10], wine: [43, 7, 16], crimson: [79, 14, 29],
+    silver: [212, 212, 216], silverDim: [161, 161, 170], white: [255, 255, 255], qrBlack: [10, 3, 6]
+  };
+  const GLYPHS = {
+    R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+    S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+    V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+    P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+    N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001']
+  };
+  function renderCard(text, opts) {
+    opts = opts || {};
+    const W = 1080, H = 1080;
+    const qr = buildMatrix(text, opts.ec || 'M');
+    const n = qr.getModuleCount();
+    const img = Buffer.alloc(W * H * 3);
+    const clamp8 = (v) => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+    const sinTab = new Float32Array(4096);
+    for (let i = 0; i < 4096; i++) sinTab[i] = Math.sin((i / 4096) * Math.PI * 2);
+    const fsin = (t) => sinTab[((Math.floor((t % 1 + 1) * 4096)) & 4095)];
+    // 1) Velvet burgundy-wine background with soft diagonal silk folds + vignette + subtle sheen.
+    for (let y = 0; y < H; y++) {
+      const ny = y / H;
+      for (let x = 0; x < W; x++) {
+        const nx = x / W;
+        const d1 = nx * 0.62 - ny * 0.78;
+        const warp = fsin(ny * 0.9 + nx * 0.35) * 0.06 + fsin(nx * 1.3 - ny * 0.4) * 0.03;
+        const fold1 = 0.5 + 0.5 * fsin(d1 * 2.6 + warp + 0.18);
+        const fold2 = 0.5 + 0.5 * fsin(d1 * 5.3 - ny * 0.8 + 0.55);
+        const fold = Math.pow(fold1, 2.2) * 0.72 + Math.pow(fold2, 3) * 0.28;
+        const rx = nx - 0.78, ry = ny - 0.16;
+        const glow = Math.exp(-(rx * rx * 2.2 + ry * ry * 2.8));
+        const cx = nx - 0.5, cy = ny - 0.5;
+        const vig = Math.max(0, 1 - (cx * cx + cy * cy) * 1.9);
+        let k = fold * 0.9 + glow * 0.55;
+        k = Math.max(0, Math.min(1, k * 1.32)) * (0.34 + 0.66 * Math.pow(vig, 0.62));
+        const n0 = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+        const grain = ((n0 - Math.floor(n0)) - 0.5) * 3.2;
+        let r, g, b;
+        if (k < 0.55) {
+          const t = k / 0.55;
+          r = 18 + (43 - 18) * t; g = 3 + (7 - 3) * t; b = 7 + (16 - 7) * t;
+        } else {
+          const t = (k - 0.55) / 0.45;
+          r = 43 + (79 - 43) * t; g = 7 + (14 - 7) * t; b = 16 + (29 - 16) * t;
+        }
+        const sheen = Math.pow(Math.max(0, (k - 0.92) / 0.08), 2) * 0.16;
+        r += (212 - r) * sheen * 0.7; g += (212 - g) * sheen * 0.55; b += (216 - b) * sheen * 0.55;
+        const idx = (y * W + x) * 3;
+        img[idx] = clamp8(r + grain); img[idx + 1] = clamp8(g + grain * 0.4); img[idx + 2] = clamp8(b + grain * 0.6);
+      }
+    }
+    const blend = (x, y, r, g, b, a) => {
+      if (x < 0 || y < 0 || x >= W || y >= H || !(a > 0)) return;
+      const ia = Math.min(1, a);
+      const i = (y * W + x) * 3;
+      img[i] = Math.round(img[i] * (1 - ia) + r * ia);
+      img[i + 1] = Math.round(img[i + 1] * (1 - ia) + g * ia);
+      img[i + 2] = Math.round(img[i + 2] * (1 - ia) + b * ia);
+    };
+    const sdfRR = (px, py, cx, cy, hw, hh, rad) => {
+      const qx = Math.abs(px - cx) - (hw - rad);
+      const qy = Math.abs(py - cy) - (hh - rad);
+      const ax = Math.max(qx, 0), ay = Math.max(qy, 0);
+      return Math.hypot(ax, ay) + Math.min(Math.max(qx, qy), 0) - rad;
+    };
+    // 2) Soft shadow halo behind the QR plate.
+    for (let y = 60; y < 1020; y++) {
+      for (let x = 60; x < 1020; x++) {
+        const d = sdfRR(x + 0.5, y + 0.5, 540, 540, 360, 360, 46);
+        if (d > -30 && d < 120) {
+          const t = 1 - (d + 30) / 150;
+          if (t > 0) blend(x, y, 4, 1, 2, Math.pow(Math.min(1, t), 2) * 0.62);
+        }
+      }
+    }
+    // 3) Platinum-silver double frame.
+    for (let y = 30; y < 1050; y++) {
+      for (let x = 30; x < 1050; x++) {
+        const d = sdfRR(x + 0.5, y + 0.5, 540, 540, 500, 500, 54);
+        const ad = Math.abs(d);
+        if (ad < 3.2) {
+          const sh = 0.5 + 0.5 * Math.sin(((x + y) / (W + H)) * Math.PI * 2 - 0.9);
+          blend(x, y, 212, 212, 216, Math.max(0, 1 - ad / 3.2) * (0.16 + 0.26 * sh));
+        }
+      }
+    }
+    for (let y = 44; y < 1036; y++) {
+      for (let x = 44; x < 1036; x++) {
+        const d = sdfRR(x + 0.5, y + 0.5, 540, 540, 484, 484, 50);
+        const ad = Math.abs(d);
+        if (ad < 1.3) blend(x, y, 212, 212, 216, Math.max(0, 1 - ad / 1.3) * 0.16);
+      }
+    }
+    const diamond = (cx, cy, rad, a) => {
+      for (let y = Math.floor(cy - rad - 1); y <= cy + rad + 1; y++) {
+        for (let x = Math.floor(cx - rad - 1); x <= cx + rad + 1; x++) {
+          const d = Math.abs(x - cx) + Math.abs(y - cy) - rad;
+          if (d < 1) blend(x, y, 221, 221, 226, Math.max(0, Math.min(1, (1 - d) * 0.8)) * a);
+        }
+      }
+    };
+    diamond(540, 40, 6, 0.78); diamond(540, 1040, 6, 0.78);
+    diamond(40, 540, 6, 0.78); diamond(1040, 540, 6, 0.78);
+    // 4) Crisp white quiet-zone QR plate with silver rim.
+    const PX0 = 180, PY0 = 180, PS = 720, PRAD = 44;
+    for (let y = PY0 - 2; y < PY0 + PS + 2; y++) {
+      for (let x = PX0 - 2; x < PX0 + PS + 2; x++) {
+        const d = sdfRR(x + 0.5, y + 0.5, 540, 540, PS / 2, PS / 2, PRAD);
+        if (d <= 0) {
+          if (d > -3.5) blend(x, y, 212, 212, 216, 0.92);
+          else blend(x, y, 255, 255, 255, 1);
+        } else if (d < 1.6) {
+          blend(x, y, 161, 161, 170, 0.5);
+        }
+      }
+    }
+    // 5) Pixel-crisp QR modules centred on the white plate.
+    const padMin = 54;
+    let cell = Math.floor((PS - 2 * padMin) / n);
+    if (cell < 1) cell = 1;
+    const qrPx = cell * n;
+    const qx = PX0 + Math.floor((PS - qrPx) / 2);
+    const qy = PY0 + Math.floor((PS - qrPx) / 2);
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (!qr.isDark(r, c)) continue;
+        const xs = qx + c * cell, ys = qy + r * cell;
+        for (let yy = ys; yy < ys + cell; yy++) {
+          let i = (yy * W + xs) * 3;
+          for (let xx = xs; xx < xs + cell; xx++) {
+            img[i] = 10; img[i + 1] = 3; img[i + 2] = 6; i += 3;
+          }
+        }
+      }
+    }
+    // 6) Silver hairline + RS VPN wordmark under the plate.
+    for (let x = 430; x <= 650; x++) {
+      const t = 1 - Math.abs(x - 540) / 110;
+      if (t > 0) { blend(x, 926, 212, 212, 216, 0.42 * t); blend(x, 927, 212, 212, 216, 0.42 * t); }
+    }
+    const marks = opts.brand ? String(opts.brand).toUpperCase() : 'RS VPN';
+    const scale = 4, gap = 2, spaceW = 3;
+    let totalW = 0;
+    for (const ch of marks) totalW += (ch === ' ' ? spaceW : 5 + gap) * scale;
+    totalW -= gap * scale;
+    let gx = Math.round((W - totalW) / 2);
+    const gy = 946;
+    for (const ch of marks) {
+      if (ch === ' ') { gx += spaceW * scale; continue; }
+      const rows = GLYPHS[ch];
+      if (!rows) { gx += (5 + gap) * scale; continue; }
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (rows[r][c] !== '1') continue;
+          for (let yy = 0; yy < scale; yy++) for (let xx = 0; xx < scale; xx++) blend(gx + c * scale + xx, gy + r * scale + yy, 220, 220, 224, 0.86);
+        }
+      }
+      gx += (5 + gap) * scale;
+    }
+    return encodePng(W, H, img);
+  }
+  return { buildMatrix, encodePng, renderCard, crc32, PALETTE, WIDTH: 1080, HEIGHT: 1080 };
+})();
+
+// =====================================================================================
 // BK_BOT: Reza Panel Telegram Shop Bot — persistent stores + dynamic polling controller
 // All data lives in reza-data/: bot-config.json, bot-users.json, bot-orders.json, bot-gifts.json
 // Token comes from bot-config.json or the BOT_TOKEN environment variable. Never hardcoded.
@@ -19715,7 +20096,8 @@ const BkBotStore = (() => {
       channelUrl: '',
       tutorials: defaultTutorials(),
       freeTest: { enabled: true, quotaGB: 0.2, days: 1 },
-      customPlan: { enabled: true, pricePerGB: 7500, minGB: 2, maxGB: 200, days: 30 },
+      customPlan: { enabled: true, pricePerGB: 7500, minGB: 2, maxGB: 200, days: 30, minDays: 1, maxDays: 365, defaultDays: 30, pricePerDay: 0, bulkDiscountMinGB: 100, bulkDiscountPercent: 15 },
+      subBaseUrl: '',
       wheel: {
         enabled: true,
         cooldownHours: 24,
@@ -19742,13 +20124,15 @@ const BkBotStore = (() => {
   function mergeConfig(base, saved) {
     const out = Object.assign({}, base);
     if (!isObj(saved)) return out;
-    const keys = ['enabled', 'token', 'brandName', 'supportText', 'supportUrl', 'cardNumber', 'cardOwner', 'bankName', 'channelUrl', 'notifyLogin', 'welcomeText', 'apiBase'];
+    const keys = ['enabled', 'token', 'brandName', 'supportText', 'supportUrl', 'cardNumber', 'cardOwner', 'bankName', 'channelUrl', 'notifyLogin', 'welcomeText', 'apiBase', 'subBaseUrl'];
     for (const k of keys) if (saved[k] !== undefined) out[k] = saved[k];
     out.enabled = Boolean(out.enabled);
     out.token = String(out.token || '').trim();
     out.adminIds = normalizeAdminIds(saved.adminIds, base.adminIds);
     out.freeTest = Object.assign({}, base.freeTest, isObj(saved.freeTest) ? saved.freeTest : {});
-    out.customPlan = Object.assign({}, base.customPlan, isObj(saved.customPlan) ? saved.customPlan : {});
+    out.customPlan = bkNormalizeCustomPlan(Object.assign({}, base.customPlan, isObj(saved.customPlan) ? saved.customPlan : {}));
+    out.subBaseUrl = String(out.subBaseUrl || '').trim().replace(/\/+$/, '');
+    if (out.subBaseUrl && !/^https?:\/\/[^\s/]+\.[^\s]*$/i.test(out.subBaseUrl) && !/^https?:\/\/\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/i.test(out.subBaseUrl)) out.subBaseUrl = '';
     out.wheel = Object.assign({}, base.wheel, isObj(saved.wheel) ? saved.wheel : {});
     if (isObj(saved.wheel) && Array.isArray(saved.wheel.prizes)) out.wheel.prizes = saved.wheel.prizes.map((p) => Object.assign({ label: '', type: 'none', amount: 0, weight: 10 }, isObj(p) ? p : {}));
     out.referral = Object.assign({}, base.referral, isObj(saved.referral) ? saved.referral : {});
@@ -20015,11 +20399,13 @@ const BkBot = (() => {
   async function apiWithToken(token, method, data, opts) {
     if (!token) throw new Error('توکن ربات تنظیم نشده است');
     opts = opts || {};
-    const response = await axios.post(apiBase() + '/bot' + token + '/' + method, data || {}, {
+    const reqCfg = {
       timeout: opts.timeout || 35000,
       signal: opts.signal,
       validateStatus: () => true
-    });
+    };
+    if (opts.headers) reqCfg.headers = opts.headers;
+    const response = await axios.post(apiBase() + '/bot' + token + '/' + method, data || {}, reqCfg);
     const body = response && response.data;
     if (!body || body.ok !== true) {
       const e = new Error((body && body.description) || ('Telegram API error (HTTP ' + (response && response.status) + ')'));
@@ -20048,6 +20434,32 @@ const BkBot = (() => {
   }
   async function sendPhoto(chatId, photo, caption, extra) {
     return api('sendPhoto', Object.assign({ chat_id: chatId, photo: String(photo), caption: caption ? String(caption) : undefined }, extra || {}), { timeout: 30000 });
+  }
+  // ---- Multipart upload (photo buffer) — pure Node, no form-data dependency ----
+  function buildMultipart(fields, file) {
+    const boundary = '----RSPanelBot' + crypto.randomBytes(12).toString('hex');
+    const parts = [];
+    for (const k of Object.keys(fields || {})) {
+      const v = fields[k];
+      if (v === undefined || v === null) continue;
+      parts.push(Buffer.from('--' + boundary + '\r\nContent-Disposition: form-data; name="' + k + '"\r\n\r\n' + String(v) + '\r\n', 'utf8'));
+    }
+    parts.push(Buffer.from('--' + boundary + '\r\nContent-Disposition: form-data; name="' + file.field + '"; filename="' + file.filename + '"\r\nContent-Type: ' + file.contentType + '\r\n\r\n', 'utf8'));
+    parts.push(file.buffer);
+    parts.push(Buffer.from('\r\n--' + boundary + '--\r\n', 'utf8'));
+    return { body: Buffer.concat(parts), contentType: 'multipart/form-data; boundary=' + boundary, boundary };
+  }
+  function sendPhotoBuffer(chatId, pngBuf, filename, caption, extra) {
+    extra = extra || {};
+    const fields = { chat_id: String(chatId) };
+    if (caption) fields.caption = String(caption);
+    if (extra.parse_mode) fields.parse_mode = String(extra.parse_mode);
+    if (extra.reply_markup) fields.reply_markup = typeof extra.reply_markup === 'string' ? extra.reply_markup : JSON.stringify(extra.reply_markup);
+    const mp = buildMultipart(fields, { field: 'photo', filename: filename || 'rsvpn-subscription.png', contentType: 'image/png', buffer: pngBuf });
+    return apiWithToken(BkBotStore.effectiveToken(), 'sendPhoto', mp.body, {
+      timeout: 40000,
+      headers: { 'Content-Type': mp.contentType, 'Content-Length': String(mp.body.length) }
+    });
   }
 
   const CATS = [
@@ -20082,7 +20494,16 @@ const BkBot = (() => {
   }
   function panelStatusEmoji(st) { return st === 'active' ? '🟢' : st === 'disabled' ? '⛔' : st === 'expired' ? '⏳' : st === 'exceeded' ? '🔴' : '⚪'; }
   function panelStatusFa(st) { return st === 'active' ? 'فعال' : st === 'disabled' ? 'غیرفعال' : st === 'expired' ? 'منقضی' : st === 'exceeded' ? 'اتمام حجم' : 'نامشخص'; }
+  function botSubBaseUrl() {
+    try {
+      const u = String((BkBotStore.getConfig() || {}).subBaseUrl || '').trim().replace(/\/+$/, '');
+      if (/^https?:\/\/[^\s]+$/i.test(u)) return u;
+    } catch (_) {}
+    return '';
+  }
   function origin() {
+    const ov = botSubBaseUrl();
+    if (ov) return ov;
     try { if (ctx && typeof ctx.getOrigin === 'function') { const o = ctx.getOrigin(); if (o) return String(o).replace(/\/+$/, ''); } } catch (_) {}
     return 'http://127.0.0.1';
   }
@@ -20217,6 +20638,7 @@ const BkBot = (() => {
     out.hasToken = !!eff;
     out.tokenMasked = eff ? BkBotStore.maskToken(eff) : '';
     out.tokenSource = panelTok ? 'panel' : (envTok ? 'env' : 'none');
+    try { out.effectiveOrigin = origin(); } catch (_) { out.effectiveOrigin = ''; }
     return out;
   }
   function isMaskedSentinel(t) {
@@ -20230,7 +20652,7 @@ const BkBot = (() => {
     body = body && typeof body === 'object' ? body : {};
     const before = BkBotStore.getConfig();
     const patch = {};
-    const simple = ['enabled', 'brandName', 'supportText', 'supportUrl', 'cardNumber', 'cardOwner', 'bankName', 'channelUrl', 'notifyLogin', 'welcomeText'];
+    const simple = ['enabled', 'brandName', 'supportText', 'supportUrl', 'cardNumber', 'cardOwner', 'bankName', 'channelUrl', 'notifyLogin', 'welcomeText', 'subBaseUrl'];
     for (const k of simple) if (body[k] !== undefined) patch[k] = body[k];
     if (patch.enabled !== undefined) patch.enabled = patch.enabled === true || patch.enabled === 'true' || patch.enabled === 1;
     if (patch.notifyLogin !== undefined) patch.notifyLogin = !(patch.notifyLogin === false || patch.notifyLogin === 'false');
@@ -20305,25 +20727,82 @@ const BkBot = (() => {
   }
 
   // ---------- delivery helpers ----------
-  async function deliverService(chatId, bkUser, heading) {
-    const cfg = BkBotStore.getConfig();
-    const link = subLinkFor(bkUser);
-    const tr = BkUsers.getTraffic(bkUser);
-    const quota = (bkUser.quotaGB !== null && bkUser.quotaGB !== undefined && Number(bkUser.quotaGB) > 0) ? fmtGB(bkUser.quotaGB) : 'نامحدود';
-    const exp = bkUser.expiresAt ? faDate(bkUser.expiresAt) : 'نامحدود';
-    const text = (heading || '✅ سرویس شما آماده است!') + '\n\n' +
-      '📛 نام سرویس: ' + (bkUser.name || '') + '\n' +
-      '📊 حجم: ' + quota + '\n' +
-      '⏳ انقضا: ' + exp + '\n' +
-      '📈 مصرف فعلی: ' + fmtGB(tr.usedBytes / GIB) + '\n\n' +
-      '🔗 لینک اشتراک:\n' + link + '\n\n' +
-      '📱 این لینک را در V2Box / v2rayNG / Hiddify / sing-box وارد کنید.\n' +
-      '💡 راهنمای اتصال در بخش «آموزش ها» موجود است.';
-    await send(chatId, text);
+  function htmlEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function defaultDaysFor(bkUser) {
+    if (bkUser && bkUser.expiresAt && bkUser.createdAt) {
+      const a = Date.parse(bkUser.expiresAt), b = Date.parse(bkUser.createdAt);
+      if (isFinite(a) && isFinite(b) && a > b) return Math.max(1, Math.round((a - b) / 86400000));
+    }
+    return null;
+  }
+  function serviceMetaFor(bkUser) {
+    return { planLabel: 'سرویس دلخواه', days: defaultDaysFor(bkUser) };
+  }
+  async function locationLabel() {
     try {
-      const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=' + encodeURIComponent(link);
-      await sendPhoto(chatId, qr, '📷 QR کد اشتراک ' + (bkUser.name || ''));
+      const st = ctx && ctx.stateManager && ctx.stateManager.state;
+      let code = bkNormalizeCountryCode((st && st.serverCountryCode) || '');
+      if (!code && ctx && ctx.stateManager) {
+        const hostKey = normalizeHost(process.env.VPN_HOST || '') || normalizeHost((ctx.config && ctx.config.forceHost) || '') || DEFAULT_VPN_HOST;
+        const c = await bkResolveServerCountry(ctx.stateManager, hostKey);
+        code = bkNormalizeCountryCode(c && c.code);
+      }
+      if (code) return bkFlagOf(code) + ' ' + code;
     } catch (_) {}
+    return '🌍 Global';
+  }
+  function deliveryMarkup(bkUser) {
+    return kb([
+      [btn('📚 آموزش اتصال', { callback_data: 't:list', style: 'primary' }), btn('📦 اشتراک‌های من', { callback_data: 's:l', style: 'primary' })],
+      [btn('🔄 دریافت لینک/QR', { callback_data: 's:qr:' + bkUser.id, style: 'success' })]
+    ]);
+  }
+  async function buildDeliveryCaption(bkUser, link, heading, meta) {
+    meta = meta || {};
+    const loc = await locationLabel();
+    const quota = (bkUser.quotaGB !== null && bkUser.quotaGB !== undefined && Number(bkUser.quotaGB) > 0) ? fmtGB(bkUser.quotaGB) : 'نامحدود';
+    const daysRaw = meta.days != null && meta.days !== '' ? Number(meta.days) : defaultDaysFor(bkUser);
+    const daysLabel = (isFinite(daysRaw) && daysRaw > 0) ? (Math.round(daysRaw) + ' روز') : 'نامحدود';
+    const planLabel = meta.planLabel || 'سرویس دلخواه';
+    const isRenew = /تمدید/.test(String(heading || ''));
+    const firstLine = isRenew ? '🟩 اشتراک شما با موفقیت تمدید شد!' : '🟩 اشتراک شما با موفقیت ایجاد شد!';
+    return firstLine + '\n\n' +
+      '👤 نام کاربری اشتراک: <b>' + htmlEsc(bkUser.name || '') + '</b>\n' +
+      '✅ نام پلن: <b>' + htmlEsc(planLabel) + '</b>\n' +
+      '📍 لوکیشن: ' + htmlEsc(loc) + '\n' +
+      '⏳ مدت زمان: <b>' + htmlEsc(daysLabel) + '</b>\n' +
+      '📊 حجم اشتراک: <b>' + htmlEsc(quota) + '</b>\n' +
+      '♾ تعداد کاربر: نامحدود\n\n' +
+      '🔗 لینک اتصال به اشتراک (⭐ پیشنهادی):\n<code>' + htmlEsc(link) + '</code>\n\n' +
+      '⭐ پیشنهاد میشه حتماً از لینک اتصال استفاده کنید نه کانفیگ تکی، چون فرمت‌بندی جدیدتری داره و قابل آپدیته!\n\n' +
+      '<blockquote>💡 اگر در اتصال مشکل داشتید، روی دکمه «📚 مشاهده آموزش استفاده» بزنید یا با پشتیبانی در تماس باشید.\n' +
+      'برای دیدن وضعیت، تمدید و دریافت مجدد لینک هم به بخش «📦 اشتراک‌های من» برید.</blockquote>';
+  }
+  async function deliverService(chatId, bkUser, heading, meta) {
+    const link = subLinkFor(bkUser);
+    const caption = await buildDeliveryCaption(bkUser, link, heading, meta);
+    const markup = deliveryMarkup(bkUser);
+    let png = null;
+    try { png = BkQrCard.renderCard(link); } catch (_) { png = null; }
+    if (png) {
+      try {
+        await sendPhotoBuffer(chatId, png, 'rsvpn-subscription.png', caption, { parse_mode: 'HTML', reply_markup: markup });
+        return true;
+      } catch (err) {
+        const msg = tgErrMsg(err);
+        if (/caption/i.test(msg)) {
+          try {
+            await sendPhotoBuffer(chatId, png, 'rsvpn-subscription.png', '', {});
+            await send(chatId, caption, { parse_mode: 'HTML', reply_markup: markup });
+            return true;
+          } catch (_) {}
+        }
+        try { Logger.warn('Bot delivery photo failed (' + msg + '); falling back to text.'); } catch (_) {}
+      }
+    }
+    await send(chatId, caption, { parse_mode: 'HTML', reply_markup: markup });
     return true;
   }
   function serviceDetailText(bkUser) {
@@ -20344,7 +20823,8 @@ const BkBot = (() => {
   }
   function serviceButtons(bkUser, includeRenew) {
     const rows = [];
-    if (includeRenew !== false) rows.push([btn('🔄 تمدید', { callback_data: 's:rn:' + bkUser.id, style: 'success' })]);
+    if (includeRenew !== false) rows.push([btn('🔄 تمدید', { callback_data: 's:rn:' + bkUser.id, style: 'success' }), btn('🖼 دریافت QR و کارت اشتراک', { callback_data: 's:qr:' + bkUser.id, style: 'primary' })]);
+    else rows.push([btn('🖼 دریافت QR و کارت اشتراک', { callback_data: 's:qr:' + bkUser.id, style: 'primary' })]);
     rows.push([btn('📊 آپدیت وضعیت', { callback_data: 's:r:' + bkUser.id, style: 'primary' }), btn('🔗 لینک اشتراک', { callback_data: 's:lk:' + bkUser.id, style: 'primary' })]);
     rows.push([btn('🔙 بازگشت به سرویس‌ها', { callback_data: 's:l' })]);
     return kb(rows);
@@ -20423,7 +20903,7 @@ const BkBot = (() => {
     };
     const bkUser = applyPurchase(user, p);
     const updated = BkBotStore.updateOrder(order.id, { status: 'approved', resolvedAt: now, resolvedBy: by || 'admin', targetUserId: order.type === 'renew' ? order.targetUserId : (bkUser && bkUser.id) });
-    try { await deliverService(user.tgId, bkUser, order.type === 'renew' ? '✅ تمدید سرویس شما تایید شد!' : '✅ پرداخت شما تایید شد و سرویس شما آماده است!'); } catch (_) {}
+    try { await deliverService(user.tgId, bkUser, order.type === 'renew' ? '✅ تمدید سرویس شما تایید شد!' : '✅ پرداخت شما تایید شد و سرویس شما آماده است!', { planLabel: order.note || 'سرویس دلخواه', days: order.days }); } catch (_) {}
     return { order: updated, panelUserId: bkUser && bkUser.id };
   }
   function adjustBalance(tgId, body) {
@@ -20591,6 +21071,7 @@ const BkBot = (() => {
       else return handleAdminFlow(chatId, tgId, s, text);
     }
     if (s.flow === 'custom_gb' || s.flow === 'renew_custom_gb') return handleCustomGB(chatId, tgId, s, text);
+    if (s.flow === 'custom_days' || s.flow === 'custom_days_input') return handleCustomDaysInput(chatId, tgId, s, text);
     if (s.flow === 'topup_custom') return handleTopupCustom(chatId, tgId, s, text);
     if (s.flow === 'gift_code') return handleGiftRedeem(chatId, tgId, s, text);
     if (s.flow === 'search') return handleSearch(chatId, s, text);
@@ -20621,11 +21102,23 @@ const BkBot = (() => {
   }
   async function showCheckout(chatId, mid, tgId, p) {
     const user = BkBotStore.getUser(tgId) || {};
-    const text = '🧾 پیش‌فاکتور سفارش\n\n' +
-      '📦 ' + (p.title || (p.quotaGB + ' گیگ')) + '\n' +
-      '📊 حجم: ' + fmtGB(p.quotaGB) + '\n' +
-      '⏳ مدت: ' + p.days + ' روز\n' +
-      '💰 مبلغ: ' + fmtToman(p.amountToman) + '\n\n' +
+    let detail;
+    if (p.custom && p.breakdown) {
+      const br = p.breakdown;
+      detail = '📦 ' + (p.title || (p.quotaGB + ' گیگ')) + '\n' +
+        '📊 حجم: ' + fmtGB(p.quotaGB) + '\n' +
+        '⏳ مدت: ' + p.days + ' روز\n' +
+        '💰 قیمت هر گیگ: ' + fmtToman(br.basePricePerGB) + (br.discountApplied ? ' ← ' + fmtToman(br.effectivePricePerGB) + ' (با ' + br.discountPercent + '٪ تخفیف عمده!)' : '') + '\n';
+      if (br.daysSubtotal > 0) detail += '🗓 هزینه روزانه: ' + fmtToman(br.daysSubtotal) + '\n';
+      if (br.discountApplied && br.savings > 0) detail += '🎉 تخفیف خرید عمده (' + br.discountPercent + '٪): −' + fmtToman(br.savings) + '\n';
+      detail += '💵 جمع کل: ' + fmtToman(p.amountToman) + '\n\n';
+    } else {
+      detail = '📦 ' + (p.title || (p.quotaGB + ' گیگ')) + '\n' +
+        '📊 حجم: ' + fmtGB(p.quotaGB) + '\n' +
+        '⏳ مدت: ' + p.days + ' روز\n' +
+        '💰 مبلغ: ' + fmtToman(p.amountToman) + '\n\n';
+    }
+    const text = '🧾 پیش‌فاکتور سفارش\n\n' + detail +
       '💼 موجودی کیف پول شما: ' + fmtToman(user.balanceToman || 0) + '\n\n' +
       'روش پرداخت را انتخاب کنید:';
     const rows = [
@@ -20698,7 +21191,7 @@ const BkBot = (() => {
     fresh.panelUserIds.push(bkUser.id);
     BkBotStore.saveUser(fresh);
     notifyChanged('bot free test: ' + bkUser.id);
-    await deliverService(chatId, bkUser, '🆓 تست رایگان شما آماده است!');
+    await deliverService(chatId, bkUser, '🆓 تست رایگان شما آماده است!', { planLabel: 'تست رایگان', days: days });
   }
   async function sendWallet(chatId, user) {
     const fresh = BkBotStore.getUser(user.tgId) || user;
@@ -20776,20 +21269,77 @@ const BkBot = (() => {
     return list[list.length - 1];
   }
 
+  function customPlanPrompt(cp, titleText) {
+    const pct = Number(cp.bulkDiscountPercent) || 0;
+    const thr = Number(cp.bulkDiscountMinGB);
+    let t = '✏️ ' + titleText + '\n\n' +
+      '💰 قیمت هر گیگ: ' + fmtToman(cp.pricePerGB) + '\n';
+    if (pct > 0 && isFinite(thr)) t += '🎉 تخفیف خرید عمده: بالای ' + thr + ' گیگ، ' + pct + '٪ تخفیف روی هر گیگ!\n';
+    t += '📊 حداقل ' + cp.minGB + ' گیگ و حداکثر ' + cp.maxGB + ' گیگ\n';
+    t += '⏳ مدت قابل انتخاب: ' + cp.minDays + ' تا ' + cp.maxDays + ' روز\n\n';
+    t += 'لطفاً حجم مورد نظر خود را به گیگ وارد کنید (مثلاً 10):';
+    return t;
+  }
+  function customDaysKeyboard(cp) {
+    const minD = Math.max(1, Number(cp.minDays) || 1), maxD = Math.max(minD, Number(cp.maxDays) || 365);
+    const def = Math.min(maxD, Math.max(minD, Number(cp.defaultDays) || 30));
+    const presets = [];
+    for (const d of [15, 30, 60, 90]) if (d >= minD && d <= maxD && presets.indexOf(d) < 0) presets.push(d);
+    if (presets.indexOf(def) < 0 && def >= minD && def <= maxD) presets.push(def);
+    presets.sort((a, b) => a - b);
+    const rows = [];
+    for (let i = 0; i < presets.length; i += 2) {
+      const row = [btn(presets[i] + ' روز', { callback_data: 'cd:' + presets[i], style: presets[i] === def ? 'success' : 'primary' })];
+      if (presets[i + 1]) row.push(btn(presets[i + 1] + ' روز', { callback_data: 'cd:' + presets[i + 1], style: presets[i + 1] === def ? 'success' : 'primary' }));
+      rows.push(row);
+    }
+    rows.push([btn('✏️ عدد دلخواه', { callback_data: 'cd:x', style: 'success' }), btn('❌ لغو', { callback_data: 'cd:0', style: 'danger' })]);
+    return kb(rows);
+  }
   function handleCustomGB(chatId, tgId, s, text) {
     const cfg = BkBotStore.getConfig();
     const cp = cfg.customPlan || {};
     if (cp.enabled === false) { delete s.flow; return send(chatId, '❌ سرویس دلخواه فعلاً غیرفعال است.'); }
     const gb = Number(String(text).replace(/[^\d.]/g, ''));
-    const minGB = Number(cp.minGB) || 1, maxGB = Number(cp.maxGB) || 200, ppg = Number(cp.pricePerGB) || 0;
+    const minGB = Number(cp.minGB) || 1, maxGB = Number(cp.maxGB) || 200;
     if (!isFinite(gb) || gb < minGB || gb > maxGB) { return send(chatId, '❌ عدد نامعتبر است. لطفاً حجم را بین ' + minGB + ' تا ' + maxGB + ' گیگ وارد کنید:'); }
-    const amount = Math.round(gb * ppg);
-    const days = Math.max(1, Number(cp.days) || 30);
-    const title = gb + ' گیگ دلخواه (' + days + ' روز)';
     const isRenew = s.flow === 'renew_custom_gb';
-    const p = { type: isRenew ? 'renew' : 'buy', planId: null, quotaGB: gb, days, amountToman: amount, title, custom: true, targetUserId: isRenew ? s.renewUser : null };
+    s.customDraft = { gb, isRenew, renewUserId: isRenew ? (s.renewUser || null) : null };
+    s.flow = 'custom_days';
+    delete s.purchase;
+    const pct = Number(cp.bulkDiscountPercent) || 0;
+    const thr = Number(cp.bulkDiscountMinGB);
+    const extra = (pct > 0 && isFinite(thr) && gb > thr) ? '🎉 حجم ' + gb + ' گیگ بالای ' + thr + ' گیگ است؛ تخفیف عمده ' + pct + '٪ اعمال می‌شود!\n' : '';
+    const txt = '⏳ مدت زمان سرویس را انتخاب کنید:\n\n' + extra +
+      '📊 حجم: ' + fmtGB(gb) + '\n' +
+      '📅 بازه مجاز: ' + cp.minDays + ' تا ' + cp.maxDays + ' روز\n\n' +
+      'یکی از مدت‌های زیر را انتخاب کنید یا «✏️ عدد دلخواه» را بزنید:';
+    return send(chatId, txt, { reply_markup: customDaysKeyboard(cp) });
+  }
+  function handleCustomDaysInput(chatId, tgId, s, text) {
+    const cp = BkBotStore.getConfig().customPlan || {};
+    const minD = Number(cp.minDays) || 1, maxD = Number(cp.maxDays) || 365;
+    const days = Math.round(Number(String(text).replace(/[^\d]/g, '')));
+    const draft = s.customDraft;
+    if (!draft) { delete s.flow; return send(chatId, '❌ ابتدا از منوی «سرویس دلخواه» حجم را وارد کنید.'); }
+    if (!isFinite(days) || days < minD || days > maxD) return send(chatId, '❌ عدد نامعتبر است. لطفاً تعداد روز را بین ' + minD + ' تا ' + maxD + ' وارد کنید:');
+    delete s.flow;
+    return finishCustomOrder(chatId, null, tgId, s, draft, days);
+  }
+  function finishCustomOrder(chatId, mid, tgId, s, draft, days) {
+    const cp = BkBotStore.getConfig().customPlan || {};
+    const br = calcCustomPlanPrice(cp, draft.gb, days);
+    const minGB = Number(cp.minGB) || 1, maxGB = Number(cp.maxGB) || 200;
+    if (!isFinite(br.gb) || br.gb < minGB || br.gb > maxGB) return send(chatId, '❌ حجم نامعتبر است.');
+    const title = br.gb + ' گیگ دلخواه (' + br.days + ' روز)';
+    const p = {
+      type: draft.isRenew ? 'renew' : 'buy', planId: null, quotaGB: br.gb, days: br.days,
+      amountToman: br.total, title, custom: true, breakdown: br,
+      targetUserId: draft.isRenew ? draft.renewUserId : null
+    };
+    delete s.customDraft; delete s.flow;
     setPurchase(tgId, p);
-    return showCheckout(chatId, null, tgId, p);
+    return showCheckout(chatId, mid, tgId, p);
   }
   function handleTopupCustom(chatId, tgId, s, text) {
     const amt = Math.round(Number(String(text).replace(/[^\d]/g, '')));
@@ -21031,7 +21581,7 @@ const BkBot = (() => {
         notifyChanged('bot admin quick create: ' + created.id);
         delete s.admin;
         await send(chatId, '✅ کانفیگ با موفقیت ساخته شد!', { reply_markup: adminKb });
-        await deliverService(chatId, created, '✅ سرویس جدید ساخته شد');
+        await deliverService(chatId, created, '✅ سرویس جدید ساخته شد', { planLabel: 'سرویس دستی', days: days });
       } catch (err) { await send(chatId, '❌ خطا در ساخت کانفیگ: ' + err.message); }
       return;
     }
@@ -21121,7 +21671,7 @@ const BkBot = (() => {
           const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
           await answer(cb.id);
           const pub = BkUsers.list({ origin: origin(), panelPath: panelPathName() }).find((x) => x.id === id) || u;
-          return deliverService(chatId, pub, '🔗 لینک اشتراک ' + pub.name);
+          return deliverService(chatId, pub, '🔗 لینک اشتراک ' + pub.name, serviceMetaFor(pub));
         }
         if (action === 'add10') {
           const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
@@ -21202,8 +21752,8 @@ const BkBot = (() => {
         const cp = cfg.customPlan || {};
         if (cp.enabled === false) { await answer(cb.id, 'سرویس دلخواه غیرفعال است.', true); return; }
         await answer(cb.id);
-        const s = sess(tgId); s.flow = 'custom_gb'; delete s.renewUser; delete s.purchase;
-        return editText(chatId, mid, '✏️ سرویس دلخواه\n\n💰 قیمت هر گیگ: ' + fmtToman(cp.pricePerGB) + '\n📊 حداقل ' + cp.minGB + ' گیگ و حداکثر ' + cp.maxGB + ' گیگ\n⏳ مدت: ' + cp.days + ' روز\n\nلطفاً حجم مورد نظر خود را به گیگ وارد کنید (مثلاً 10):');
+        const s = sess(tgId); s.flow = 'custom_gb'; delete s.renewUser; delete s.purchase; delete s.customDraft;
+        return editText(chatId, mid, customPlanPrompt(cp, 'سرویس دلخواه'));
       }
       if (sub === 'pl') {
         const cfg = BkBotStore.getConfig();
@@ -21235,7 +21785,7 @@ const BkBot = (() => {
         delete s.purchase; delete s.pendingOrderId;
         await answer(cb.id, '✅ پرداخت از کیف پول انجام شد.');
         await editText(chatId, mid, '✅ پرداخت با موفقیت از کیف پول انجام شد!\n💰 مبلغ: ' + fmtToman(p.amountToman) + '\n💼 موجودی جدید: ' + fmtToman(fresh.balanceToman) + '\n🆔 سفارش: ' + out.order.id);
-        await deliverService(chatId, out.bkUser, p.type === 'renew' ? '✅ تمدید سرویس با موفقیت انجام شد!' : '✅ خرید شما با موفقیت انجام شد!');
+        await deliverService(chatId, out.bkUser, p.type === 'renew' ? '✅ تمدید سرویس با موفقیت انجام شد!' : '✅ خرید شما با موفقیت انجام شد!', { planLabel: p.title || 'سرویس دلخواه', days: p.days });
         return;
       }
       if (act === 'c') { await answer(cb.id); return startPurchaseCard(chatId, tgId, cb); }
@@ -21259,7 +21809,15 @@ const BkBot = (() => {
         const fresh = BkBotStore.getUser(tgId);
         if (!u || !(fresh.panelUserIds || []).includes(parts[2])) { await answer(cb.id, 'سرویس پیدا نشد.', true); return; }
         await answer(cb.id);
-        return deliverService(chatId, u, '🔗 لینک اشتراک ' + u.name);
+        return deliverService(chatId, u, '🔗 لینک اشتراک ' + u.name, serviceMetaFor(u));
+      }
+      if (sub === 'qr') {
+        const u = BkUsers.get(parts[2]);
+        const fresh = BkBotStore.getUser(tgId);
+        const owns = fresh && Array.isArray(fresh.panelUserIds) && fresh.panelUserIds.includes(parts[2]);
+        if (!u || (!owns && !isAdmin(tgId))) { await answer(cb.id, 'سرویس پیدا نشد.', true); return; }
+        await answer(cb.id);
+        return deliverService(chatId, u, '🖼 دریافت QR و کارت اشتراک ' + u.name, serviceMetaFor(u));
       }
       if (sub === 'rn') { await answer(cb.id); return showRenewPlans(chatId, mid, tgId, parts[2]); }
       await answer(cb.id); return;
@@ -21286,10 +21844,28 @@ const BkBot = (() => {
         const cp = BkBotStore.getConfig().customPlan || {};
         if (cp.enabled === false) { await answer(cb.id, 'سرویس دلخواه غیرفعال است.', true); return; }
         await answer(cb.id);
-        const s = sess(tgId); s.flow = 'renew_custom_gb'; s.renewUser = userId; delete s.purchase;
-        return editText(chatId, mid, '✏️ تمدید با حجم دلخواه\n\n💰 قیمت هر گیگ: ' + fmtToman(cp.pricePerGB) + '\n📊 حداقل ' + cp.minGB + ' تا حداکثر ' + cp.maxGB + ' گیگ\n⏳ مدت اضافه: ' + cp.days + ' روز\n\nحجم مورد نظر را به گیگ وارد کنید (مثلاً 10):');
+        const s = sess(tgId); s.flow = 'renew_custom_gb'; s.renewUser = userId; delete s.purchase; delete s.customDraft;
+        return editText(chatId, mid, customPlanPrompt(cp, 'تمدید با حجم دلخواه'));
       }
       await answer(cb.id); return;
+    }
+    if (head === 'cd') {
+      const s = sess(tgId);
+      const draft = s.customDraft;
+      const val = parts[1];
+      if (val === '0') { await answer(cb.id); delete s.customDraft; delete s.flow; delete s.purchase; return editText(chatId, mid, '❌ سفارش لغو شد.'); }
+      if (!draft) { await answer(cb.id, 'ابتدا حجم را وارد کنید.', true); return; }
+      const cp = BkBotStore.getConfig().customPlan || {};
+      if (val === 'x') {
+        await answer(cb.id);
+        s.flow = 'custom_days_input';
+        return editText(chatId, mid, '✏️ مدت دلخواه\n\n📊 حجم: ' + fmtGB(draft.gb) + '\nتعداد روز را بین ' + cp.minDays + ' تا ' + cp.maxDays + ' وارد کنید (مثلاً 45):');
+      }
+      const days = Math.round(Number(val));
+      const minD = Number(cp.minDays) || 1, maxD = Number(cp.maxDays) || 365;
+      if (!isFinite(days) || days < minD || days > maxD) { await answer(cb.id, 'مدت نامعتبر است.', true); return; }
+      await answer(cb.id);
+      return finishCustomOrder(chatId, mid, tgId, s, draft, days);
     }
     if (head === 'w') {
       const sub = parts[1];
@@ -21318,6 +21894,8 @@ const BkBot = (() => {
     handleUpdate,
     __test: {
       handleText, handleCallback, send, sendWelcome, sessions,
+      deliverService, buildDeliveryCaption, buildMultipart, sendPhotoBuffer, subLinkFor, origin, locationLabel,
+      customPlanPrompt, customDaysKeyboard, handleCustomGB, handleCustomDaysInput, finishCustomOrder, getConfig: () => BkBotStore.getConfig(),
       getState: () => ({ running, state, generation, botInfo }),
       getCharge: () => offset, setCharge: (n) => { offset = n; }
     }
@@ -21335,5 +21913,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
+  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, BkQrCard, bkParseHostHeader, bkFormatOrigin, bkComputePublicOrigin, bkIsLocalHostName, bkNormalizeCustomPlan, calcCustomPlanPrice, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
 };
