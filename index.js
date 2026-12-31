@@ -13443,6 +13443,36 @@ function bkBuildUserStatusNode(user, tr, nowMs) {
   };
 }
 
+// BK_INACTIVE_NOTICE: a single unmistakable dummy node for clients of inactive users.
+// VPN apps refresh their subscription and replace cached nodes only on HTTP 200; a 403 left
+// stale working nodes behind in v2rayNG/V2Box/Reza. This node points at 127.0.0.1:3 so it never works.
+function bkInactiveNoticeLabel(user, status) {
+  const name = String((user && user.name) || '').trim() || 'User';
+  const suffix = ' | ' + '\u{1F464}' + ' ' + name;
+  if (status === 'exceeded') return '\u26D4' + ' حجم شما تمام شده است' + suffix;
+  if (status === 'expired') return '\u231B' + ' اشتراک شما منقضی شده است' + suffix;
+  return '\u{1F6AB}' + ' اشتراک شما غیرفعال شده است' + suffix;
+}
+function bkBuildInactiveNoticeNode(user, status) {
+  if (!user || !user.uuid) return null;
+  const label = bkInactiveNoticeLabel(user, status);
+  const uuid = String(user.uuid);
+  const sb = { type: 'vless', tag: label, server: BK_STATUS_NODE_HOST, server_port: BK_STATUS_NODE_PORT, uuid };
+  return {
+    name: label,
+    type: 'VLESS-NOTICE',
+    label: 'Account notice',
+    compat: true,
+    statusInfo: true, // kept out of the Auto Select (url-test) groups: it is a notice, not a working proxy
+    notice: true,
+    uri: 'vless://' + uuid + '@' + BK_STATUS_NODE_HOST + ':' + BK_STATUS_NODE_PORT +
+      '?security=&encryption=none&headerType=none&type=tcp#' + encodeURIComponent(label),
+    clash: { name: label, type: 'vless', server: BK_STATUS_NODE_HOST, port: BK_STATUS_NODE_PORT, uuid, network: 'tcp', tls: false },
+    singboxOutbound: [sb],
+    singboxJson: JSON.stringify([sb], null, 2)
+  };
+}
+
 // --- Module: lib/panel/http-panel.js ---
 function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostGetter, onUsersChanged) {
   const app = express();
@@ -17532,7 +17562,7 @@ html.rz-menu-open body .hamburger-btn.active {
     }
     const status = BkUsers.statusOf(user);
     if (status !== 'active') {
-      // BK_QUOTA_ENFORCE: disabled / expired / over-quota users cannot fetch configs (403).
+      // BK_QUOTA_ENFORCE: browser HTML portal keeps getting the 403 status page.
       const reason = status === 'expired' ? 'expired' : (status === 'exceeded' ? 'quota' : 'disabled');
       if (wantsHtml) {
         res.status(403);
@@ -17543,9 +17573,43 @@ html.rz-menu-open body .hamburger-btn.active {
         res.send(bkRenderSubStatus({ reason, brand: brandName, channelUrl, userName: user.name || '' }));
         return;
       }
-      res.status(403).type('text/plain; charset=utf-8').send(
-        status === 'expired' ? 'Subscription expired' : (status === 'exceeded' ? 'Subscription quota exceeded' : 'Subscription disabled')
-      );
+      // BK_INACTIVE_NOTICE: client subscription formats answer HTTP 200 with a single dummy notice
+      // node (127.0.0.1:3) instead of 403, so V2Ray/Clash/sing-box apps refresh and drop stale nodes.
+      const isClashSub = sub === '/clash' || sub === '/clash.yaml';
+      const isSbSub = sub === '/sb' || sub === '/sb/raw' || sub === '/sb/base64';
+      const isV2Sub = sub === '' || sub === '/base64' || sub === '/raw' || sub === '/sub';
+      if (!isClashSub && !isSbSub && !isV2Sub) {
+        res.status(404).type('text/plain; charset=utf-8').send('Not found');
+        return;
+      }
+      const noticeNode = bkBuildInactiveNoticeNode(user, status);
+      if (!noticeNode) {
+        res.status(403).type('text/plain; charset=utf-8').send('Subscription disabled');
+        return;
+      }
+      const noticeGen = new LinkGenerator(config, stateManager.state, getRequestHost(req));
+      bkUserSubHeaders(res, user);
+      if (isClashSub) {
+        res.status(200);
+        res.setHeader('Content-Type', 'text/yaml; charset=utf-8');
+        res.setHeader('Content-Disposition', 'inline; filename="reza-user.yaml"');
+        res.send(noticeGen.buildClashMetaYaml([noticeNode]));
+        return;
+      }
+      if (isSbSub) {
+        const jsonStr = noticeGen.buildSingBoxClientJson([noticeNode]);
+        const isBase64 = sub.endsWith('base64');
+        res.status(200);
+        res.setHeader('Content-Type', isBase64 ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8');
+        res.send(isBase64 ? Buffer.from(jsonStr).toString('base64') : jsonStr);
+        return;
+      }
+      const wantRaw = sub === '/raw' || (sub === '' && String(req.query.raw || '') === '1');
+      const safeName = String(user.name || 'user').replace(/[^\w.-]+/g, '_').slice(0, 24) || 'user';
+      res.status(200);
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Content-Disposition', `inline; filename="reza-${safeName}.txt"`);
+      res.send(wantRaw ? noticeNode.uri : Buffer.from(noticeNode.uri).toString('base64'));
       return;
     }
     // BK_USER_STATS: a client refreshing its subscription triggers a quick stats poll (10s cooldown,
@@ -19096,5 +19160,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
+  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
 };
