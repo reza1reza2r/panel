@@ -5212,8 +5212,11 @@ const RZ_SPACE_JS = `(function () {
       var inp = $('rzs-bot-bal-' + tgId);
       var val = inp ? Number(inp.value) : NaN;
       if (!isFinite(val) || val < 0) { toast('مقدار موجودی نامعتبر است', 'ربات'); return; }
-      botJson('/api/bot/users/' + encodeURIComponent(tgId) + '/balance', 'POST', { setToman: Math.round(val) }).then(function () {
-        toast('موجودی کاربر به‌روز شد', 'ربات');
+      botJson('/api/bot/users/' + encodeURIComponent(tgId) + '/balance', 'POST', { setToman: Math.round(val) }).then(function (d) {
+        var delta = Number(d && d.delta) || 0;
+        if (d && d.notified) toast('موجودی به‌روزرسانی شد و پیام به کاربر ارسال شد.', 'ربات');
+        else if (delta !== 0) toast('موجودی به‌روزرسانی شد (پیام تلگرام ارسال نشد: ' + ((d && d.notifyError) || 'نامشخص') + ')', 'ربات');
+        else toast('موجودی تغییری نکرد.', 'ربات');
         return botFetch('/api/bot/users').then(function (u) { B.users = u.users || []; renderBotDrawer(); });
       }).catch(function (e) { toast(e.message || 'خطا', 'Error'); });
     }
@@ -18161,9 +18164,22 @@ html.rz-menu-open body .hamburger-btn.active {
     bkBotNoStore(res);
     res.json({ ok: true, users: BkBotStore.listUsers() });
   });
-  app.post(`/${panelPath}/api/bot/users/:tgId/balance`, bkSessionOnly, bkSameOrigin, bkBotJson, (req, res) => {
-    try { bkBotNoStore(res); res.json({ ok: true, user: BkBot.adjustBalance(req.params.tgId, req.body || {}) }); }
-    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  app.post(`/${panelPath}/api/bot/users/:tgId/balance`, bkSessionOnly, bkSameOrigin, bkBotJson, async (req, res) => {
+    try {
+      bkBotNoStore(res);
+      const body = req.body || {};
+      const adj = BkBot.adjustBalanceWithDelta(req.params.tgId, body);
+      const notif = await BkBot.notifyBalanceChange(adj.user, adj.beforeBalance, adj.afterBalance, adj.delta, { notify: body.notify });
+      res.json({
+        ok: true,
+        user: adj.user,
+        delta: adj.delta,
+        beforeBalance: adj.beforeBalance,
+        afterBalance: adj.afterBalance,
+        notified: !!notif.notified,
+        notifyError: notif.notifyError || ''
+      });
+    } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
   });
   app.get(`/${panelPath}/api/bot/orders`, bkSessionOnly, (req, res) => {
     bkBotNoStore(res);
@@ -20906,10 +20922,11 @@ const BkBot = (() => {
     try { await deliverService(user.tgId, bkUser, order.type === 'renew' ? '✅ تمدید سرویس شما تایید شد!' : '✅ پرداخت شما تایید شد و سرویس شما آماده است!', { planLabel: order.note || 'سرویس دلخواه', days: order.days }); } catch (_) {}
     return { order: updated, panelUserId: bkUser && bkUser.id };
   }
-  function adjustBalance(tgId, body) {
+  function adjustBalanceWithDelta(tgId, body) {
     const user = BkBotStore.getUser(tgId);
     if (!user) throw new Error('کاربر ربات پیدا نشد');
     body = body || {};
+    const beforeBalance = Math.max(0, Math.round(Number(user.balanceToman || 0)));
     if (body.setToman !== undefined && body.setToman !== null && body.setToman !== '') {
       const v = Math.round(Number(body.setToman));
       if (!isFinite(v) || v < 0) throw new Error('موجودی نامعتبر است');
@@ -20917,10 +20934,48 @@ const BkBot = (() => {
     } else if (body.deltaToman !== undefined && body.deltaToman !== null && body.deltaToman !== '') {
       const d = Math.round(Number(body.deltaToman));
       if (!isFinite(d)) throw new Error('مبلغ نامعتبر است');
-      user.balanceToman = Math.max(0, Math.round(Number(user.balanceToman || 0) + d));
+      user.balanceToman = Math.max(0, Math.round(beforeBalance + d));
     } else throw new Error('deltaToman یا setToman لازم است');
+    const afterBalance = Math.max(0, Math.round(Number(user.balanceToman || 0)));
+    user.balanceToman = afterBalance;
     BkBotStore.saveUser(user);
-    return user;
+    return { user, beforeBalance, afterBalance, delta: afterBalance - beforeBalance };
+  }
+  function adjustBalance(tgId, body) {
+    return adjustBalanceWithDelta(tgId, body).user;
+  }
+  function buildBalanceMessage(beforeBalance, afterBalance, delta) {
+    delta = Math.round(Number(delta) || 0);
+    beforeBalance = Math.round(Number(beforeBalance) || 0);
+    afterBalance = Math.round(Number(afterBalance) || 0);
+    if (delta > 0) {
+      return '✅ موجودی کیف پول شما افزایش یافت!\n\n' +
+        '💰 مبلغ اضافه‌شده: <b>' + fmtToman(delta) + '</b>\n' +
+        '💼 موجودی قبلی: ' + fmtToman(beforeBalance) + '\n' +
+        '✨ موجودی فعلی: <b>' + fmtToman(afterBalance) + '</b>\n\n' +
+        'می‌تونید همین الان از بخش «🛍 خرید سرویس» استفاده کنید.';
+    }
+    if (delta < 0) {
+      return 'ℹ️ موجودی کیف پول شما کاهش یافت:\n\n' +
+        '➖ مبلغ کسرشده: <b>' + fmtToman(Math.abs(delta)) + '</b>\n' +
+        '💼 موجودی قبلی: ' + fmtToman(beforeBalance) + '\n' +
+        '✨ موجودی فعلی: <b>' + fmtToman(afterBalance) + '</b>';
+    }
+    return '';
+  }
+  async function notifyBalanceChange(user, beforeBalance, afterBalance, delta, opts) {
+    opts = opts || {};
+    const d = Math.round(Number(delta) || 0);
+    if (!user || !user.tgId || d === 0) return { notified: false, notifyError: '' };
+    if (opts.notify === false || opts.notify === 'false' || opts.notify === 0 || opts.notify === '0') return { notified: false, notifyError: '' };
+    const text = buildBalanceMessage(beforeBalance, afterBalance, d);
+    if (!text) return { notified: false, notifyError: '' };
+    try {
+      await send(user.tgId, text, { parse_mode: 'HTML' });
+      return { notified: true, notifyError: '' };
+    } catch (err) {
+      return { notified: false, notifyError: tgErrMsg(err) };
+    }
   }
 
   // ---------- update handling ----------
@@ -21890,12 +21945,12 @@ const BkBot = (() => {
   }
   return {
     attach, boot, start, stop, restart, status, publicConfig, applyConfig, setEnabled, testConnection,
-    resolveOrder, adjustBalance, notifyLogin,
+    resolveOrder, adjustBalance, adjustBalanceWithDelta, notifyBalanceChange, buildBalanceMessage, notifyLogin,
     handleUpdate,
     __test: {
       handleText, handleCallback, send, sendWelcome, sessions,
       deliverService, buildDeliveryCaption, buildMultipart, sendPhotoBuffer, subLinkFor, origin, locationLabel,
-      customPlanPrompt, customDaysKeyboard, handleCustomGB, handleCustomDaysInput, finishCustomOrder, getConfig: () => BkBotStore.getConfig(),
+      customPlanPrompt, customDaysKeyboard, handleCustomGB, handleCustomDaysInput, finishCustomOrder, buildBalanceMessage, notifyBalanceChange, getConfig: () => BkBotStore.getConfig(),
       getState: () => ({ running, state, generation, botInfo }),
       getCharge: () => offset, setCharge: (n) => { offset = n; }
     }
