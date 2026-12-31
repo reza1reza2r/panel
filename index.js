@@ -9276,6 +9276,129 @@ function bkCertSha256(certPath) {
   } catch (_) { return ''; }
 }
 
+// --- Multi-user core reload helpers ---
+// Wait for a child process to exit, escalating to SIGKILL after timeoutMs so a core reload never hangs.
+function bkWaitForProcessExit(proc, timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    if (!proc || proc.exitCode !== null || proc.signalCode !== null) {
+      resolve({ exited: true, forced: false });
+      return;
+    }
+    let done = false;
+    let timer = null;
+    let killTimer = null;
+    const finish = (result) => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      if (killTimer) clearTimeout(killTimer);
+      try { proc.removeListener('exit', onExit); } catch (_) {}
+      resolve(result);
+    };
+    const onExit = () => finish({ exited: true, forced: false });
+    proc.once('exit', onExit);
+    timer = setTimeout(() => {
+      try { proc.kill('SIGKILL'); } catch (_) {}
+      killTimer = setTimeout(() => finish({ exited: proc.exitCode !== null || proc.signalCode !== null, forced: true }), 1500);
+    }, Math.max(250, Number(timeoutMs) || 5000));
+  });
+}
+
+// Signature of the active BkUsers accounts that get baked into engine configs. User API handlers compare
+// before/after so name/note/quota edits and reset-traffic do not restart the cores, while create/delete or
+// enable/disable/expiry changes that alter the active account list do.
+function bkActiveAccountsSignature(stateManager) {
+  try {
+    const list = (stateManager && typeof stateManager.getActiveUserAccounts === 'function') ? stateManager.getActiveUserAccounts() : [];
+    return (Array.isArray(list) ? list : [])
+      .filter((a) => a && a.uuid && a.tag)
+      .map((a) => String(a.tag) + ':' + String(a.uuid))
+      .sort()
+      .join('|');
+  } catch (_) { return ''; }
+}
+
+// Debounced, serialized reload of sing-box + Xray-core after multi-user changes.
+function createUsersReloadController(opts = {}) {
+  const stateManager = opts.stateManager || null;
+  const singboxInstance = opts.singboxInstance || null;
+  const xrayInstance = opts.xrayInstance || null;
+  const debounceMs = Math.max(100, Number(opts.debounceMs) || 800);
+  let timer = null;
+  let running = false;
+  let pending = false;
+  let disposed = false;
+  let reasons = [];
+  let lastResult = null;
+  let runCount = 0;
+
+  const accountCount = () => {
+    try {
+      const list = (stateManager && typeof stateManager.getActiveUserAccounts === 'function') ? stateManager.getActiveUserAccounts() : [];
+      return Array.isArray(list) ? list.length : 0;
+    } catch (_) { return 0; }
+  };
+
+  async function runReload() {
+    if (disposed) return lastResult;
+    if (running) { pending = true; return lastResult; }
+    running = true;
+    try {
+      do {
+        pending = false;
+        const why = reasons.length ? reasons.join(', ') : 'users changed';
+        reasons = [];
+        runCount++;
+        const activeCount = accountCount();
+        Logger.info(`[Users] Reloading VPN cores (${activeCount} active user${activeCount === 1 ? '' : 's'}) — ${why}...`);
+        const result = { at: new Date().toISOString(), runs: runCount, activeUsers: activeCount, reason: why, singbox: null, xray: null };
+        if (singboxInstance && typeof singboxInstance.reload === 'function') {
+          try { result.singbox = await singboxInstance.reload(); }
+          catch (err) { result.singbox = { ok: false, error: err.message }; Logger.error('[Users] sing-box reload failed: ' + err.message); }
+        }
+        if (xrayInstance && typeof xrayInstance.reload === 'function') {
+          try { result.xray = await xrayInstance.reload(); }
+          catch (err) { result.xray = { ok: false, error: err.message }; Logger.error('[Users] Xray-core reload failed: ' + err.message); }
+        }
+        const sbOk = !result.singbox || result.singbox.ok || result.singbox.skipped;
+        const xrOk = !result.xray || result.xray.ok || result.xray.skipped;
+        result.ok = Boolean(sbOk && xrOk);
+        lastResult = result;
+        if (result.ok) Logger.success(`[Users] VPN cores reloaded (${activeCount} active user${activeCount === 1 ? '' : 's'})${pending ? ' — more changes pending' : ''}.`);
+        else Logger.error('[Users] VPN core reload finished with errors: ' + JSON.stringify({ singbox: result.singbox, xray: result.xray }));
+      } while (pending && !disposed);
+      return lastResult;
+    } finally {
+      running = false;
+    }
+  }
+
+  function schedule(reason) {
+    if (disposed) return false;
+    reasons.push(String(reason || 'users changed').slice(0, 120));
+    if (reasons.length > 10) reasons = reasons.slice(-10);
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      runReload().catch((err) => Logger.error('[Users] reload task error: ' + err.message));
+    }, debounceMs);
+    if (timer.unref) timer.unref();
+    return true;
+  }
+
+  function dispose() {
+    disposed = true;
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+
+  return {
+    schedule,
+    reloadNow: () => runReload(),
+    dispose,
+    status: () => ({ disposed, running, pending, scheduled: !!timer, debounceMs, lastResult })
+  };
+}
+
 // --- Module: lib/engines/singbox.js ---
 class SingBoxEngine {
   constructor(config, stateManager, allocatedPorts) {
@@ -9775,6 +9898,9 @@ class SingBoxEngine {
       Logger.warn('sing-box executable missing. Core engine skipped.');
       return false;
     }
+    this._shutdown = false;
+    this._stopping = false;
+    this._restarts = 0;
 
     // BK_USER_STATS: only stats-enabled builds expose the v2ray_api StatsService.
     const probe = bkProbeSingBoxBinary(this.paths.singboxBin);
@@ -9810,11 +9936,12 @@ class SingBoxEngine {
       }
     } catch (_) {}
     const logFd = fs.openSync(this.paths.singboxLog, 'a');
-    this.process = spawn(this.paths.singboxBin, ['run', '-c', this.paths.singboxConfig], {
+    const proc = spawn(this.paths.singboxBin, ['run', '-c', this.paths.singboxConfig], {
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: false
     });
-    Logger.info(`sing-box started (pid ${this.process.pid})`);
+    this.process = proc;
+    Logger.info(`sing-box started (pid ${proc.pid})`);
     // Mirror sing-box output to its log file and surface warnings/errors (rate-limited) in the container log.
     let windowStart = Date.now();
     let printed = 0;
@@ -9827,22 +9954,23 @@ class SingBoxEngine {
         if (++printed <= 15) console.log('[sing-box] ' + line.trim().slice(0, 300));
       }
     };
-    this.process.stdout.on('data', onData);
-    this.process.stderr.on('data', onData);
+    proc.stdout.on('data', onData);
+    proc.stderr.on('data', onData);
 
-    this.process.on('error', (err) => {
+    proc.on('error', (err) => {
       Logger.error(`sing-box process error: ${err.message}`);
     });
 
-    this.process.on('exit', (code, sig) => {
+    proc.on('exit', (code, sig) => {
       try { fs.closeSync(logFd); } catch {}
-      if (this._stopping) return;
+      // Ignore exits from a process that a reload already replaced, and intentional reload/shutdown stops.
+      if (this._stopping || this.process !== proc) return;
       Logger.warn(`sing-box exited with code ${code} (${sig || 'none'})`);
       this._restarts = (this._restarts || 0) + 1;
       if (this._restarts <= 20) {
         const delay = Math.min(30000, 1000 * this._restarts);
         Logger.warn(`Restarting sing-box in ${delay / 1000}s (attempt ${this._restarts})...`);
-        setTimeout(() => { if (!this._stopping) this._spawn(); }, delay);
+        setTimeout(() => { if (!this._stopping && this.process === proc) this._spawn(); }, delay);
       } else {
         Logger.error('sing-box keeps crashing; giving up. Check sing-box.log in the data directory.');
       }
@@ -9862,7 +9990,69 @@ class SingBoxEngine {
     }, 2500);
   }
 
+  async reload() {
+    if (this._reloadPromise) return this._reloadPromise;
+    this._reloadPromise = (async () => {
+      if (this._shutdown) return { ok: false, skipped: true, error: 'engine stopped' };
+      if (!fs.existsSync(this.paths.singboxBin)) {
+        Logger.warn('[Users] sing-box binary missing; skipping sing-box core reload.');
+        return { ok: false, skipped: true, error: 'sing-box binary missing' };
+      }
+      // Build + validate the candidate config BEFORE stopping the running core, so a bad config never takes VPN down.
+      let configData = null;
+      try {
+        ensureTlsCertificates(this.paths.certPath, this.paths.keyPath, this.config.sniHy2);
+        this.generateRealityKeys();
+        configData = this.buildJsonConfig();
+        configData = this.validateAndSanitize(configData);
+      } catch (err) {
+        Logger.error('[Users] sing-box config build failed: ' + err.message);
+        return { ok: false, error: err.message };
+      }
+      if (!configData) {
+        Logger.error('[Users] sing-box validation failed; keeping the previous core running.');
+        return { ok: false, error: 'sing-box validation failed' };
+      }
+      try {
+        const tmpCfg = this.paths.singboxConfig + '.' + process.pid + '.tmp';
+        fs.writeFileSync(tmpCfg, JSON.stringify(configData, null, 2), 'utf8');
+        fs.renameSync(tmpCfg, this.paths.singboxConfig);
+      } catch (err) {
+        Logger.error('[Users] could not write sing-box config: ' + err.message);
+        return { ok: false, error: err.message };
+      }
+      const old = this.process;
+      if (old) {
+        this._stopping = true;
+        try { if (old.exitCode === null && old.signalCode === null) old.kill('SIGTERM'); } catch (_) {}
+        const stopped = await bkWaitForProcessExit(old, 5000);
+        Logger.info(`sing-box stopped for reload${stopped.forced ? ' (forced after timeout)' : ''}.`);
+      }
+      if (this._shutdown) return { ok: false, skipped: true, error: 'engine stopped' };
+      this._stopping = false;
+      this._restarts = 0;
+      this.process = null;
+      try {
+        this._spawn();
+      } catch (err) {
+        this._stopping = !!this._shutdown;
+        Logger.error('[Users] sing-box could not respawn: ' + err.message);
+        return { ok: false, error: err.message };
+      }
+      this._probeInbounds(configData);
+      const activeCount = (this.stateManager && typeof this.stateManager.getActiveUserAccounts === 'function') ? this.stateManager.getActiveUserAccounts().length : 0;
+      Logger.success(`[Users] sing-box reloaded with ${activeCount} active user account(s).`);
+      return { ok: true, pid: this.process && this.process.pid, activeUsers: activeCount, configFile: this.paths.singboxConfig };
+    })().catch((err) => {
+      if (!this._shutdown) this._stopping = false;
+      Logger.error('[Users] sing-box reload error: ' + err.message);
+      return { ok: false, error: err.message };
+    }).finally(() => { this._reloadPromise = null; });
+    return this._reloadPromise;
+  }
+
   stop() {
+    this._shutdown = true;
     this._stopping = true;
     if (this.process && !this.process.killed) {
       try {
@@ -9952,19 +10142,35 @@ class XrayEngine {
     return cfg;
   }
 
-  start() {
-    if (!fs.existsSync(this.paths.xrayBin)) return false;
-    if (!this.ports.xhttp && !this.ports.ssWs) return false;
-    fs.writeFileSync(this.paths.xrayConfig, JSON.stringify(this.buildConfig(), null, 2), 'utf8');
+  _writeAndTestConfig() {
+    try {
+      const tmpCfg = this.paths.xrayConfig + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmpCfg, JSON.stringify(this.buildConfig(), null, 2), 'utf8');
+      fs.renameSync(tmpCfg, this.paths.xrayConfig);
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
     try {
       const t = spawnSync(this.paths.xrayBin, ['run', '-test', '-c', this.paths.xrayConfig], { encoding: 'utf8', timeout: 20000 });
       if (t.status !== 0) {
-        Logger.error('Xray config test failed: ' + String(t.stdout || t.stderr || '').replace(/\x1b\[[0-9;]*m/g, '').trim().split('\n').slice(-3).join(' | '));
-        return false;
+        const errText = String(t.stdout || t.stderr || '').replace(/\x1b\[[0-9;]*m/g, '').trim().split('\n').slice(-3).join(' | ');
+        Logger.error('Xray config test failed: ' + errText);
+        return { ok: false, error: errText || 'config test failed' };
       }
     } catch (err) {
       Logger.warn('Xray config test could not run: ' + err.message);
     }
+    return { ok: true };
+  }
+
+  start() {
+    if (!fs.existsSync(this.paths.xrayBin)) return false;
+    if (!this.ports.xhttp && !this.ports.ssWs) return false;
+    this._shutdown = false;
+    this._stopping = false;
+    this._restarts = 0;
+    const prep = this._writeAndTestConfig();
+    if (!prep.ok) return false;
     this._spawn();
     this._probe();
     return true;
@@ -9975,8 +10181,9 @@ class XrayEngine {
       if (fs.existsSync(this.paths.xrayLog) && fs.statSync(this.paths.xrayLog).size > 5 * 1024 * 1024) fs.truncateSync(this.paths.xrayLog, 0);
     } catch (_) {}
     const logFd = fs.openSync(this.paths.xrayLog, 'a');
-    this.process = spawn(this.paths.xrayBin, ['run', '-c', this.paths.xrayConfig], { stdio: ['ignore', 'pipe', 'pipe'], detached: false });
-    Logger.info(`Xray-core started (pid ${this.process.pid})${this.ports.xhttp ? ', VLESS-XHTTP on 127.0.0.1:' + this.ports.xhttp : ''}${this.ports.ssWs ? ', Shadowsocks-WS on 127.0.0.1:' + this.ports.ssWs : ''}`);
+    const proc = spawn(this.paths.xrayBin, ['run', '-c', this.paths.xrayConfig], { stdio: ['ignore', 'pipe', 'pipe'], detached: false });
+    this.process = proc;
+    Logger.info(`Xray-core started (pid ${proc.pid})${this.ports.xhttp ? ', VLESS-XHTTP on 127.0.0.1:' + this.ports.xhttp : ''}${this.ports.ssWs ? ', Shadowsocks-WS on 127.0.0.1:' + this.ports.ssWs : ''}`);
     let windowStart = Date.now();
     let printed = 0;
     const onData = (buf) => {
@@ -9989,18 +10196,19 @@ class XrayEngine {
         if (++printed <= 15) console.log('[xray] ' + line.trim().slice(0, 300));
       }
     };
-    this.process.stdout.on('data', onData);
-    this.process.stderr.on('data', onData);
-    this.process.on('error', (err) => Logger.error(`Xray process error: ${err.message}`));
-    this.process.on('exit', (code, sig) => {
+    proc.stdout.on('data', onData);
+    proc.stderr.on('data', onData);
+    proc.on('error', (err) => Logger.error(`Xray process error: ${err.message}`));
+    proc.on('exit', (code, sig) => {
       try { fs.closeSync(logFd); } catch (_) {}
-      if (this._stopping) return;
+      // Ignore exits from a process that a reload already replaced, and intentional reload/shutdown stops.
+      if (this._stopping || this.process !== proc) return;
       Logger.warn(`Xray-core exited with code ${code} (${sig || 'none'})`);
       this._restarts = (this._restarts || 0) + 1;
       if (this._restarts <= 20) {
         const delay = Math.min(30000, 1000 * this._restarts);
         Logger.warn(`Restarting Xray-core in ${delay / 1000}s (attempt ${this._restarts})...`);
-        setTimeout(() => { if (!this._stopping) this._spawn(); }, delay);
+        setTimeout(() => { if (!this._stopping && this.process === proc) this._spawn(); }, delay);
       } else {
         Logger.error('Xray-core keeps crashing; giving up. See xray.log in the data directory.');
       }
@@ -10020,7 +10228,55 @@ class XrayEngine {
     }, 2500);
   }
 
+  async reload() {
+    if (this._reloadPromise) return this._reloadPromise;
+    this._reloadPromise = (async () => {
+      if (this._shutdown) return { ok: false, skipped: true, error: 'engine stopped' };
+      if (!fs.existsSync(this.paths.xrayBin)) {
+        Logger.warn('[Users] Xray-core binary missing; skipping Xray-core reload.');
+        return { ok: false, skipped: true, error: 'Xray-core binary missing' };
+      }
+      if (!this.ports.xhttp && !this.ports.ssWs) return { ok: false, skipped: true, error: 'no Xray ports' };
+      // Build + test the candidate config BEFORE stopping the running core, so a bad config never takes VPN down.
+      let prep;
+      try { prep = this._writeAndTestConfig(); }
+      catch (err) { prep = { ok: false, error: err.message }; }
+      if (!prep.ok) {
+        Logger.error('[Users] Xray-core validation failed; keeping the previous core running.');
+        return { ok: false, error: prep.error || 'Xray config test failed' };
+      }
+      const old = this.process;
+      if (old) {
+        this._stopping = true;
+        try { if (old.exitCode === null && old.signalCode === null) old.kill('SIGTERM'); } catch (_) {}
+        const stopped = await bkWaitForProcessExit(old, 5000);
+        Logger.info(`Xray-core stopped for reload${stopped.forced ? ' (forced after timeout)' : ''}.`);
+      }
+      if (this._shutdown) return { ok: false, skipped: true, error: 'engine stopped' };
+      this._stopping = false;
+      this._restarts = 0;
+      this.process = null;
+      try {
+        this._spawn();
+      } catch (err) {
+        this._stopping = !!this._shutdown;
+        Logger.error('[Users] Xray-core could not respawn: ' + err.message);
+        return { ok: false, error: err.message };
+      }
+      this._probe();
+      const activeCount = (this.stateManager && typeof this.stateManager.getActiveUserAccounts === 'function') ? this.stateManager.getActiveUserAccounts().length : 0;
+      Logger.success(`[Users] Xray-core reloaded with ${activeCount} active user account(s).`);
+      return { ok: true, pid: this.process && this.process.pid, activeUsers: activeCount, configFile: this.paths.xrayConfig };
+    })().catch((err) => {
+      if (!this._shutdown) this._stopping = false;
+      Logger.error('[Users] Xray-core reload error: ' + err.message);
+      return { ok: false, error: err.message };
+    }).finally(() => { this._reloadPromise = null; });
+    return this._reloadPromise;
+  }
+
   stop() {
+    this._shutdown = true;
     this._stopping = true;
     if (this.process && !this.process.killed) {
       try { this.process.kill('SIGTERM'); } catch (_) {}
@@ -12947,9 +13203,14 @@ function bkSubBuildModel(user, nodes, opts) {
 }
 
 // --- Module: lib/panel/http-panel.js ---
-function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostGetter) {
+function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostGetter, onUsersChanged) {
   const app = express();
   const panelPath = config.panelPath.replace(/^\//, '') || 'knight';
+  const bkNotifyUsersChanged = (reason) => {
+    if (typeof onUsersChanged !== 'function') return false;
+    try { return onUsersChanged(reason) !== false; }
+    catch (err) { Logger.warn('Users reload hook failed: ' + err.message); return false; }
+  };
 
   // ===== Reza Panel Telegram admin bot (long polling; no webhook/domain required) =====
   // Keep the bot token in the hosting environment as BOT_TOKEN. Never commit it to source control.
@@ -16919,32 +17180,46 @@ html.rz-menu-open body .hamburger-btn.active {
   });
   app.post(`/${panelPath}/api/users`, bkSessionOnly, bkSameOrigin, express.json({ limit: '16kb' }), (req, res) => {
     try {
+      const beforeSig = bkActiveAccountsSignature(stateManager);
       const created = BkUsers.create(req.body || {});
+      const afterSig = bkActiveAccountsSignature(stateManager);
+      // Active accounts changed -> debounced core reload; the HTTP response returns immediately.
+      const reloadScheduled = (afterSig !== beforeSig) ? bkNotifyUsersChanged('user created: ' + created.id) : false;
       res.setHeader('Cache-Control', 'no-store');
       res.status(201).json({
         ok: true,
         user: BkUsers.list({ origin: bkUsersOrigin(req), panelPath }).find((u) => u.id === created.id),
-        summary: BkUsers.summary()
+        summary: BkUsers.summary(),
+        coresReloadScheduled: reloadScheduled
       });
     } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
   });
   app.patch(`/${panelPath}/api/users/:id`, bkSessionOnly, bkSameOrigin, express.json({ limit: '16kb' }), (req, res) => {
     try {
+      const beforeSig = bkActiveAccountsSignature(stateManager);
       const updated = BkUsers.update(req.params.id, req.body || {});
       if (!updated) return res.status(404).json({ ok: false, error: 'user not found' });
+      const afterSig = bkActiveAccountsSignature(stateManager);
+      // Only reload when the active account list actually changed (create/delete/enable/disable/expiry);
+      // name/note/quota-only edits are no-ops for the running core configs.
+      const reloadScheduled = (afterSig !== beforeSig) ? bkNotifyUsersChanged('user updated: ' + updated.id) : false;
       res.setHeader('Cache-Control', 'no-store');
       res.json({
         ok: true,
         user: BkUsers.list({ origin: bkUsersOrigin(req), panelPath }).find((u) => u.id === updated.id),
-        summary: BkUsers.summary()
+        summary: BkUsers.summary(),
+        coresReloadScheduled: reloadScheduled
       });
     } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
   });
   app.delete(`/${panelPath}/api/users/:id`, bkSessionOnly, bkSameOrigin, (req, res) => {
+    const beforeSig = bkActiveAccountsSignature(stateManager);
     const removed = BkUsers.remove(req.params.id);
     if (!removed) return res.status(404).json({ ok: false, error: 'user not found' });
+    const afterSig = bkActiveAccountsSignature(stateManager);
+    const reloadScheduled = (afterSig !== beforeSig) ? bkNotifyUsersChanged('user deleted: ' + req.params.id) : false;
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ ok: true, summary: BkUsers.summary() });
+    res.json({ ok: true, summary: BkUsers.summary(), coresReloadScheduled: reloadScheduled });
   });
   app.post(`/${panelPath}/api/users/:id/reset-traffic`, bkSessionOnly, bkSameOrigin, (req, res) => {
     const user = BkUsers.get(req.params.id);
@@ -18417,7 +18692,8 @@ async function startGate(userConfig = {}) {
     argo: !!(argoInstance && argoInstance.process && !argoInstance.process.killed)
   });
 
-  const { server: expressServer, app: expressApp } = createHttpPanel(config, stateMgr, engineStatusGetter, () => resolvedHost);
+  const usersReload = createUsersReloadController({ stateManager: stateMgr, singboxInstance, xrayInstance });
+  const { server: expressServer, app: expressApp } = createHttpPanel(config, stateMgr, engineStatusGetter, () => resolvedHost, (reason) => usersReload.schedule(reason));
   const tcpRouter = new TcpRouter(config, allocatedPorts, expressServer, expressApp);
   await tcpRouter.start();
 
@@ -18434,6 +18710,7 @@ async function startGate(userConfig = {}) {
   // Graceful shutdown
   const shutdown = () => {
     Logger.info('Stopping Reza Panel...');
+    try { usersReload.dispose(); } catch (_) {}
     try { BkUserStats.stop(); } catch (_) {}
     if (singboxInstance) singboxInstance.stop();
     if (xrayInstance) xrayInstance.stop();
@@ -18458,6 +18735,7 @@ async function startGate(userConfig = {}) {
     singboxInstance,
     xrayInstance,
     argoInstance,
+    usersReload,
     shutdown
   };
 }
@@ -18473,5 +18751,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, bkSubBuildModel, bkRenderSubPortal, bkProbeSingBoxBinary, bkSingBoxStatsAsset }
+  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, bkSubBuildModel, bkRenderSubPortal, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
 };
