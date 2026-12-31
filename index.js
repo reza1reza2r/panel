@@ -1732,6 +1732,101 @@ html.rzs-on body { color: #e8f6ff !important; }
   .rzs-tl { width: 162px; }
   .rzs-tr .rzs-ic.tg { display: none; }
 }
+/* ---------- TELEGRAM BOT SECTION (RTL Persian) ---------- */
+.rzs-tab-bot .rzs-tab-dot {
+  width: 6px; height: 6px; border-radius: 50%; margin-left: 1px; flex: 0 0 auto;
+  background: #6b7c93; transition: background .25s ease, box-shadow .25s ease;
+}
+.rzs-tab-bot .rzs-tab-dot.online { background: #59f0d0; box-shadow: 0 0 8px rgba(89, 240, 208, .9); }
+.rzs-tab-bot .rzs-tab-dot.error { background: #ff6b7a; box-shadow: 0 0 8px rgba(255, 107, 122, .9); }
+.rzs-tab-bot .rzs-tab-dot.starting { background: #ffd28a; box-shadow: 0 0 8px rgba(255, 210, 138, .8); }
+.rzs-tab-bot .rzs-tab-lb { white-space: nowrap; }
+.rzs-bot { direction: rtl; text-align: right; font-family: 'Vazirmatn', 'Segoe UI', Tahoma, var(--rzs-font); font-size: 12px; color: #e9f5ff; }
+.rzs-bot button, .rzs-bot input, .rzs-bot select, .rzs-bot textarea { font-family: inherit; }
+.rzs-bot-subnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.rzs-bot-subnav button {
+  height: 28px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(190, 226, 255, .18); background: rgba(10, 22, 40, .45);
+  color: var(--rzs-soft); font-size: 10.5px; font-weight: 500;
+  transition: border-color .2s ease, background .2s ease, color .2s ease;
+}
+.rzs-bot-subnav button:hover { border-color: rgba(200, 236, 255, .45); color: #fff; }
+.rzs-bot-subnav button.active {
+  border-color: rgba(150, 225, 255, .58); background: rgba(40, 128, 210, .34); color: #fff;
+  box-shadow: 0 0 18px -8px var(--rzs-glow);
+}
+.rzs-bot-banner {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 14px; border: 1px solid rgba(160, 220, 255, .16);
+  background: linear-gradient(180deg, rgba(12, 28, 52, .62), rgba(5, 12, 24, .5));
+  margin-bottom: 12px;
+}
+.rzs-bot-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rzs-bot-state { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #f3fbff; }
+.rzs-bot-state i { width: 9px; height: 9px; border-radius: 50%; background: #6b7c93; flex: 0 0 auto; }
+.rzs-bot-state.online i { background: #59f0d0; box-shadow: 0 0 10px rgba(89, 240, 208, .85); }
+.rzs-bot-state.error i { background: #ff6b7a; box-shadow: 0 0 10px rgba(255, 107, 122, .85); }
+.rzs-bot-state.starting i { background: #ffd28a; box-shadow: 0 0 10px rgba(255, 210, 138, .85); }
+.rzs-bot-muted { color: var(--rzs-mut); font-size: 10.5px; line-height: 1.8; }
+.rzs-bot-err {
+  border-radius: 10px; padding: 8px 10px; font-size: 11px; line-height: 1.7;
+  color: #ffc3c9; background: rgba(130, 30, 46, .26); border: 1px solid rgba(255, 150, 160, .28);
+  word-break: break-word;
+}
+.rzs-bot-ok {
+  border-radius: 10px; padding: 8px 10px; font-size: 11px; line-height: 1.7;
+  color: #b9f6ff; background: rgba(20, 86, 110, .26); border: 1px solid rgba(140, 220, 255, .25);
+  word-break: break-word;
+}
+.rzs-bot-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.rzs-bot-stat {
+  padding: 10px 11px; border-radius: 12px; border: 1px solid rgba(160, 220, 255, .12);
+  background: rgba(7, 16, 30, .5);
+}
+.rzs-bot-stat span { display: block; font-size: 9.5px; color: var(--rzs-dim); margin-bottom: 3px; }
+.rzs-bot-stat b { display: block; font-size: 13px; font-weight: 600; color: #f4fbff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rzs-bot-card {
+  padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(160, 220, 255, .12);
+  background: linear-gradient(180deg, rgba(10, 22, 42, .5), rgba(4, 10, 20, .42));
+  margin-bottom: 8px;
+}
+.rzs-bot-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.rzs-bot-card-head b { font-size: 12.5px; color: #f3fbff; }
+.rzs-bot-card small { display: block; color: var(--rzs-mut); font-size: 10px; line-height: 1.8; }
+.rzs-bot-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9.5px; border: 1px solid rgba(160, 220, 255, .22); color: var(--rzs-soft); }
+.rzs-bot-chip.pending { color: #ffe0a8; border-color: rgba(255, 200, 120, .4); }
+.rzs-bot-chip.approved { color: #9df6d8; border-color: rgba(120, 240, 200, .4); }
+.rzs-bot-chip.rejected { color: #ffb3bb; border-color: rgba(255, 150, 160, .4); }
+.rzs-bot-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rzs-bot-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.rzs-bot .rzs-field, .rzs-bot .rzs-label { text-align: right; }
+.rzs-bot textarea.rzs-bot-area {
+  width: 100%; min-height: 70px; box-sizing: border-box; resize: vertical;
+  background: rgba(6, 14, 26, .45); border: 1px solid rgba(190, 226, 255, .18); border-radius: 10px;
+  color: #f2fbff; font-size: 11.5px; padding: 8px 9px; outline: none; line-height: 1.8;
+  user-select: text; -webkit-user-select: text;
+}
+.rzs-bot textarea.rzs-bot-area:focus { border-color: rgba(220, 245, 255, .55); }
+.rzs-bot select.rzs-bot-sel {
+  height: 32px; width: 100%; border-radius: 9px; border: 1px solid rgba(190, 226, 255, .2);
+  background: rgba(6, 14, 26, .6); color: #f2fbff; font-size: 11px; padding: 0 6px; outline: none;
+}
+.rzs-bot-check { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--rzs-soft); cursor: pointer; margin-top: 10px; }
+.rzs-bot-check input { accent-color: #38a8ff; width: 14px; height: 14px; }
+.rzs-bot-sec {
+  margin: 16px 0 8px; padding-top: 10px; border-top: 1px solid rgba(170, 220, 255, .1);
+  font-size: 10px; font-weight: 700; color: var(--rzs-b) ; display: flex; align-items: center; gap: 6px;
+}
+.rzs-bot-sec:first-of-type { border-top: 0; padding-top: 0; margin-top: 4px; }
+.rzs-bot-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rzs-bot-planrow { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: center; margin-bottom: 4px; }
+.rzs-bot-planrow .rzs-field { height: 30px !important; font-size: 11px !important; }
+.rzs-bot-empty { font-size: 11px; color: var(--rzs-mut); padding: 12px 0; text-align: center; }
+@media (max-width: 640px) {
+  .rzs-tab-bot .rzs-tab-lb { font-size: 8.5px; letter-spacing: 0; }
+  .rzs-bot-grid3 { grid-template-columns: 1fr 1fr; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rzs-pin-dot::after { animation: none; }
   .rzs-live i, .rzs-live-dot { animation: none; }
@@ -3584,6 +3679,7 @@ const RZ_SPACE_JS = `(function () {
         '<button type="button" class="rzs-tab" data-shape="genome"><span class="rzs-tab-ic" aria-hidden="true">' + IC.link + '</span><span class="rzs-tab-lb">Sub</span></button>' +
         '<button type="button" class="rzs-tab" data-shape="cortex"><span class="rzs-tab-ic" aria-hidden="true">' + IC.users + '</span><span class="rzs-tab-lb">Users</span></button>' +
         '<button type="button" class="rzs-tab" data-shape="singularity"><span class="rzs-tab-ic" aria-hidden="true">' + IC.orbit + '</span><span class="rzs-tab-lb">Space</span></button>' +
+        '<button type="button" class="rzs-tab rzs-tab-bot" data-bot="1" title="ربات تلگرام"><span class="rzs-tab-ic" aria-hidden="true">' + IC.tg + '</span><span class="rzs-tab-lb">ربات تلگرام</span><i class="rzs-tab-dot" id="rzs-bot-dot"></i></button>' +
       '</nav>' +
       '<div class="rzs-search">' +
         '<span class="rzs-search-ic">' + IC.search + '</span>' +
@@ -3610,7 +3706,8 @@ const RZ_SPACE_JS = `(function () {
       filter: '', busy: false, lastSync: 0,
       net: null, netAt: 0, netBusy: false, netErr: null,
       ping: { hist: [], busy: false, err: null },
-      who: null, whoAt: 0, whoBusy: false, whoErr: null
+      who: null, whoAt: 0, whoBusy: false, whoErr: null,
+      bot: { status: null, config: null, users: [], orders: [], gifts: [], tab: 'status', loaded: false, testMsg: '', testErr: '' }
     };
 
     function api(url, opts) {
@@ -3983,12 +4080,17 @@ const RZ_SPACE_JS = `(function () {
         renderMyIpDrawer();
         if (!S.who && !S.whoBusy) loadWho(false, true);
       }
+      else if (name === 'bot') {
+        renderBotDrawer();
+        loadBotAll();
+      }
     }
     function closeDrawer() {
       S.drawer = null; S.drawerUser = null; S.formOpen = false;
       var dw = $('rzs-drawer');
       if (dw) { dw.classList.remove('open'); dw.setAttribute('aria-hidden', 'true'); }
       $('rzs-scrim').classList.remove('on');
+      try { syncTabs(); } catch (e) {}
     }
     function setDwHead(kicker, title, sub, icon) {
       $('rzs-dw-kicker').textContent = kicker || '';
@@ -4737,6 +4839,390 @@ const RZ_SPACE_JS = `(function () {
       bindWho(body);
     }
 
+    /* ----- Telegram bot drawer (RTL Persian) ----- */
+    function botState() {
+      if (!S.bot) S.bot = { status: null, config: null, users: [], orders: [], gifts: [], tab: 'status', loaded: false, testMsg: '', testErr: '' };
+      return S.bot;
+    }
+    function paintBotDot() {
+      var d = $('rzs-bot-dot'); if (!d) return;
+      var st = S.bot && S.bot.status;
+      var cls = 'rzs-tab-dot';
+      if (st) {
+        if (st.state === 'online') cls += ' online';
+        else if (st.state === 'error') cls += ' error';
+        else if (st.state === 'starting') cls += ' starting';
+      }
+      d.className = cls;
+    }
+    function fmtBotNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function fmtBotUptime(ms) {
+      var s = Math.floor(Number(ms || 0) / 1000); if (!s) return '—';
+      var d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      return (d ? d + ' روز ' : '') + h + ' ساعت ' + m + ' دقیقه';
+    }
+    function fmtBotWhen(iso) {
+      if (!iso) return '—';
+      try { return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); }
+      catch (e) { return String(iso).slice(0, 16).replace('T', ' '); }
+    }
+    function botFetch(path, opts) { return api(PREFIX + path, opts); }
+    function botJson(path, method, body) { return botFetch(path, { method: method, headers: { 'X-BK-Req': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); }
+    function fetchBotStatus(silent) {
+      return botFetch('/api/bot/status').then(function (d) {
+        botState().status = d; paintBotDot();
+        if (S.drawer === 'bot' && botState().tab === 'status') renderBotDrawer();
+        return d;
+      }).catch(function (e) { if (!silent) toast(e.message || 'Bot status failed', 'Error'); });
+    }
+    function loadBotAll() {
+      var B = botState();
+      return Promise.all([
+        botFetch('/api/bot/status').then(function (d) { B.status = d; }).catch(function (e) { toast(e.message || 'خطا در وضعیت ربات', 'Error'); }),
+        botFetch('/api/bot/config').then(function (d) { B.config = d; }).catch(function () {}),
+        botFetch('/api/bot/users').then(function (d) { B.users = d.users || []; }).catch(function () {}),
+        botFetch('/api/bot/orders').then(function (d) { B.orders = d.orders || []; }).catch(function () {}),
+        botFetch('/api/bot/gifts').then(function (d) { B.gifts = d.gifts || []; }).catch(function () {})
+      ]).then(function () { B.loaded = true; paintBotDot(); if (S.drawer === 'bot') renderBotDrawer(); });
+    }
+    function botSubnavHtml(B) {
+      var st = B.status || {};
+      var pend = (st.stats && st.stats.pendingOrders) || 0;
+      var tabs = [['status', 'وضعیت'], ['settings', 'تنظیمات'], ['plans', 'پلن‌های فروش'], ['orders', 'رسیدها' + (pend ? ' (' + pend + ')' : '')], ['users', 'کاربران ربات'], ['gifts', 'کدهای هدیه']];
+      var h = '<div class="rzs-bot-subnav">';
+      for (var i = 0; i < tabs.length; i++) h += '<button type="button" data-btab="' + tabs[i][0] + '" class="' + (B.tab === tabs[i][0] ? 'active' : '') + '">' + tabs[i][1] + '</button>';
+      return h + '</div>';
+    }
+    function botStatusHtml(B) {
+      var st = B.status;
+      if (!st) return '<div class="rzs-bot-empty">در حال خواندن وضعیت ربات…</div>';
+      var cls = st.state === 'online' ? 'online' : st.state === 'error' ? 'error' : st.state === 'starting' ? 'starting' : '';
+      var LRM = String.fromCharCode(8206);
+      var label = st.state === 'online' ? '🟢 روشن' : st.state === 'error' ? '🔴 خطا' : st.state === 'starting' ? '⏳ در حال اتصال…' : '⚪ خاموش';
+      if (st.botUsername) label += ' (' + LRM + '@' + st.botUsername + LRM + ')';
+      var running = !!(st.running || st.state === 'online');
+      var h = '<div class="rzs-bot-banner">' +
+        '<div class="rzs-bot-banner-head"><span class="rzs-bot-state ' + cls + '"><i></i>' + esc(label) + '</span>' +
+        '<span class="rzs-bot-chip ' + (st.state === 'online' ? 'approved' : st.state === 'error' ? 'rejected' : '') + '">' + (st.configured ? 'توکن ثبت شده' : 'توکن ثبت نشده') + '</span></div>';
+      if (st.lastError) h += '<div class="rzs-bot-err">' + esc(st.lastError) + (st.lastErrorAt ? ' · ' + esc(fmtBotWhen(st.lastErrorAt)) : '') + '</div>';
+      if (B.testMsg) h += '<div class="rzs-bot-ok">' + esc(B.testMsg) + '</div>';
+      if (B.testErr) h += '<div class="rzs-bot-err">' + esc(B.testErr) + '</div>';
+      h += '<div class="rzs-bot-actions">' +
+        '<button type="button" class="rzs-btn ' + (running ? 'danger' : 'primary') + '" data-bact="toggle">' + (running ? 'خاموش کردن' : 'روشن کردن') + '</button>' +
+        '<button type="button" class="rzs-btn" data-bact="test">تست اتصال</button>' +
+        '<button type="button" class="rzs-btn ghost sm" data-bact="reload">بروزرسانی</button></div></div>';
+      var s = st.stats || {};
+      h += '<div class="rzs-bot-stats">' +
+        '<div class="rzs-bot-stat"><span>کاربران ربات</span><b>' + fmtBotNum(s.botUsers) + '</b></div>' +
+        '<div class="rzs-bot-stat"><span>رسیدهای در انتظار</span><b>' + fmtBotNum(s.pendingOrders) + '</b></div>' +
+        '<div class="rzs-bot-stat"><span>درآمد کل</span><b>' + fmtBotNum(s.totalRevenueToman) + ' تومان</b></div>' +
+        '<div class="rzs-bot-stat"><span>کل سفارش‌ها</span><b>' + fmtBotNum(s.totalOrders) + '</b></div>' +
+        '<div class="rzs-bot-stat"><span>کدهای هدیه فعال</span><b>' + fmtBotNum(s.activeGiftCodes) + '</b></div>' +
+        '<div class="rzs-bot-stat"><span>آخرین آپدیت</span><b>' + esc(st.lastUpdateAt ? fmtBotWhen(st.lastUpdateAt) : '—') + '</b></div>' +
+        '</div>';
+      h += '<div class="rzs-bot-muted">' + (st.uptimeMs ? ('مدت روشن بودن: ' + fmtBotUptime(st.uptimeMs) + ' · ') : '') + 'برای تنظیم توکن و شماره کارت به بخش «تنظیمات» بروید.</div>';
+      return h;
+    }
+    function bCheck(id, checked, label) { return '<label class="rzs-bot-check"><input type="checkbox" id="' + id + '"' + (checked ? ' checked' : '') + '><span>' + label + '</span></label>'; }
+    function bField(id, label, value, type, placeholder) {
+      return '<label class="rzs-label" for="' + id + '">' + label + '</label><input class="rzs-field" id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value == null ? '' : String(value)) + '" placeholder="' + esc(placeholder || '') + '" autocomplete="off">';
+    }
+    function botSettingsHtml(B) {
+      var c = B.config;
+      if (!c) return '<div class="rzs-bot-empty">در حال خواندن تنظیمات…</div>';
+      var ft = c.freeTest || {}, cp = c.customPlan || {}, wh = c.wheel || {}, rf = c.referral || {};
+      var LRM = String.fromCharCode(8206);
+      var tokPh = c.hasToken ? ('توکن ذخیره شده: ' + LRM + c.tokenMasked + LRM + ' — برای تغییر، توکن جدید را وارد کنید') : ('مثلاً ' + LRM + '123456:ABC...XYZ' + LRM);
+      var h = '';
+      h += '<div class="rzs-bot-sec">ربات تلگرام</div>';
+      h += bCheck('rzs-bot-enabled', c.enabled === true, 'ربات فعال باشد');
+      h += bField('rzs-bot-token', 'توکن ربات (BotFather)', '', 'password', tokPh);
+      h += bCheck('rzs-bot-clear', false, 'حذف توکن ذخیره‌شده');
+      h += '<div class="rzs-bot-muted">منبع فعلی توکن: ' + (c.tokenSource === 'panel' ? 'پنل' : c.tokenSource === 'env' ? 'متغیر محیطی BOT_TOKEN' : 'ثبت نشده') + '</div>';
+      h += bField('rzs-bot-admins', 'شناسه‌های ادمین تلگرام (با ویرگول جدا کنید)', (c.adminIds || []).join(', '));
+      h += bField('rzs-bot-brand', 'نام برند', c.brandName || '');
+      h += '<div class="rzs-bot-sec">پرداخت کارت‌به‌کارت</div>';
+      h += bField('rzs-bot-card', 'شماره کارت', c.cardNumber || '');
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-owner', 'نام صاحب حساب', c.cardOwner || '') + '</div><div>' + bField('rzs-bot-bank', 'نام بانک', c.bankName || '') + '</div></div>';
+      h += '<div class="rzs-bot-sec">پشتیبانی و راهنما</div>';
+      h += '<label class="rzs-label" for="rzs-bot-support">متن پشتیبانی</label><textarea class="rzs-bot-area" id="rzs-bot-support">' + esc(c.supportText || '') + '</textarea>';
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-surl', 'لینک پشتیبانی', c.supportUrl || '', 'url') + '</div><div>' + bField('rzs-bot-churl', 'لینک کانال', c.channelUrl || '', 'url') + '</div></div>';
+      h += '<div class="rzs-bot-sec">تست رایگان</div>';
+      h += bCheck('rzs-bot-ft-en', ft.enabled !== false, 'تست رایگان فعال باشد');
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-ft-gb', 'حجم تست (گیگ)', ft.quotaGB, 'number') + '</div><div>' + bField('rzs-bot-ft-days', 'مدت تست (روز)', ft.days, 'number') + '</div></div>';
+      h += '<div class="rzs-bot-sec">سرویس دلخواه</div>';
+      h += bCheck('rzs-bot-cp-en', cp.enabled !== false, 'سرویس دلخواه فعال باشد');
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-cp-ppg', 'قیمت هر گیگ (تومان)', cp.pricePerGB, 'number') + '</div><div>' + bField('rzs-bot-cp-days', 'مدت پیش‌فرض (روز)', cp.days, 'number') + '</div></div>';
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-cp-min', 'حداقل گیگ', cp.minGB, 'number') + '</div><div>' + bField('rzs-bot-cp-max', 'حداکثر گیگ', cp.maxGB, 'number') + '</div></div>';
+      h += '<div class="rzs-bot-sec">گردونه شانس و معرفی دوستان</div>';
+      h += bCheck('rzs-bot-wh-en', wh.enabled !== false, 'گردونه شانس فعال باشد');
+      h += '<div class="rzs-bot-grid2"><div>' + bField('rzs-bot-wh-cd', 'فاصله هر چرخش (ساعت)', wh.cooldownHours, 'number') + '</div><div>' + bField('rzs-bot-rf-bonus', 'پاداش معرفی (تومان)', rf.bonusToman, 'number') + '</div></div>';
+      h += bCheck('rzs-bot-rf-en', rf.enabled !== false, 'پاداش معرفی دوستان فعال باشد');
+      h += bCheck('rzs-bot-notify', c.notifyLogin !== false, 'اعلان ورود پنل به تلگرام');
+      h += '<div class="rzs-bot-actions"><button type="button" class="rzs-btn primary" data-bact="saveSettings">ذخیره تنظیمات</button></div>';
+      return h;
+    }
+    function botPlansHtml(B) {
+      var c = B.config;
+      if (!c) return '<div class="rzs-bot-empty">در حال خواندن پلن‌ها…</div>';
+      var plans = c.plans || [];
+      var h = '<div class="rzs-bot-muted" style="margin-bottom:8px">پلن‌های فروش ربات (دسته: یک‌ماهه، دوماهه، سه‌ماهه). بعد از ویرایش، «ذخیره پلن‌ها» را بزنید.</div>';
+      h += '<div id="rzs-bot-plans">';
+      for (var i = 0; i < plans.length; i++) {
+        var p = plans[i];
+        h += '<div class="rzs-bot-card rzs-bot-planrow" data-pid="' + esc(p.id) + '">' +
+          '<input type="checkbox" class="rzs-bot-plan-en"' + (p.enabled !== false ? ' checked' : '') + ' title="فعال">' +
+          '<div>' +
+            '<input class="rzs-field rzs-bot-plan-name" type="text" value="' + esc(p.name || '') + '" placeholder="نام پلن">' +
+            '<div class="rzs-bot-grid3" style="margin-top:6px">' +
+              '<select class="rzs-bot-sel rzs-bot-plan-cat"><option value="1m"' + (p.category === '1m' ? ' selected' : '') + '>یک ماهه</option><option value="2m"' + (p.category === '2m' ? ' selected' : '') + '>دوماهه</option><option value="3m"' + (p.category === '3m' ? ' selected' : '') + '>سه ماهه</option></select>' +
+              '<input class="rzs-field rzs-bot-plan-gb" type="number" value="' + esc(p.quotaGB) + '" placeholder="گیگ" title="حجم (گیگ)">' +
+              '<input class="rzs-field rzs-bot-plan-days" type="number" value="' + esc(p.days) + '" placeholder="روز" title="مدت (روز)">' +
+            '</div>' +
+            '<div class="rzs-bot-grid2" style="margin-top:6px">' +
+              '<input class="rzs-field rzs-bot-plan-price" type="number" value="' + esc(p.priceToman) + '" placeholder="قیمت (تومان)">' +
+              '<button type="button" class="rzs-btn danger sm" data-plan-del="' + esc(p.id) + '">حذف پلن</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+      h += '</div>';
+      h += '<div class="rzs-bot-sec">افزودن پلن جدید</div>';
+      h += '<div class="rzs-bot-card">' +
+        '<div class="rzs-bot-grid2"><input class="rzs-field" id="rzs-newp-name" type="text" placeholder="نام پلن"><select class="rzs-bot-sel" id="rzs-newp-cat"><option value="1m">یک ماهه</option><option value="2m">دوماهه</option><option value="3m">سه ماهه</option></select></div>' +
+        '<div class="rzs-bot-grid3" style="margin-top:6px"><input class="rzs-field" id="rzs-newp-gb" type="number" placeholder="گیگ"><input class="rzs-field" id="rzs-newp-days" type="number" placeholder="روز" value="30"><input class="rzs-field" id="rzs-newp-price" type="number" placeholder="قیمت (تومان)"></div>' +
+        '<div class="rzs-bot-actions"><button type="button" class="rzs-btn primary sm" data-bact="planAdd">افزودن پلن</button>' +
+        '<button type="button" class="rzs-btn sm" data-bact="plansSave">ذخیره پلن‌ها</button></div>' +
+      '</div>';
+      return h;
+    }
+    function collectPlansFromDom() {
+      var rows = document.querySelectorAll('#rzs-bot-plans .rzs-bot-planrow');
+      var out = [];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var q = function (sel) { var el = r.querySelector(sel); return el ? el.value : ''; };
+        var en = r.querySelector('.rzs-bot-plan-en');
+        out.push({
+          id: r.getAttribute('data-pid') || ('p_' + Math.random().toString(36).slice(2, 8)),
+          name: String(q('.rzs-bot-plan-name')).trim(),
+          category: q('.rzs-bot-plan-cat'),
+          quotaGB: Number(q('.rzs-bot-plan-gb')) || 0,
+          days: Math.max(1, Number(q('.rzs-bot-plan-days')) || 30),
+          priceToman: Math.round(Number(q('.rzs-bot-plan-price')) || 0),
+          enabled: en ? !!en.checked : true
+        });
+      }
+      return out;
+    }
+    function botOrdersHtml(B) {
+      var orders = B.orders || [];
+      var h = '<div class="rzs-bot-muted" style="margin-bottom:8px">سفارش‌ها و رسیدهای کارت‌به‌کارت. رسیدهای در انتظار را می‌توانید همین‌جا تأیید یا رد کنید.</div>';
+      if (!orders.length) return h + '<div class="rzs-bot-empty">هنوز سفارشی ثبت نشده است.</div>';
+      var typeFa = { topup: 'افزایش موجودی', buy: 'خرید سرویس', renew: 'تمدید سرویس' };
+      var stFa = { pending: 'در انتظار', approved: 'تأیید شده', rejected: 'رد شده' };
+      for (var i = 0; i < orders.length; i++) {
+        var o = orders[i];
+        var q = (o.quotaGB != null ? o.quotaGB : (o.customGB != null ? o.customGB : '—'));
+        var detail = o.type === 'topup' ? 'شارژ کیف پول' : ((o.note || '') + ' · ' + q + ' گیگ · ' + (o.days || '—') + ' روز');
+        h += '<div class="rzs-bot-card">' +
+          '<div class="rzs-bot-card-head"><b>' + esc(typeFa[o.type] || o.type) + ' · ' + fmtBotNum(o.amountToman) + ' تومان</b><span class="rzs-bot-chip ' + esc(o.status) + '">' + esc(stFa[o.status] || o.status) + '</span></div>' +
+          '<small>🆔 ' + esc(o.id) + ' · 👤 ' + esc(o.tgId) + (o.method === 'wallet' ? ' · کیف پول' : ' · کارت‌به‌کارت') + '</small>' +
+          '<small>📦 ' + esc(detail) + '</small>' +
+          '<small>🕒 ' + esc(fmtBotWhen(o.createdAt)) + (o.resolvedAt ? ' · بررسی: ' + esc(fmtBotWhen(o.resolvedAt)) : '') + (o.receiptFileId ? ' · 📷 رسید پیوست شده' : '') + '</small>' +
+          (o.status === 'pending' ? '<div class="rzs-bot-actions"><button type="button" class="rzs-btn primary sm" data-ord-ok="' + esc(o.id) + '">✅ تأیید</button><button type="button" class="rzs-btn danger sm" data-ord-no="' + esc(o.id) + '">❌ رد</button></div>' : '') +
+        '</div>';
+      }
+      return h;
+    }
+    function botUsersHtml(B) {
+      var users = B.users || [];
+      var h = '<div class="rzs-bot-muted" style="margin-bottom:8px">کاربران ربات تلگرام، موجودی کیف پول و تعداد زیرمجموعه‌ها.</div>';
+      if (!users.length) return h + '<div class="rzs-bot-empty">هنوز کاربری ربات را شروع نکرده است.</div>';
+      for (var i = 0; i < users.length; i++) {
+        var u = users[i];
+        h += '<div class="rzs-bot-card">' +
+          '<div class="rzs-bot-card-head"><b>' + esc((u.firstName || 'کاربر') + (u.username ? ' (@' + u.username + ')' : '')) + '</b><span class="rzs-bot-chip">' + fmtBotNum(u.balanceToman) + ' تومان</span></div>' +
+          '<small>🆔 ' + esc(u.tgId) + ' · 👥 دعوت‌شده‌ها: ' + fmtBotNum(u.referralCount) + ' · 🛒 خرید: ' + fmtBotNum(u.purchasedCount) + ' · 🧾 فاکتور: ' + fmtBotNum(u.paidInvoicesCount) + '</small>' +
+          '<small>🪪 سرویس‌ها: ' + fmtBotNum((u.panelUserIds || []).length) + ' · 🎡 گردونه: ' + esc(u.wheelLastAt ? fmtBotWhen(u.wheelLastAt) : '—') + ' · 🆓 تست: ' + (u.freeTestUsed ? 'استفاده شده' : 'استفاده نشده') + '</small>' +
+          '<div class="rzs-bot-actions"><input class="rzs-field" style="max-width:150px" id="rzs-bot-bal-' + esc(u.tgId) + '" type="number" placeholder="موجودی جدید (تومان)"><button type="button" class="rzs-btn sm" data-bal-set="' + esc(u.tgId) + '">تنظیم موجودی</button></div>' +
+        '</div>';
+      }
+      return h;
+    }
+    function botGiftsHtml(B) {
+      var gifts = B.gifts || [];
+      var h = '<div class="rzs-bot-sec">ساخت کد هدیه جدید</div>' +
+        '<div class="rzs-bot-card"><div class="rzs-bot-grid3">' +
+        '<input class="rzs-field" id="rzs-gift-code" type="text" placeholder="کد (مثلاً REZA10)">' +
+        '<input class="rzs-field" id="rzs-gift-amount" type="number" placeholder="مبلغ (تومان)">' +
+        '<input class="rzs-field" id="rzs-gift-max" type="number" placeholder="حداکثر استفاده" value="10">' +
+        '</div><div class="rzs-bot-actions"><button type="button" class="rzs-btn primary sm" data-bact="giftAdd">ساخت کد هدیه</button></div></div>';
+      if (!gifts.length) return h + '<div class="rzs-bot-empty">هنوز کد هدیه‌ای ساخته نشده است.</div>';
+      for (var i = 0; i < gifts.length; i++) {
+        var g = gifts[i];
+        var active = g.enabled !== false && (g.usedCount || 0) < g.maxUses;
+        h += '<div class="rzs-bot-card">' +
+          '<div class="rzs-bot-card-head"><b class="rzs-mono">' + esc(g.code) + '</b><span class="rzs-bot-chip ' + (active ? 'approved' : 'rejected') + '">' + fmtBotNum(g.usedCount) + ' / ' + fmtBotNum(g.maxUses) + '</span></div>' +
+          '<small>💰 ' + fmtBotNum(g.amountToman) + ' تومان · 🕒 ' + esc(fmtBotWhen(g.createdAt)) + '</small>' +
+          '<div class="rzs-bot-actions"><button type="button" class="rzs-btn danger sm" data-gift-del="' + esc(g.code) + '">حذف کد</button></div>' +
+        '</div>';
+      }
+      return h;
+    }
+    function renderBotDrawer() {
+      var body = $('rzs-dw-body'); if (!body) return;
+      var B = botState();
+      setDwHead('BOT · TELEGRAM', 'ربات تلگرام', 'فروشگاه تلگرام، پنل ادمین و مدیریت کامل', 'tg');
+      var html = '<div class="rzs-bot" id="rzs-bot-root">' + botSubnavHtml(B);
+      if (!B.loaded && !B.status) html += '<div class="rzs-bot-empty">در حال بارگذاری…</div>';
+      else if (B.tab === 'status') html += botStatusHtml(B);
+      else if (B.tab === 'settings') html += botSettingsHtml(B);
+      else if (B.tab === 'plans') html += botPlansHtml(B);
+      else if (B.tab === 'orders') html += botOrdersHtml(B);
+      else if (B.tab === 'users') html += botUsersHtml(B);
+      else if (B.tab === 'gifts') html += botGiftsHtml(B);
+      html += '</div>';
+      body.innerHTML = html;
+      bindBotDrawer();
+    }
+    function bindBotDrawer() {
+      var root = $('rzs-bot-root'); if (!root) return;
+      root.onclick = function (ev) {
+        var el = ev.target && ev.target.closest ? ev.target.closest('[data-btab],[data-bact],[data-ord-ok],[data-ord-no],[data-bal-set],[data-gift-del],[data-plan-del]') : null;
+        if (!el) return;
+        var B = botState();
+        if (el.hasAttribute('data-btab')) { B.tab = el.getAttribute('data-btab'); B.testMsg = ''; B.testErr = ''; renderBotDrawer(); return; }
+        if (el.hasAttribute('data-bact')) { botAction(el.getAttribute('data-bact')); return; }
+        if (el.hasAttribute('data-ord-ok')) { botResolve(el.getAttribute('data-ord-ok'), 'approve'); return; }
+        if (el.hasAttribute('data-ord-no')) { botResolve(el.getAttribute('data-ord-no'), 'reject'); return; }
+        if (el.hasAttribute('data-gift-del')) { botGiftDel(el.getAttribute('data-gift-del')); return; }
+        if (el.hasAttribute('data-plan-del')) { botPlanDel(el.getAttribute('data-plan-del')); return; }
+        if (el.hasAttribute('data-bal-set')) { botBalSet(el.getAttribute('data-bal-set')); return; }
+      };
+    }
+    function botAction(act) {
+      var B = botState();
+      if (act === 'reload') { toast('در حال بروزرسانی…', 'ربات'); loadBotAll(); return; }
+      if (act === 'toggle') {
+        var st = B.status || {};
+        var next = !(st.running || st.state === 'online');
+        botJson('/api/bot/toggle', 'POST', { enabled: next }).then(function (d) {
+          B.status = d.status; if (d.config) B.config = d.config; paintBotDot();
+          toast(next ? 'ربات روشن شد' : 'ربات خاموش شد', 'ربات');
+          renderBotDrawer();
+        }).catch(function (e) { toast(e.message || 'خطا', 'Error'); });
+        return;
+      }
+      if (act === 'test') {
+        B.testMsg = ''; B.testErr = '';
+        botJson('/api/bot/test', 'POST', { sendMessage: true }).then(function (d) {
+          B.testMsg = 'اتصال برقرار است: @' + d.botUsername + (d.messageSent ? ' · پیام تست برای ادمین ارسال شد ✅' : (d.messageError ? ' · ارسال پیام تست ناموفق: ' + d.messageError : ''));
+          renderBotDrawer();
+        }).catch(function (e) { B.testErr = e.message || 'اتصال ناموفق'; renderBotDrawer(); });
+        return;
+      }
+      if (act === 'saveSettings') { botSaveSettings(); return; }
+      if (act === 'plansSave') { botSavePlans(collectPlansFromDom()); return; }
+      if (act === 'planAdd') {
+        var nm = ($('rzs-newp-name') || {}).value || '';
+        var gb = Number(($('rzs-newp-gb') || {}).value);
+        var days = Math.round(Number(($('rzs-newp-days') || {}).value));
+        var price = Math.round(Number(($('rzs-newp-price') || {}).value));
+        var cat = ($('rzs-newp-cat') || {}).value || '1m';
+        if (!nm.trim() || !isFinite(gb) || gb <= 0 || !isFinite(days) || days <= 0 || !isFinite(price) || price < 0) { toast('نام، حجم، روز و قیمت را کامل وارد کنید', 'ربات'); return; }
+        var list = collectPlansFromDom();
+        list.push({ id: 'p' + Date.now().toString(36), name: nm.trim(), category: cat, quotaGB: gb, days: days, priceToman: price, enabled: true });
+        botSavePlans(list);
+        return;
+      }
+      if (act === 'giftAdd') {
+        var code = String(($('rzs-gift-code') || {}).value || '').trim();
+        var amt = Math.round(Number(($('rzs-gift-amount') || {}).value));
+        var max = Math.round(Number(($('rzs-gift-max') || {}).value));
+        if (!code || !isFinite(amt) || amt <= 0 || !isFinite(max) || max < 1) { toast('کد، مبلغ و حداکثر استفاده را کامل وارد کنید', 'ربات'); return; }
+        botJson('/api/bot/gifts', 'POST', { code: code, amountToman: amt, maxUses: max }).then(function (d) {
+          toast('کد هدیه ساخته شد: ' + d.gift.code, 'ربات');
+          return botFetch('/api/bot/gifts').then(function (g) { B.gifts = g.gifts || []; renderBotDrawer(); });
+        }).catch(function (e) { toast(e.message || 'خطا در ساخت کد هدیه', 'Error'); });
+        return;
+      }
+    }
+    function botSaveSettings() {
+      var B = botState();
+      var v = function (id) { var el = $(id); return el ? el.value : ''; };
+      var ck = function (id) { var el = $(id); return !!(el && el.checked); };
+      var n = function (id) { var x = Number(v(id)); return isFinite(x) ? x : 0; };
+      var body = {
+        enabled: ck('rzs-bot-enabled'),
+        token: v('rzs-bot-token'),
+        clearToken: ck('rzs-bot-clear'),
+        adminIds: v('rzs-bot-admins'),
+        brandName: v('rzs-bot-brand'),
+        cardNumber: v('rzs-bot-card'),
+        cardOwner: v('rzs-bot-owner'),
+        bankName: v('rzs-bot-bank'),
+        supportText: v('rzs-bot-support'),
+        supportUrl: v('rzs-bot-surl'),
+        channelUrl: v('rzs-bot-churl'),
+        notifyLogin: ck('rzs-bot-notify'),
+        freeTest: { enabled: ck('rzs-bot-ft-en'), quotaGB: n('rzs-bot-ft-gb'), days: n('rzs-bot-ft-days') },
+        customPlan: { enabled: ck('rzs-bot-cp-en'), pricePerGB: n('rzs-bot-cp-ppg'), minGB: n('rzs-bot-cp-min'), maxGB: n('rzs-bot-cp-max'), days: n('rzs-bot-cp-days') },
+        wheel: { enabled: ck('rzs-bot-wh-en'), cooldownHours: n('rzs-bot-wh-cd') },
+        referral: { enabled: ck('rzs-bot-rf-en'), bonusToman: n('rzs-bot-rf-bonus') }
+      };
+      botJson('/api/bot/config', 'PUT', body).then(function (d) {
+        B.config = d.config; B.status = d.status; paintBotDot();
+        toast('تنظیمات ربات ذخیره شد', 'ربات');
+        renderBotDrawer();
+      }).catch(function (e) { toast(e.message || 'خطا در ذخیره تنظیمات', 'Error'); });
+    }
+    function botSavePlans(list) {
+      var B = botState();
+      botJson('/api/bot/config', 'PUT', { plans: list }).then(function (d) {
+        B.config = d.config; B.status = d.status;
+        toast('پلن‌ها ذخیره شدند', 'ربات');
+        renderBotDrawer();
+      }).catch(function (e) { toast(e.message || 'خطا در ذخیره پلن‌ها', 'Error'); });
+    }
+    function botPlanDel(id) {
+      var list = collectPlansFromDom().filter(function (p) { return p.id !== id; });
+      botSavePlans(list);
+    }
+    function botResolve(id, act) {
+      var B = botState();
+      botJson('/api/bot/orders/' + encodeURIComponent(id) + '/' + act, 'POST', {}).then(function () {
+        toast(act === 'approve' ? 'سفارش تأیید شد ✅' : 'سفارش رد شد ❌', 'ربات');
+        return Promise.all([
+          botFetch('/api/bot/orders').then(function (o) { B.orders = o.orders || []; }),
+          botFetch('/api/bot/status').then(function (s) { B.status = s; paintBotDot(); })
+        ]);
+      }).then(function () { renderBotDrawer(); }).catch(function (e) { toast(e.message || 'خطا', 'Error'); });
+    }
+    function botBalSet(tgId) {
+      var B = botState();
+      var inp = $('rzs-bot-bal-' + tgId);
+      var val = inp ? Number(inp.value) : NaN;
+      if (!isFinite(val) || val < 0) { toast('مقدار موجودی نامعتبر است', 'ربات'); return; }
+      botJson('/api/bot/users/' + encodeURIComponent(tgId) + '/balance', 'POST', { setToman: Math.round(val) }).then(function () {
+        toast('موجودی کاربر به‌روز شد', 'ربات');
+        return botFetch('/api/bot/users').then(function (u) { B.users = u.users || []; renderBotDrawer(); });
+      }).catch(function (e) { toast(e.message || 'خطا', 'Error'); });
+    }
+    function botGiftDel(code) {
+      var B = botState();
+      api(PREFIX + '/api/bot/gifts/' + encodeURIComponent(code), { method: 'DELETE', headers: { 'X-BK-Req': '1' } }).then(function () {
+        toast('کد هدیه حذف شد', 'ربات');
+        return botFetch('/api/bot/gifts').then(function (g) { B.gifts = g.gifts || []; renderBotDrawer(); });
+      }).catch(function (e) { toast(e.message || 'خطا', 'Error'); });
+    }
+    function openBot(tab) {
+      var B = botState(); if (tab) B.tab = tab;
+      var tabs = document.querySelectorAll('.rzs-tab');
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-bot') === '1');
+      openDrawer('bot');
+    }
+
     /* ----- search ----- */
     function runSearch(q) {
       S.q = q;
@@ -4808,6 +5294,7 @@ const RZ_SPACE_JS = `(function () {
     /* ----- wire top-level controls ----- */
     $('rzs-tabs').addEventListener('click', function (ev) {
       var b = ev.target.closest('.rzs-tab'); if (!b) return;
+      if (b.getAttribute('data-bot')) { openBot(); return; }
       setMode(b.getAttribute('data-shape'));
     });
     $('rzs-action').addEventListener('click', function () { var a = ACTION_BY_SHAPE[E.shape] || ACTION_BY_SHAPE.oracle; a.run(); });
@@ -4847,6 +5334,11 @@ const RZ_SPACE_JS = `(function () {
     syncSplitBtn();
     refreshAll(true);
     loadNet(false, true);
+    fetchBotStatus(true);
+    setInterval(function () {
+      if (document.hidden) return;
+      fetchBotStatus(true);
+    }, 8000);
     setInterval(function () {
       if (document.hidden) return;
       fetchTraffic(true);
@@ -13488,84 +13980,44 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
     catch (err) { Logger.warn('Users reload hook failed: ' + err.message); return false; }
   };
 
-  // ===== Reza Panel Telegram admin bot (long polling; no webhook/domain required) =====
-  // Keep the bot token in the hosting environment as BOT_TOKEN. Never commit it to source control.
-  const tgToken = String(process.env.BOT_TOKEN || '').trim();
-  const tgAdminId = String(process.env.ADMIN_ID || '8311162750').trim();
-  let tgOffset = 0;
-  let tgPolling = false;
-  let tgStopped = false;
-  const tgApi = async (method, data = {}) => {
-    if (!tgToken) throw new Error('BOT_TOKEN is not configured');
-    const response = await axios.post(`https://api.telegram.org/bot${tgToken}/${method}`, data, { timeout: 35000 });
-    if (!response.data || !response.data.ok) throw new Error((response.data && response.data.description) || 'Telegram API error');
-    return response.data.result;
-  };
-  const tgSend = async (chatId, text) => tgApi('sendMessage', { chat_id: chatId, text, disable_web_page_preview: true });
-  const tgAdminOnly = (msg) => String(msg && msg.from && msg.from.id || '') === tgAdminId;
-  const tgHandleUpdate = async (update) => {
-    const msg = update && (update.message || update.edited_message);
-    if (!msg || !msg.text || !msg.chat) return;
-    if (!tgAdminOnly(msg)) {
-      await tgSend(msg.chat.id, '⛔ دسترسی مجاز نیست.');
-      return;
-    }
-    const command = msg.text.trim().split(/\s+/)[0].split('@')[0].toLowerCase();
-    if (command === '/start' || command === '/help') {
-      await tgSend(msg.chat.id,
-        '🤖 Reza Panel Admin\n\n' +
-        '/id — نمایش شناسه تلگرام\n' +
-        '/status — وضعیت پنل\n' +
-        '/engines — وضعیت Xray و sing-box\n' +
-        '/traffic — آمار ترافیک\n' +
-        '/help — راهنما');
-    } else if (command === '/id') {
-      await tgSend(msg.chat.id, `Your Telegram ID: ${msg.from.id}`);
-    } else if (command === '/status') {
-      const engines = engineStatusGetter ? engineStatusGetter() : {};
-      await tgSend(msg.chat.id,
-        `🟢 Reza Panel\nUptime: ${Math.floor(process.uptime())} seconds\n` +
-        `Port: ${config.publicPort}\nPanel: /${panelPath}\n` +
-        `Xray: ${engines.xray ? 'Running' : 'Stopped'}\n` +
-        `sing-box: ${engines.singbox ? 'Running' : 'Stopped'}\n` +
-        `Argo: ${engines.argo ? 'Running' : 'Stopped'}`);
-    } else if (command === '/engines') {
-      const e = engineStatusGetter ? engineStatusGetter() : {};
-      await tgSend(msg.chat.id, `⚙️ Engine status\nXray: ${e.xray ? '🟢 Running' : '🔴 Stopped'}\nsing-box: ${e.singbox ? '🟢 Running' : '🔴 Stopped'}\nArgo: ${e.argo ? '🟢 Running' : '🔴 Stopped'}`);
-    } else if (command === '/traffic') {
-      const t = BkTraffic.snapshot();
-      await tgSend(msg.chat.id, `📊 Traffic\nUpload: ${t.live && t.live.up != null ? t.live.up : '—'} bytes\nDownload: ${t.live && t.live.down != null ? t.live.down : '—'} bytes`);
-    } else {
-      await tgSend(msg.chat.id, 'دستور ناشناخته است. /help را بفرست.');
-    }
-  };
-  const tgPoll = async () => {
-    if (tgStopped || tgPolling || !tgToken) return;
-    tgPolling = true;
+  // ===== BK_BOT: Reza Panel Telegram Shop Bot (dynamic controller; configured from the Web Panel or BOT_TOKEN env) =====
+  let bkLastPublicOrigin = '';
+  app.use((req, res, next) => {
     try {
-      const updates = await tgApi('getUpdates', { offset: tgOffset, timeout: 25, allowed_updates: ['message'] });
-      for (const update of updates || []) {
-        tgOffset = Math.max(tgOffset, Number(update.update_id || 0) + 1);
-        try { await tgHandleUpdate(update); } catch (err) { Logger.warn('Telegram bot update failed: ' + err.message); }
+      const host = String(req.headers.host || '').trim();
+      if (host) {
+        const proto = (req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') ? 'https' : 'http';
+        bkLastPublicOrigin = proto + '://' + host;
       }
-    } catch (err) {
-      if (!tgStopped) Logger.warn('Telegram bot polling: ' + err.message);
-    } finally {
-      tgPolling = false;
-      if (!tgStopped && tgToken) setTimeout(tgPoll, 1200);
-    }
+    } catch (_) {}
+    next();
+  });
+  const bkBotOrigin = () => {
+    if (config.publicBaseUrl) return String(config.publicBaseUrl).replace(/\/+$/, '');
+    if (config.subBase) return String(config.subBase).replace(/\/+$/, '');
+    if (bkLastPublicOrigin) return bkLastPublicOrigin;
+    let host = '127.0.0.1';
+    try { if (typeof resolvedHostGetter === 'function' && resolvedHostGetter()) host = String(resolvedHostGetter()); } catch (_) {}
+    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.indexOf(':') >= 0;
+    const https = Boolean(config.forceHttps) && !isIp;
+    const port = Number(config.publicPort) || 80;
+    return (https ? 'https://' : 'http://') + host + (port && port !== 80 && port !== 443 ? ':' + port : '');
   };
-  if (tgToken) {
-    tgPoll();
-    Logger.info(`Telegram admin bot enabled for ADMIN_ID=${tgAdminId}.`);
-  } else {
-    Logger.warn('Telegram bot disabled: set BOT_TOKEN in hosting environment variables.');
+  try {
+    BkBot.attach({
+      panelPath,
+      config,
+      stateManager,
+      engineStatusGetter,
+      notifyUsersChanged: bkNotifyUsersChanged,
+      getOrigin: bkBotOrigin
+    });
+    BkBot.boot();
+  } catch (err) {
+    Logger.warn('Telegram bot attach failed: ' + err.message);
   }
   const tgNotifyLogin = async (req, mode) => {
-    if (!tgToken || !tgAdminId) return;
-    const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'unknown').split(',')[0].trim();
-    const when = new Date().toISOString();
-    try { await tgSend(tgAdminId, `🔐 Reza Panel login\nStatus: ${mode}\nTime: ${when}\nIP: ${ip}`); }
+    try { await BkBot.notifyLogin(req, mode); }
     catch (err) { Logger.warn('Telegram login notification failed: ' + err.message); }
   };
 
@@ -17515,6 +17967,69 @@ html.rz-menu-open body .hamburger-btn.active {
     });
   });
 
+  // ===== BK_BOT: Telegram shop bot API (existing admin panel session auth only) =====
+  const bkBotJson = express.json({ limit: '64kb' });
+  const bkBotNoStore = (res) => res.setHeader('Cache-Control', 'no-store');
+  app.get(`/${panelPath}/api/bot/status`, bkSessionOnly, (req, res) => {
+    bkBotNoStore(res);
+    res.json(Object.assign({ ok: true }, BkBot.status()));
+  });
+  app.get(`/${panelPath}/api/bot/config`, bkSessionOnly, (req, res) => {
+    bkBotNoStore(res);
+    res.json(Object.assign({ ok: true }, BkBot.publicConfig()));
+  });
+  app.put(`/${panelPath}/api/bot/config`, bkSessionOnly, bkSameOrigin, bkBotJson, async (req, res) => {
+    try { bkBotNoStore(res); res.json(Object.assign({ ok: true }, await BkBot.applyConfig(req.body || {}))); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/bot/toggle`, bkSessionOnly, bkSameOrigin, bkBotJson, async (req, res) => {
+    try {
+      bkBotNoStore(res);
+      const enabled = req.body && (req.body.enabled === true || req.body.enabled === 'true' || req.body.enabled === 1);
+      res.json(Object.assign({ ok: true }, await BkBot.setEnabled(enabled)));
+    } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/bot/test`, bkSessionOnly, bkSameOrigin, bkBotJson, async (req, res) => {
+    try { bkBotNoStore(res); res.json(Object.assign({ ok: true }, await BkBot.testConnection(req.body || {}))); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.get(`/${panelPath}/api/bot/users`, bkSessionOnly, (req, res) => {
+    bkBotNoStore(res);
+    res.json({ ok: true, users: BkBotStore.listUsers() });
+  });
+  app.post(`/${panelPath}/api/bot/users/:tgId/balance`, bkSessionOnly, bkSameOrigin, bkBotJson, (req, res) => {
+    try { bkBotNoStore(res); res.json({ ok: true, user: BkBot.adjustBalance(req.params.tgId, req.body || {}) }); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.get(`/${panelPath}/api/bot/orders`, bkSessionOnly, (req, res) => {
+    bkBotNoStore(res);
+    const status = String(req.query.status || '').trim();
+    let orders = BkBotStore.listOrders();
+    if (status) orders = orders.filter((o) => o.status === status);
+    res.json({ ok: true, orders });
+  });
+  app.post(`/${panelPath}/api/bot/orders/:id/approve`, bkSessionOnly, bkSameOrigin, async (req, res) => {
+    try { bkBotNoStore(res); res.json(Object.assign({ ok: true }, await BkBot.resolveOrder(req.params.id, 'approve', 'web-panel'))); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/bot/orders/:id/reject`, bkSessionOnly, bkSameOrigin, async (req, res) => {
+    try { bkBotNoStore(res); res.json(Object.assign({ ok: true }, await BkBot.resolveOrder(req.params.id, 'reject', 'web-panel'))); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.get(`/${panelPath}/api/bot/gifts`, bkSessionOnly, (req, res) => {
+    bkBotNoStore(res);
+    res.json({ ok: true, gifts: BkBotStore.listGifts() });
+  });
+  app.post(`/${panelPath}/api/bot/gifts`, bkSessionOnly, bkSameOrigin, bkBotJson, (req, res) => {
+    try { bkBotNoStore(res); res.status(201).json({ ok: true, gift: BkBotStore.addGift(req.body || {}) }); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.delete(`/${panelPath}/api/bot/gifts/:code`, bkSessionOnly, bkSameOrigin, (req, res) => {
+    const ok = BkBotStore.removeGift(req.params.code);
+    if (!ok) return res.status(404).json({ ok: false, error: 'gift not found' });
+    res.json({ ok: true });
+  });
+
   // Per-user subscription endpoints: GET /${panelPath}/u/:token[/base64|/raw|/clash|/sb|/sb/raw|/sb/base64]
   // Active users get configs with THEIR UUID; disabled/expired return 403; unknown tokens return 404.
   const bkUserSubHeaders = (res, user) => {
@@ -19121,6 +19636,7 @@ async function startGate(userConfig = {}) {
     Logger.info('Stopping Reza Panel...');
     try { usersReload.dispose(); } catch (_) {}
     try { BkUserStats.stop(); } catch (_) {}
+    try { BkBot.stop(); } catch (_) {}
     if (singboxInstance) singboxInstance.stop();
     if (xrayInstance) xrayInstance.stop();
     if (argoInstance) argoInstance.stop();
@@ -19149,6 +19665,1665 @@ async function startGate(userConfig = {}) {
   };
 }
 
+// =====================================================================================
+// BK_BOT: Reza Panel Telegram Shop Bot — persistent stores + dynamic polling controller
+// All data lives in reza-data/: bot-config.json, bot-users.json, bot-orders.json, bot-gifts.json
+// Token comes from bot-config.json or the BOT_TOKEN environment variable. Never hardcoded.
+// =====================================================================================
+const BkBotStore = (() => {
+  const nowIso = () => new Date().toISOString();
+  const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  let dir = null;
+  let ready = false;
+  let cfg = null, users = null, orders = null, gifts = null;
+  let cfgFile = null, usersFile = null, ordersFile = null, giftsFile = null;
+
+  function defaultPlans() {
+    return [
+      { id: 'm1_15', category: '1m', name: 'یک ماهه ۱۵ گیگ', quotaGB: 15, days: 30, priceToman: 110000, enabled: true },
+      { id: 'm1_20', category: '1m', name: 'یک ماهه ۲۰ گیگ', quotaGB: 20, days: 30, priceToman: 150000, enabled: true },
+      { id: 'm1_30', category: '1m', name: 'یک ماهه ۳۰ گیگ', quotaGB: 30, days: 30, priceToman: 215000, enabled: true },
+      { id: 'm1_50', category: '1m', name: 'یک ماهه ۵۰ گیگ', quotaGB: 50, days: 30, priceToman: 365000, enabled: true },
+      { id: 'm1_100', category: '1m', name: 'یک ماهه ۱۰۰ گیگ', quotaGB: 100, days: 30, priceToman: 740000, enabled: true },
+      { id: 'm2_30', category: '2m', name: 'دوماهه ۳۰ گیگ', quotaGB: 30, days: 60, priceToman: 200000, enabled: true },
+      { id: 'm2_50', category: '2m', name: 'دوماهه ۵۰ گیگ', quotaGB: 50, days: 60, priceToman: 330000, enabled: true },
+      { id: 'm2_100', category: '2m', name: 'دوماهه ۱۰۰ گیگ', quotaGB: 100, days: 60, priceToman: 640000, enabled: true },
+      { id: 'm3_50', category: '3m', name: 'سه ماهه ۵۰ گیگ', quotaGB: 50, days: 90, priceToman: 460000, enabled: true },
+      { id: 'm3_100', category: '3m', name: 'سه ماهه ۱۰۰ گیگ', quotaGB: 100, days: 90, priceToman: 880000, enabled: true }
+    ];
+  }
+  function defaultTutorials() {
+    return [
+      { id: 'v2box', title: '📱 آموزش اتصال با V2Box', body: '📱 آموزش V2Box\n\n1️⃣ اپلیکیشن V2Box را نصب و باز کنید.\n2️⃣ روی علامت + بزنید و گزینه «Import from clipboard» یا «Add config from link» را انتخاب کنید.\n3️⃣ لینک اشتراک خود را کپی کنید و در برنامه وارد کنید.\n4️⃣ روی دکمه اتصال بزنید و اجازه دسترسی VPN را بدهید.\n5️⃣ کانفیگ را انتخاب کرده و متصل شوید. ✅' },
+      { id: 'v2rayng', title: '📱 آموزش اتصال با v2rayNG', body: '📱 آموزش v2rayNG\n\n1️⃣ برنامه v2rayNG را نصب و باز کنید.\n2️⃣ از منوی بالا-راست گزینه «Import config from clipboard» را بزنید.\n3️⃣ لینک اشتراک را کپی و وارد کنید (یا گزینه Subscription → Add subscription).\n4️⃣ روی گزینه Subscription → Update subscription بزنید.\n5️⃣ کانفیگ را انتخاب و روی دکمه اتصال (V) بزنید. ✅' },
+      { id: 'hiddify', title: '📱 آموزش اتصال با Hiddify', body: '📱 آموزش Hiddify\n\n1️⃣ اپلیکیشن Hiddify را نصب و باز کنید.\n2️⃣ روی «New profile» بزنید و گزینه «Add from link» را انتخاب کنید.\n3️⃣ لینک اشتراک را وارد کنید و ذخیره بزنید.\n4️⃣ روی دکمه اتصال در صفحه اصلی بزنید.\n5️⃣ در صورت درخواست، اجازه VPN را تایید کنید. ✅' },
+      { id: 'singbox', title: '📱 آموزش اتصال با sing-box', body: '📱 آموزش sing-box\n\n1️⃣ برنامه sing-box را نصب و باز کنید.\n2️⃣ به بخش Profiles بروید و روی + بزنید.\n3️⃣ گزینه «Add from URL» را انتخاب و لینک اشتراک را وارد کنید.\n4️⃣ پروفایل را فعال کنید و روی Start بزنید.\n5️⃣ اتصال برقرار شد. ✅' }
+    ];
+  }
+  function defaultConfig() {
+    return {
+      enabled: false,
+      token: '',
+      adminIds: [String(process.env.ADMIN_ID || '8311162750').trim() || '8311162750'],
+      brandName: 'Reza VPN',
+      supportText: '☎️ پشتیبانی Reza VPN\n\nسوالی دارید یا در اتصال مشکل دارید؟ به آیدی زیر پیام دهید:\n@Reza_S86\nپاسخگویی هر روز از 10 صبح تا 12 شب.',
+      supportUrl: 'https://t.me/Reza_S86',
+      cardNumber: '',
+      cardOwner: '',
+      bankName: '',
+      channelUrl: '',
+      tutorials: defaultTutorials(),
+      freeTest: { enabled: true, quotaGB: 0.2, days: 1 },
+      customPlan: { enabled: true, pricePerGB: 7500, minGB: 2, maxGB: 200, days: 30 },
+      wheel: {
+        enabled: true,
+        cooldownHours: 24,
+        prizes: [
+          { label: 'پوچ', type: 'none', amount: 0, weight: 50 },
+          { label: '۲,۰۰۰ تومان', type: 'wallet', amount: 2000, weight: 24 },
+          { label: '۵,۰۰۰ تومان', type: 'wallet', amount: 5000, weight: 16 },
+          { label: '۱۰,۰۰۰ تومان', type: 'wallet', amount: 10000, weight: 10 }
+        ]
+      },
+      referral: { enabled: true, bonusToman: 5000 },
+      plans: defaultPlans(),
+      notifyLogin: true,
+      welcomeText: ''
+    };
+  }
+  function normalizeAdminIds(v, fallback) {
+    let arr = [];
+    if (Array.isArray(v)) arr = v;
+    else if (typeof v === 'string') arr = v.split(/[,\s]+/);
+    arr = arr.map((x) => String(x == null ? '' : x).trim()).filter((x) => /^\d+$/.test(x) || /^[A-Za-z0-9_@-]+$/.test(x));
+    return arr.length ? arr : fallback;
+  }
+  function mergeConfig(base, saved) {
+    const out = Object.assign({}, base);
+    if (!isObj(saved)) return out;
+    const keys = ['enabled', 'token', 'brandName', 'supportText', 'supportUrl', 'cardNumber', 'cardOwner', 'bankName', 'channelUrl', 'notifyLogin', 'welcomeText', 'apiBase'];
+    for (const k of keys) if (saved[k] !== undefined) out[k] = saved[k];
+    out.enabled = Boolean(out.enabled);
+    out.token = String(out.token || '').trim();
+    out.adminIds = normalizeAdminIds(saved.adminIds, base.adminIds);
+    out.freeTest = Object.assign({}, base.freeTest, isObj(saved.freeTest) ? saved.freeTest : {});
+    out.customPlan = Object.assign({}, base.customPlan, isObj(saved.customPlan) ? saved.customPlan : {});
+    out.wheel = Object.assign({}, base.wheel, isObj(saved.wheel) ? saved.wheel : {});
+    if (isObj(saved.wheel) && Array.isArray(saved.wheel.prizes)) out.wheel.prizes = saved.wheel.prizes.map((p) => Object.assign({ label: '', type: 'none', amount: 0, weight: 10 }, isObj(p) ? p : {}));
+    out.referral = Object.assign({}, base.referral, isObj(saved.referral) ? saved.referral : {});
+    if (Array.isArray(saved.plans)) out.plans = saved.plans.filter(isObj).map((p) => ({
+      id: String(p.id || ('p_' + Math.random().toString(36).slice(2, 8))),
+      category: (p.category === '2m' || p.category === '3m') ? p.category : '1m',
+      name: String(p.name || ''),
+      quotaGB: Math.max(0, Number(p.quotaGB) || 0),
+      days: Math.max(1, Math.round(Number(p.days) || 30)),
+      priceToman: Math.max(0, Math.round(Number(p.priceToman) || 0)),
+      enabled: p.enabled !== false
+    }));
+    if (Array.isArray(saved.tutorials)) out.tutorials = saved.tutorials.filter(isObj).map((t) => ({ id: String(t.id || ('t_' + Math.random().toString(36).slice(2, 7))), title: String(t.title || ''), body: String(t.body || '') }));
+    return out;
+  }
+  function writeJson(file, data) {
+    const tmp = file + '.' + process.pid + '.' + Date.now() + '.tmp';
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+      fs.renameSync(tmp, file);
+      return true;
+    } catch (err) {
+      try { fs.unlinkSync(tmp); } catch (_) {}
+      Logger.warn('Could not save ' + path.basename(file) + ': ' + err.message);
+      return false;
+    }
+  }
+  function readJson(file) {
+    try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return null; }
+  }
+  function ensureShapes() {
+    if (!cfg) cfg = defaultConfig();
+    if (!Array.isArray(cfg.adminIds) || !cfg.adminIds.length) cfg.adminIds = defaultConfig().adminIds;
+    if (!Array.isArray(cfg.plans)) cfg.plans = defaultPlans();
+    if (!Array.isArray(cfg.tutorials)) cfg.tutorials = defaultTutorials();
+    if (!isObj(users) || !isObj(users.users)) users = { v: 1, users: {} };
+    if (!Array.isArray(orders)) orders = [];
+    if (!Array.isArray(gifts)) gifts = [];
+  }
+  function init(dataDir) {
+    dir = dataDir;
+    cfgFile = path.join(dir, 'bot-config.json');
+    usersFile = path.join(dir, 'bot-users.json');
+    ordersFile = path.join(dir, 'bot-orders.json');
+    giftsFile = path.join(dir, 'bot-gifts.json');
+    const savedCfg = readJson(cfgFile);
+    const base = defaultConfig();
+    const envTok = String(process.env.BOT_TOKEN || '').trim();
+    cfg = mergeConfig(base, savedCfg || {});
+    if (!savedCfg) {
+      // First run: the env token (if any) turns the bot on automatically; otherwise it stays off.
+      if (envTok) { cfg.token = ''; cfg.enabled = true; }
+      else cfg.enabled = false;
+    } else if (savedCfg.enabled === undefined) {
+      cfg.enabled = !!envTok;
+    }
+    const savedUsers = readJson(usersFile);
+    users = { v: 1, users: isObj(savedUsers) && isObj(savedUsers.users) ? savedUsers.users : {} };
+    const savedOrders = readJson(ordersFile);
+    orders = Array.isArray(savedOrders) ? savedOrders : (isObj(savedOrders) && Array.isArray(savedOrders.orders) ? savedOrders.orders : []);
+    const savedGifts = readJson(giftsFile);
+    gifts = Array.isArray(savedGifts) ? savedGifts : (isObj(savedGifts) && Array.isArray(savedGifts.gifts) ? savedGifts.gifts : []);
+    ensureShapes();
+    ready = true;
+    if (!savedCfg) saveConfig();
+    Logger.info('Telegram bot store: ' + dir + ' (' + Object.keys(users.users).length + ' bot user' + (Object.keys(users.users).length === 1 ? '' : 's') + ', ' + orders.length + ' order' + (orders.length === 1 ? '' : 's') + ')');
+    return true;
+  }
+  function saveConfig() { return ready ? writeJson(cfgFile, cfg) : false; }
+  function saveUsers() { return ready ? writeJson(usersFile, { v: 1, updatedAt: nowIso(), users: users.users }) : false; }
+  function saveOrders() { return ready ? writeJson(ordersFile, { v: 1, updatedAt: nowIso(), orders: orders }) : false; }
+  function saveGifts() { return ready ? writeJson(giftsFile, { v: 1, updatedAt: nowIso(), gifts: gifts }) : false; }
+  function maskToken(t) {
+    const s = String(t || '');
+    if (!s) return '';
+    if (s.length <= 10) return '••••';
+    return s.slice(0, 6) + '...' + s.slice(-3);
+  }
+  function effectiveToken() {
+    ensureShapes();
+    return String(cfg.token || '').trim() || String(process.env.BOT_TOKEN || '').trim();
+  }
+  function getConfig() { ensureShapes(); return clone(cfg); }
+  function setConfig(patch) {
+    ensureShapes();
+    const merged = Object.assign({}, cfg, isObj(patch) ? patch : {});
+    for (const k of ['freeTest', 'customPlan', 'wheel', 'referral']) {
+      if (isObj(patch) && isObj(patch[k])) merged[k] = Object.assign({}, cfg[k] || {}, patch[k]);
+    }
+    // Normalise after merge while keeping arrays the caller explicitly supplied.
+    cfg = mergeConfig(defaultConfig(), merged);
+    if (isObj(patch) && Array.isArray(patch.plans)) cfg.plans = patch.plans.filter(isObj).map((p) => ({ id: String(p.id || ('p_' + Math.random().toString(36).slice(2, 8))), category: (p.category === '2m' || p.category === '3m') ? p.category : '1m', name: String(p.name || ''), quotaGB: Math.max(0, Number(p.quotaGB) || 0), days: Math.max(1, Math.round(Number(p.days) || 30)), priceToman: Math.max(0, Math.round(Number(p.priceToman) || 0)), enabled: p.enabled !== false }));
+    if (isObj(patch) && Array.isArray(patch.tutorials)) cfg.tutorials = patch.tutorials.filter(isObj).map((t) => ({ id: String(t.id || ('t_' + Math.random().toString(36).slice(2, 7))), title: String(t.title || ''), body: String(t.body || '') }));
+    cfg.updatedAt = nowIso();
+    saveConfig();
+    return clone(cfg);
+  }
+  function makeReferralCode(tgId) {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (let attempt = 0; attempt < 20; attempt++) {
+      let code = '';
+      for (let i = 0; i < 6; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+      let taken = false;
+      for (const k of Object.keys(users.users)) { if (users.users[k] && users.users[k].referralCode === code) { taken = true; break; } }
+      if (!taken) return code;
+    }
+    return 'R' + String(tgId).slice(-6);
+  }
+  function ensureUser(from) {
+    ensureShapes();
+    const tgId = String(from && from.id != null ? from.id : (typeof from === 'object' && from.tgId ? from.tgId : from));
+    if (!tgId) return null;
+    let u = users.users[tgId];
+    const now = nowIso();
+    if (!u) {
+      u = {
+        tgId, firstName: String((from && from.first_name) || ''), username: String((from && from.username) || ''), phone: '',
+        balanceToman: 0, referralCode: makeReferralCode(tgId), referredBy: null, referralCount: 0, referralEarned: 0,
+        freeTestUsed: false, wheelLastAt: null, purchasedCount: 0, paidInvoicesCount: 0,
+        panelUserIds: [], createdAt: now, lastSeenAt: now, banned: false
+      };
+      users.users[tgId] = u;
+      saveUsers();
+      return clone(u);
+    }
+    let dirty = false;
+    if (from && typeof from === 'object') {
+      if (from.first_name !== undefined && from.first_name !== u.firstName) { u.firstName = String(from.first_name || ''); dirty = true; }
+      if (from.username !== undefined && String(from.username || '') !== u.username) { u.username = String(from.username || ''); dirty = true; }
+    }
+    const lastSeenMs = u.lastSeenAt ? Date.parse(u.lastSeenAt) : 0;
+    if (!lastSeenMs || (Date.now() - lastSeenMs) > 60000) { u.lastSeenAt = now; dirty = true; }
+    if (!Array.isArray(u.panelUserIds)) { u.panelUserIds = []; dirty = true; }
+    if (!u.referralCode) { u.referralCode = makeReferralCode(tgId); dirty = true; }
+    if (dirty) saveUsers();
+    return clone(u);
+  }
+  function getUser(tgId) { ensureShapes(); const u = users.users[String(tgId)]; return u ? clone(u) : null; }
+  function saveUser(user) {
+    ensureShapes();
+    if (!user || !user.tgId) return null;
+    users.users[String(user.tgId)] = Object.assign({}, user, { tgId: String(user.tgId) });
+    saveUsers();
+    return clone(users.users[String(user.tgId)]);
+  }
+  function listUsers() {
+    ensureShapes();
+    return Object.keys(users.users).map((k) => clone(users.users[k])).sort((a, b) => String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || '')));
+  }
+  function findByReferralCode(code) {
+    ensureShapes();
+    const c = String(code || '').trim().toUpperCase();
+    if (!c) return null;
+    for (const k of Object.keys(users.users)) { const u = users.users[k]; if (u && String(u.referralCode || '').toUpperCase() === c) return clone(u); }
+    return null;
+  }
+  function listOrders() {
+    ensureShapes();
+    return orders.map(clone).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  }
+  function getOrder(id) { ensureShapes(); const o = orders.find((x) => x.id === id); return o ? clone(o) : null; }
+  function createOrder(data) {
+    ensureShapes();
+    const o = Object.assign({
+      id: 'o_' + crypto.randomBytes(4).toString('hex'),
+      tgId: '', type: 'topup', planId: null, customGB: null, quotaGB: null, days: null, amountToman: 0, targetUserId: null,
+      method: 'card', status: 'pending', receiptFileId: null, note: '', serviceName: null,
+      createdAt: nowIso(), resolvedAt: null, resolvedBy: null
+    }, data || {});
+    o.id = o.id || ('o_' + crypto.randomBytes(4).toString('hex'));
+    o.tgId = String(o.tgId || '');
+    o.amountToman = Math.max(0, Math.round(Number(o.amountToman) || 0));
+    orders.push(o);
+    saveOrders();
+    return clone(o);
+  }
+  function updateOrder(id, patch) {
+    ensureShapes();
+    const o = orders.find((x) => x.id === id);
+    if (!o) return null;
+    Object.assign(o, patch || {});
+    saveOrders();
+    return clone(o);
+  }
+  function listGifts() { ensureShapes(); return gifts.map(clone).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))); }
+  function normalizeGiftCode(code) { return String(code || '').trim().toUpperCase().replace(/\s+/g, ''); }
+  function getGift(code) { ensureShapes(); const c = normalizeGiftCode(code); return gifts.find((g) => g.code === c) || null; }
+  function addGift(input) {
+    ensureShapes();
+    const code = normalizeGiftCode(input && input.code);
+    if (!/^[A-Z0-9_-]{3,24}$/.test(code)) throw new Error('کد هدیه باید ۳ تا ۲۴ کاراکتر انگلیسی/عدد باشد');
+    if (gifts.some((g) => g.code === code)) throw new Error('این کد هدیه قبلاً ساخته شده است');
+    const amountToman = Math.round(Number(input && input.amountToman));
+    if (!isFinite(amountToman) || amountToman <= 0) throw new Error('مبلغ کد هدیه نامعتبر است');
+    const maxUses = Math.round(Number(input && input.maxUses));
+    if (!isFinite(maxUses) || maxUses < 1 || maxUses > 100000) throw new Error('حداکثر دفعات استفاده نامعتبر است');
+    const gift = { code, amountToman, maxUses, usedCount: 0, usedBy: [], enabled: input.enabled !== false, createdAt: nowIso() };
+    gifts.push(gift);
+    saveGifts();
+    return clone(gift);
+  }
+  function removeGift(code) {
+    ensureShapes();
+    const c = normalizeGiftCode(code);
+    const i = gifts.findIndex((g) => g.code === c);
+    if (i < 0) return false;
+    gifts.splice(i, 1);
+    saveGifts();
+    return true;
+  }
+  function saveGiftsAll(list) { ensureShapes(); gifts = Array.isArray(list) ? list : gifts; return saveGifts(); }
+  function stats() {
+    ensureShapes();
+    const os = orders;
+    let revenue = 0, pending = 0, approved = 0;
+    for (const o of os) { if (o.status === 'approved') { revenue += Number(o.amountToman) || 0; approved++; } else if (o.status === 'pending') pending++; }
+    const activeGiftCodes = gifts.filter((g) => g.enabled !== false && (Number(g.usedCount) || 0) < (Number(g.maxUses) || 0)).length;
+    return { botUsers: Object.keys(users.users).length, pendingOrders: pending, totalOrders: os.length, approvedOrders: approved, totalRevenueToman: revenue, activeGiftCodes };
+  }
+  return {
+    init, isReady: () => ready, dataDir: () => dir,
+    getConfig, setConfig, saveConfig, effectiveToken, maskToken, defaultPlans, defaultTutorials, defaultConfig,
+    ensureUser, getUser, saveUser, listUsers, findByReferralCode,
+    listOrders, getOrder, createOrder, updateOrder,
+    listGifts, getGift, addGift, removeGift, normalizeGiftCode, saveGifts: saveGiftsAll,
+    stats
+  };
+})();
+
+const BkBot = (() => {
+  const GIB = 1024 * 1024 * 1024;
+  let ctx = null;
+  let generation = 0;
+  let running = false;
+  let state = 'disabled';
+  let botInfo = null;
+  let lastError = '';
+  let lastErrorAt = null;
+  let lastUpdateAt = null;
+  let lastPollAt = null;
+  let startedAt = 0;
+  let abortCtrl = null;
+  let offset = 0;
+  let booted = false;
+  const sessions = new Map();
+  const nowIso = () => new Date().toISOString();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function sess(tgId) { const k = String(tgId); let s = sessions.get(k); if (!s) { s = {}; sessions.set(k, s); } return s; }
+  function clearSess(tgId) { sessions.delete(String(tgId)); }
+
+  function apiBase() {
+    let b = '';
+    try { b = String((BkBotStore.getConfig() && BkBotStore.getConfig().apiBase) || '').trim(); } catch (_) {}
+    if (!b) b = String(process.env.BK_BOT_API_BASE || '').trim();
+    return (b || 'https://api.telegram.org').replace(/\/+$/, '');
+  }
+  function tgErrMsg(err) {
+    if (!err) return 'unknown error';
+    const d = err.response && err.response.data;
+    if (d && d.description) return String(d.description);
+    return String(err.message || err);
+  }
+  async function apiWithToken(token, method, data, opts) {
+    if (!token) throw new Error('توکن ربات تنظیم نشده است');
+    opts = opts || {};
+    const response = await axios.post(apiBase() + '/bot' + token + '/' + method, data || {}, {
+      timeout: opts.timeout || 35000,
+      signal: opts.signal,
+      validateStatus: () => true
+    });
+    const body = response && response.data;
+    if (!body || body.ok !== true) {
+      const e = new Error((body && body.description) || ('Telegram API error (HTTP ' + (response && response.status) + ')'));
+      if (body && body.error_code) e.tgCode = body.error_code;
+      throw e;
+    }
+    return body.result;
+  }
+  function api(method, data, opts) { return apiWithToken(BkBotStore.effectiveToken(), method, data, opts); }
+  async function send(chatId, text, extra) {
+    return api('sendMessage', Object.assign({ chat_id: chatId, text: String(text), disable_web_page_preview: true }, extra || {}));
+  }
+  async function answer(cbId, text, alert) {
+    if (!cbId) return null;
+    const data = { callback_query_id: cbId };
+    if (text) data.text = String(text);
+    if (alert) data.show_alert = true;
+    return api('answerCallbackQuery', data, { timeout: 10000 }).catch(() => null);
+  }
+  async function editText(chatId, messageId, text, extra) {
+    try { return await api('editMessageText', Object.assign({ chat_id: chatId, message_id: messageId, text: String(text), disable_web_page_preview: true }, extra || {})); }
+    catch (err) { if (/not modified/i.test(tgErrMsg(err))) return null; return send(chatId, text, extra); }
+  }
+  async function editMarkup(chatId, messageId, markup) {
+    try { return await api('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup: markup || { inline_keyboard: [] } }); } catch (_) { return null; }
+  }
+  async function sendPhoto(chatId, photo, caption, extra) {
+    return api('sendPhoto', Object.assign({ chat_id: chatId, photo: String(photo), caption: caption ? String(caption) : undefined }, extra || {}), { timeout: 30000 });
+  }
+
+  const CATS = [
+    { key: '1m', label: 'یک ماهه', emoji: '📚', style: 'success' },
+    { key: '2m', label: 'دوماهه', emoji: '📚', style: 'danger' },
+    { key: '3m', label: 'سه ماهه', emoji: '📚', style: 'primary' }
+  ];
+  function btn(text, extra) { return Object.assign({ text }, extra || {}); }
+  function kb(rows) { return { inline_keyboard: rows }; }
+  function mainKeyboard(isAdmin) {
+    const rows = [
+      [btn('➕ خرید سرویس جدید', { style: 'success' })],
+      [btn('🪪 سرویس های من', { style: 'primary' }), btn('🆓 تست رایگان', { style: 'primary' })],
+      [btn('🔄 تمدید سرویس', { style: 'danger' }), btn('💼 کیف پول من', { style: 'success' })],
+      [btn('☎️ پشتیبانی', { style: 'primary' }), btn('💡 آموزش ها', { style: 'primary' }), btn('🎡 گردونه شانس', { style: 'primary' })]
+    ];
+    if (isAdmin) rows.push([btn('👑 پنل مدیریت', { style: 'danger' })]);
+    return { keyboard: rows, resize_keyboard: true };
+  }
+  function isAdmin(tgId) {
+    const c = BkBotStore.getConfig();
+    return (c.adminIds || []).map(String).includes(String(tgId));
+  }
+  function brand() { return BkBotStore.getConfig().brandName || 'Reza VPN'; }
+  function fmtToman(n) { return Number(Math.round(Number(n) || 0)).toLocaleString('en-US') + ' تومان'; }
+  function fmtGB(g) { const n = Number(g); if (!isFinite(n)) return '∞'; return (Math.round(n * 100) / 100).toLocaleString('en-US') + ' GB'; }
+  function faDate(iso) {
+    if (!iso) return '—';
+    try {
+      return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+    } catch (_) { return String(iso).replace('T', ' ').slice(0, 16); }
+  }
+  function panelStatusEmoji(st) { return st === 'active' ? '🟢' : st === 'disabled' ? '⛔' : st === 'expired' ? '⏳' : st === 'exceeded' ? '🔴' : '⚪'; }
+  function panelStatusFa(st) { return st === 'active' ? 'فعال' : st === 'disabled' ? 'غیرفعال' : st === 'expired' ? 'منقضی' : st === 'exceeded' ? 'اتمام حجم' : 'نامشخص'; }
+  function origin() {
+    try { if (ctx && typeof ctx.getOrigin === 'function') { const o = ctx.getOrigin(); if (o) return String(o).replace(/\/+$/, ''); } } catch (_) {}
+    return 'http://127.0.0.1';
+  }
+  function panelPathName() { return (ctx && ctx.panelPath) ? String(ctx.panelPath).replace(/^\/+/, '') : 'reza'; }
+  function subLinkFor(bkUser) { return origin() + '/' + panelPathName() + '/u/' + encodeURIComponent(String(bkUser.token || '')); }
+  function notifyChanged(reason) {
+    try { if (ctx && typeof ctx.notifyUsersChanged === 'function') ctx.notifyUsersChanged(reason); } catch (_) {}
+  }
+  function botUsername() { return (botInfo && botInfo.username) ? botInfo.username : ''; }
+
+  // ---------- dynamic lifecycle ----------
+  function cleanup() {
+    if (abortCtrl) { try { abortCtrl.abort(); } catch (_) {} abortCtrl = null; }
+  }
+  function stop() {
+    generation++;
+    cleanup();
+    running = false;
+    state = 'disabled';
+    startedAt = 0;
+    lastError = '';
+    lastErrorAt = null;
+    return status();
+  }
+  async function start() {
+    const cfg = BkBotStore.getConfig();
+    const token = BkBotStore.effectiveToken();
+    if (!cfg.enabled) { generation++; cleanup(); running = false; state = 'disabled'; startedAt = 0; lastError = ''; return status(); }
+    if (!token) { generation++; cleanup(); running = false; state = 'disabled'; startedAt = 0; lastError = 'توکن ربات تنظیم نشده است.'; lastErrorAt = nowIso(); return status(); }
+    if (running && state === 'online') return status();
+    const myGen = ++generation;
+    cleanup();
+    abortCtrl = new AbortController();
+    state = 'starting';
+    running = false;
+    lastError = '';
+    try {
+      const me = await apiWithToken(token, 'getMe', {}, { timeout: 15000, signal: abortCtrl.signal });
+      if (myGen !== generation) return status();
+      botInfo = { id: me.id, username: me.username || '', firstName: me.first_name || '', name: me.first_name || me.username || '' };
+      offset = 0;
+      running = true;
+      state = 'online';
+      startedAt = Date.now();
+      lastError = '';
+      lastErrorAt = null;
+      Logger.info('Telegram shop bot online: @' + botInfo.username);
+      pollLoop(myGen, token).catch((err) => { Logger.warn('Telegram bot loop crashed: ' + tgErrMsg(err)); });
+    } catch (err) {
+      if (myGen !== generation) return status();
+      running = false;
+      state = 'error';
+      lastError = tgErrMsg(err);
+      lastErrorAt = nowIso();
+      Logger.warn('Telegram bot start failed: ' + lastError);
+    }
+    return status();
+  }
+  async function restart() { stop(); return start(); }
+  function boot() {
+    booted = true;
+    if (!BkBotStore.isReady()) return status();
+    const cfg = BkBotStore.getConfig();
+    if (cfg.enabled && BkBotStore.effectiveToken()) { start().catch(() => {}); }
+    else {
+      running = false; state = 'disabled';
+      if (cfg.enabled && !BkBotStore.effectiveToken()) lastError = 'توکن ربات تنظیم نشده است.';
+    }
+    return status();
+  }
+  async function pollLoop(myGen, token) {
+    while (myGen === generation && running) {
+      const ctrl = abortCtrl;
+      const startedPoll = Date.now();
+      try {
+        lastPollAt = Date.now();
+        const updates = await apiWithToken(token, 'getUpdates', { offset, timeout: 25, allowed_updates: ['message', 'callback_query'] }, { timeout: 40000, signal: ctrl && ctrl.signal });
+        if (myGen !== generation || !running) return;
+        const list = Array.isArray(updates) ? updates : [];
+        for (const update of list) {
+          offset = Math.max(offset, Number(update && update.update_id || 0) + 1);
+          lastUpdateAt = Date.now();
+          try { await handleUpdate(update); } catch (err) { Logger.warn('Telegram bot update failed: ' + tgErrMsg(err)); }
+          if (myGen !== generation) return;
+        }
+        // Long polling returns immediately on short polls (or a mock server): avoid a tight busy loop.
+        if (Date.now() - startedPoll < 800) await sleep(list.length ? 30 : 500);
+        else if (!list.length) await sleep(150);
+      } catch (err) {
+        if (myGen !== generation || !running) return;
+        lastError = tgErrMsg(err);
+        lastErrorAt = nowIso();
+        const code = err && (err.tgCode || (err.response && err.response.data && err.response.data.error_code));
+        if (code === 401 || code === 404) {
+          running = false; state = 'error';
+          Logger.warn('Telegram bot stopped: token rejected (' + lastError + ')');
+          return;
+        }
+        Logger.warn('Telegram bot polling: ' + lastError);
+        await sleep(1200);
+      }
+    }
+  }
+  function status() {
+    let stats = { botUsers: 0, pendingOrders: 0, totalOrders: 0, totalRevenueToman: 0, activeGiftCodes: 0 };
+    try { if (BkBotStore.isReady()) stats = BkBotStore.stats(); } catch (_) {}
+    const cfg = (() => { try { return BkBotStore.getConfig(); } catch (_) { return { enabled: false, adminIds: [] }; } })();
+    const token = (() => { try { return BkBotStore.effectiveToken(); } catch (_) { return ''; } })();
+    return {
+      configured: !!token,
+      enabled: !!cfg.enabled,
+      running: !!running,
+      state,
+      botUsername: botInfo ? botInfo.username : '',
+      botName: botInfo ? (botInfo.name || botInfo.firstName || '') : '',
+      botId: botInfo ? botInfo.id : null,
+      lastError: lastError || '',
+      lastErrorAt: lastErrorAt || null,
+      lastUpdateAt: lastUpdateAt || null,
+      lastPollAt: lastPollAt || null,
+      uptimeMs: running && startedAt ? Math.max(0, Date.now() - startedAt) : 0,
+      stats
+    };
+  }
+  function publicConfig() {
+    const c = BkBotStore.getConfig();
+    const panelTok = String(c.token || '').trim();
+    const envTok = String(process.env.BOT_TOKEN || '').trim();
+    const eff = panelTok || envTok;
+    const out = JSON.parse(JSON.stringify(c));
+    delete out.token;
+    out.hasToken = !!eff;
+    out.tokenMasked = eff ? BkBotStore.maskToken(eff) : '';
+    out.tokenSource = panelTok ? 'panel' : (envTok ? 'env' : 'none');
+    return out;
+  }
+  function isMaskedSentinel(t) {
+    const s = String(t || '').trim();
+    if (!s) return true;
+    if (/^[*•.…\s-]+$/.test(s)) return true;
+    if (/^\d{4,}[.]{2,}[A-Za-z0-9_-]{2,}$/.test(s)) return true;
+    return /^\d{6}\.\.\.[A-Za-z0-9_-]{2,}$/.test(s);
+  }
+  async function applyConfig(body) {
+    body = body && typeof body === 'object' ? body : {};
+    const before = BkBotStore.getConfig();
+    const patch = {};
+    const simple = ['enabled', 'brandName', 'supportText', 'supportUrl', 'cardNumber', 'cardOwner', 'bankName', 'channelUrl', 'notifyLogin', 'welcomeText'];
+    for (const k of simple) if (body[k] !== undefined) patch[k] = body[k];
+    if (patch.enabled !== undefined) patch.enabled = patch.enabled === true || patch.enabled === 'true' || patch.enabled === 1;
+    if (patch.notifyLogin !== undefined) patch.notifyLogin = !(patch.notifyLogin === false || patch.notifyLogin === 'false');
+    if (body.adminIds !== undefined) patch.adminIds = body.adminIds;
+    for (const k of ['freeTest', 'customPlan', 'wheel', 'referral']) if (body[k] !== undefined && body[k] && typeof body[k] === 'object' && !Array.isArray(body[k])) patch[k] = body[k];
+    if (Array.isArray(body.plans)) patch.plans = body.plans;
+    if (Array.isArray(body.tutorials)) patch.tutorials = body.tutorials;
+    let tokenChanged = false;
+    if (body.clearToken === true) {
+      if (before.token) { patch.token = ''; tokenChanged = true; }
+    } else if (typeof body.token === 'string') {
+      const t = body.token.trim();
+      if (t && t !== before.token && !isMaskedSentinel(t) && t !== BkBotStore.maskToken(before.token) && t !== BkBotStore.maskToken(BkBotStore.effectiveToken())) {
+        patch.token = t; tokenChanged = true;
+      }
+    }
+    const next = BkBotStore.setConfig(patch);
+    const token = BkBotStore.effectiveToken();
+    const want = !!(next.enabled && token);
+    let action = 'unchanged';
+    if (want) {
+      if (!running || state !== 'online' || tokenChanged) { await restart(); action = 'restarted'; }
+    } else if (running || state !== 'disabled' || tokenChanged) {
+      stop(); action = 'stopped';
+      if (next.enabled && !token) { lastError = 'توکن ربات تنظیم نشده است.'; lastErrorAt = nowIso(); }
+    }
+    return { status: status(), config: publicConfig(), action };
+  }
+  async function setEnabled(enabled) {
+    BkBotStore.setConfig({ enabled: !!enabled });
+    if (enabled) await restart(); else stop();
+    if (enabled && !BkBotStore.effectiveToken()) { lastError = 'توکن ربات تنظیم نشده است.'; lastErrorAt = nowIso(); }
+    return { enabled: !!enabled, status: status(), config: publicConfig() };
+  }
+  async function testConnection(body) {
+    body = body || {};
+    const token = BkBotStore.effectiveToken();
+    if (!token) throw new Error('توکن ربات تنظیم نشده است');
+    const me = await apiWithToken(token, 'getMe', {}, { timeout: 15000 });
+    const info = { botId: me.id, botUsername: me.username || '', botName: me.first_name || me.username || '' };
+    let messageSent = false, messageError = '';
+    if (body.sendMessage !== false) {
+      const c = BkBotStore.getConfig();
+      const admin = (c.adminIds && c.adminIds[0]) || String(process.env.ADMIN_ID || '');
+      if (admin) {
+        try {
+          await apiWithToken(token, 'sendMessage', { chat_id: admin, text: '🔔 پیام تست از پنل مدیریت\nاتصال ربات @' + info.botUsername + ' برقرار است ✅', disable_web_page_preview: true }, { timeout: 15000 });
+          messageSent = true;
+        } catch (err) { messageError = tgErrMsg(err); }
+      }
+    }
+    return Object.assign({}, info, { messageSent, messageError });
+  }
+  function attach(c) {
+    ctx = c || null;
+    const dataDir = ctx && ctx.config && ctx.config.paths && ctx.config.paths.dataDir;
+    if (dataDir && (!BkBotStore.isReady() || BkBotStore.dataDir() !== dataDir)) {
+      try { BkBotStore.init(dataDir); } catch (err) { Logger.warn('Telegram bot store init failed: ' + err.message); }
+    }
+  }
+  async function notifyLogin(req, mode) {
+    const c = BkBotStore.isReady() ? BkBotStore.getConfig() : null;
+    if (!c || c.notifyLogin === false) return false;
+    const token = BkBotStore.effectiveToken();
+    if (!token) return false;
+    const admin = (c.adminIds && c.adminIds[0]) || '';
+    if (!admin) return false;
+    const ip = String((req && req.headers && req.headers['x-forwarded-for']) || (req && req.socket && req.socket.remoteAddress) || 'unknown').split(',')[0].trim();
+    const when = faDate(new Date().toISOString());
+    await apiWithToken(token, 'sendMessage', { chat_id: admin, text: '🔐 ورود به Reza Panel\nوضعیت: ' + mode + '\nزمان: ' + when + '\nIP: ' + ip, disable_web_page_preview: true }, { timeout: 15000 });
+    return true;
+  }
+
+  // ---------- delivery helpers ----------
+  async function deliverService(chatId, bkUser, heading) {
+    const cfg = BkBotStore.getConfig();
+    const link = subLinkFor(bkUser);
+    const tr = BkUsers.getTraffic(bkUser);
+    const quota = (bkUser.quotaGB !== null && bkUser.quotaGB !== undefined && Number(bkUser.quotaGB) > 0) ? fmtGB(bkUser.quotaGB) : 'نامحدود';
+    const exp = bkUser.expiresAt ? faDate(bkUser.expiresAt) : 'نامحدود';
+    const text = (heading || '✅ سرویس شما آماده است!') + '\n\n' +
+      '📛 نام سرویس: ' + (bkUser.name || '') + '\n' +
+      '📊 حجم: ' + quota + '\n' +
+      '⏳ انقضا: ' + exp + '\n' +
+      '📈 مصرف فعلی: ' + fmtGB(tr.usedBytes / GIB) + '\n\n' +
+      '🔗 لینک اشتراک:\n' + link + '\n\n' +
+      '📱 این لینک را در V2Box / v2rayNG / Hiddify / sing-box وارد کنید.\n' +
+      '💡 راهنمای اتصال در بخش «آموزش ها» موجود است.';
+    await send(chatId, text);
+    try {
+      const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=' + encodeURIComponent(link);
+      await sendPhoto(chatId, qr, '📷 QR کد اشتراک ' + (bkUser.name || ''));
+    } catch (_) {}
+    return true;
+  }
+  function serviceDetailText(bkUser) {
+    const st = BkUsers.statusOf(bkUser);
+    const tr = BkUsers.getTraffic(bkUser);
+    const quota = (bkUser.quotaGB !== null && bkUser.quotaGB !== undefined && Number(bkUser.quotaGB) > 0) ? fmtGB(bkUser.quotaGB) : 'نامحدود';
+    let daysLeft = 'نامحدود';
+    if (bkUser.expiresAt) {
+      const diff = Date.parse(bkUser.expiresAt) - Date.now();
+      daysLeft = diff > 0 ? (Math.ceil(diff / 86400000) + ' روز') : 'منقضی';
+    }
+    return (panelStatusEmoji(st)) + ' ' + (bkUser.name || 'سرویس') + '\n\n' +
+      '📶 وضعیت: ' + panelStatusFa(st) + '\n' +
+      '📊 مصرف: ' + fmtGB(tr.usedBytes / GIB) + ' از ' + quota + '\n' +
+      '⏳ زمان باقی‌مانده: ' + daysLeft + '\n' +
+      '🕒 انقضا: ' + (bkUser.expiresAt ? faDate(bkUser.expiresAt) : 'نامحدود') + '\n\n' +
+      '🔗 لینک اشتراک:\n' + subLinkFor(bkUser);
+  }
+  function serviceButtons(bkUser, includeRenew) {
+    const rows = [];
+    if (includeRenew !== false) rows.push([btn('🔄 تمدید', { callback_data: 's:rn:' + bkUser.id, style: 'success' })]);
+    rows.push([btn('📊 آپدیت وضعیت', { callback_data: 's:r:' + bkUser.id, style: 'primary' }), btn('🔗 لینک اشتراک', { callback_data: 's:lk:' + bkUser.id, style: 'primary' })]);
+    rows.push([btn('🔙 بازگشت به سرویس‌ها', { callback_data: 's:l' })]);
+    return kb(rows);
+  }
+
+  // ---------- purchase / order fulfilment ----------
+  function applyPurchase(user, p) {
+    let bkUser = null;
+    if (p.type === 'renew') {
+      bkUser = BkUsers.get(p.targetUserId);
+      if (!bkUser) throw new Error('سرویس مورد نظر پیدا نشد.');
+      const now = Date.now();
+      let base = now;
+      if (bkUser.expiresAt) { const t = Date.parse(bkUser.expiresAt); if (isFinite(t) && t > now) base = t; }
+      const expiresAt = new Date(base + Number(p.days) * 86400000).toISOString();
+      let quotaGB = (bkUser.quotaGB === undefined ? null : bkUser.quotaGB);
+      if (quotaGB !== null && quotaGB !== undefined) quotaGB = Math.round((Number(quotaGB) + Number(p.quotaGB)) * 100) / 100;
+      bkUser = BkUsers.update(bkUser.id, { expiresAt, quotaGB });
+      notifyChanged('bot renew: ' + bkUser.id);
+    } else {
+      const rawName = String(p.serviceName || ((user.firstName || ('User' + user.tgId)) + ' - ' + p.quotaGB + 'GB')).slice(0, 80);
+      bkUser = BkUsers.create({ name: rawName, quotaGB: Number(p.quotaGB), expiresDays: Number(p.days), note: 'tg:' + user.tgId, enabled: true });
+      if (!Array.isArray(user.panelUserIds)) user.panelUserIds = [];
+      if (user.panelUserIds.indexOf(bkUser.id) < 0) user.panelUserIds.push(bkUser.id);
+      notifyChanged('bot buy: ' + bkUser.id);
+    }
+    user.purchasedCount = Number(user.purchasedCount || 0) + 1;
+    user.paidInvoicesCount = Number(user.paidInvoicesCount || 0) + 1;
+    BkBotStore.saveUser(user);
+    return bkUser;
+  }
+  function executeWalletPurchase(user, p) {
+    const bkUser = applyPurchase(user, p);
+    const order = BkBotStore.createOrder({
+      tgId: user.tgId, type: p.type, planId: p.planId || null, customGB: p.planId ? null : Number(p.quotaGB),
+      quotaGB: Number(p.quotaGB), days: Number(p.days), amountToman: Number(p.amountToman),
+      targetUserId: p.type === 'renew' ? p.targetUserId : bkUser.id, method: 'wallet', status: 'approved',
+      note: p.title || '', serviceName: p.serviceName || null, resolvedAt: nowIso(), resolvedBy: 'wallet'
+    });
+    return { order, bkUser };
+  }
+  function createCardOrder(user, p) {
+    return BkBotStore.createOrder({
+      tgId: user.tgId, type: p.type, planId: p.planId || null, customGB: p.planId ? null : Number(p.quotaGB),
+      quotaGB: Number(p.quotaGB), days: Number(p.days), amountToman: Number(p.amountToman),
+      targetUserId: p.type === 'renew' ? p.targetUserId : null, method: 'card', status: 'pending',
+      note: p.title || '', serviceName: p.serviceName || null
+    });
+  }
+  async function resolveOrder(orderId, action, by) {
+    const order = BkBotStore.getOrder(orderId);
+    if (!order) throw new Error('سفارش پیدا نشد');
+    if (order.status !== 'pending') throw new Error('این سفارش قبلاً بررسی شده است (' + order.status + ')');
+    const user = BkBotStore.getUser(order.tgId);
+    if (!user) throw new Error('کاربر ربات پیدا نشد');
+    const now = nowIso();
+    if (action === 'reject') {
+      const updated = BkBotStore.updateOrder(order.id, { status: 'rejected', resolvedAt: now, resolvedBy: by || 'admin' });
+      try { await send(user.tgId, '❌ رسید شما تایید نشد.\n🆔 سفارش: ' + order.id + '\nدر صورت نیاز با پشتیبانی تماس بگیرید.'); } catch (_) {}
+      return { order: updated };
+    }
+    if (action !== 'approve') throw new Error('عملیات نامعتبر است');
+    if (order.type === 'topup') {
+      user.balanceToman = Math.round(Number(user.balanceToman || 0) + Number(order.amountToman || 0));
+      user.paidInvoicesCount = Number(user.paidInvoicesCount || 0) + 1;
+      BkBotStore.saveUser(user);
+      const updated = BkBotStore.updateOrder(order.id, { status: 'approved', resolvedAt: now, resolvedBy: by || 'admin' });
+      try { await send(user.tgId, '✅ پرداخت شما تایید شد!\n💰 مبلغ ' + fmtToman(order.amountToman) + ' به کیف پول شما اضافه شد.\n💼 موجودی فعلی: ' + fmtToman(user.balanceToman)); } catch (_) {}
+      return { order: updated, balanceToman: user.balanceToman };
+    }
+    const p = {
+      type: order.type, planId: order.planId,
+      quotaGB: Number(order.quotaGB != null ? order.quotaGB : order.customGB),
+      days: Number(order.days), amountToman: Number(order.amountToman),
+      targetUserId: order.targetUserId, serviceName: order.serviceName, title: order.note || ''
+    };
+    const bkUser = applyPurchase(user, p);
+    const updated = BkBotStore.updateOrder(order.id, { status: 'approved', resolvedAt: now, resolvedBy: by || 'admin', targetUserId: order.type === 'renew' ? order.targetUserId : (bkUser && bkUser.id) });
+    try { await deliverService(user.tgId, bkUser, order.type === 'renew' ? '✅ تمدید سرویس شما تایید شد!' : '✅ پرداخت شما تایید شد و سرویس شما آماده است!'); } catch (_) {}
+    return { order: updated, panelUserId: bkUser && bkUser.id };
+  }
+  function adjustBalance(tgId, body) {
+    const user = BkBotStore.getUser(tgId);
+    if (!user) throw new Error('کاربر ربات پیدا نشد');
+    body = body || {};
+    if (body.setToman !== undefined && body.setToman !== null && body.setToman !== '') {
+      const v = Math.round(Number(body.setToman));
+      if (!isFinite(v) || v < 0) throw new Error('موجودی نامعتبر است');
+      user.balanceToman = v;
+    } else if (body.deltaToman !== undefined && body.deltaToman !== null && body.deltaToman !== '') {
+      const d = Math.round(Number(body.deltaToman));
+      if (!isFinite(d)) throw new Error('مبلغ نامعتبر است');
+      user.balanceToman = Math.max(0, Math.round(Number(user.balanceToman || 0) + d));
+    } else throw new Error('deltaToman یا setToman لازم است');
+    BkBotStore.saveUser(user);
+    return user;
+  }
+
+  // ---------- update handling ----------
+  async function handleUpdate(update) {
+    if (!update) return;
+    if (update.callback_query) { await handleCallback(update.callback_query); return; }
+    const msg = update.message || update.edited_message;
+    if (!msg || !msg.from || !msg.chat) return;
+    if (msg.chat.type && msg.chat.type !== 'private') return;
+    const tgId = String(msg.from.id);
+    const from = msg.from;
+    if (from.is_bot) return;
+    const user = BkBotStore.ensureUser(from);
+    if (!user) return;
+    if (user.banned) { try { await send(tgId, '⛔ حساب شما مسدود شده است.'); } catch (_) {} return; }
+    if (msg.photo) { await handlePhoto(msg, user); return; }
+    if (msg.contact && msg.contact.phone_number) {
+      const u = BkBotStore.getUser(tgId); u.phone = String(msg.contact.phone_number); BkBotStore.saveUser(u);
+      await send(tgId, '✅ شماره تماس شما ذخیره شد.', { reply_markup: mainKeyboard(isAdmin(tgId)) });
+      return;
+    }
+    if (!msg.text) return;
+    const text = String(msg.text).trim();
+    if (!text) return;
+    if (text.startsWith('/')) { await handleCommand(msg, user, text); return; }
+    await handleText(msg, user, text);
+  }
+
+  async function handleCommand(msg, user, text) {
+    const tgId = user.tgId;
+    const cmdFull = text.split(/\s+/)[0].toLowerCase();
+    const cmd = cmdFull.split('@')[0];
+    const arg = text.split(/\s+/).slice(1).join(' ').trim();
+    if (cmd === '/start') {
+      clearSess(tgId);
+      if (arg && arg.toLowerCase().startsWith('ref_')) {
+        const code = arg.slice(4).trim();
+        await applyReferral(user, code);
+      }
+      await sendWelcome(tgId, user);
+      return;
+    }
+    if (cmd === '/id') { await send(tgId, isAdmin(tgId) ? ('Your Telegram ID: ' + tgId) : ('🆔 شناسه تلگرام شما: ' + tgId)); return; }
+    if (cmd === '/help') {
+      if (isAdmin(tgId)) {
+        await send(tgId, '🤖 راهنمای ربات ' + brand() + '\n\n' + 'دستورهای مدیر:\n/id — نمایش شناسه تلگرام\n/status — وضعیت پنل\n/engines — وضعیت Xray و sing-box\n/traffic — آمار ترافیک\n/admin — پنل مدیریت\n/help — راهنما');
+      } else {
+        await send(tgId, '🤖 راهنمای ربات ' + brand() + '\n\nاز دکمه‌های منوی پایین برای خرید سرویس، مشاهده سرویس‌ها، کیف پول، آموزش‌ها و پشتیبانی استفاده کنید.\n\n/id — نمایش شناسه تلگرام شما');
+      }
+      return;
+    }
+    const adminCmds = ['/status', '/engines', '/traffic', '/admin'];
+    if (adminCmds.indexOf(cmd) >= 0 && !isAdmin(tgId)) {
+      await send(tgId, '⛔ دسترسی مجاز نیست.');
+      return;
+    }
+    if (cmd === '/status') {
+      const engines = (ctx && ctx.engineStatusGetter) ? ctx.engineStatusGetter() : {};
+      await send(tgId,
+        '🟢 Reza Panel\nUptime: ' + Math.floor(process.uptime()) + ' seconds\n' +
+        'Port: ' + ((ctx && ctx.config && ctx.config.publicPort) || '') + '\nPanel: /' + panelPathName() + '\n' +
+        'Xray: ' + (engines.xray ? 'Running' : 'Stopped') + '\n' +
+        'sing-box: ' + (engines.singbox ? 'Running' : 'Stopped') + '\n' +
+        'Argo: ' + (engines.argo ? 'Running' : 'Stopped'));
+      return;
+    }
+    if (cmd === '/engines') {
+      const e = (ctx && ctx.engineStatusGetter) ? ctx.engineStatusGetter() : {};
+      await send(tgId, '⚙️ Engine status\nXray: ' + (e.xray ? '🟢 Running' : '🔴 Stopped') + '\nsing-box: ' + (e.singbox ? '🟢 Running' : '🔴 Stopped') + '\nArgo: ' + (e.argo ? '🟢 Running' : '🔴 Stopped'));
+      return;
+    }
+    if (cmd === '/traffic') {
+      const t = BkTraffic.snapshot();
+      await send(tgId, '📊 Traffic\nUpload: ' + (t.live && t.live.up != null ? t.live.up : '—') + ' bytes\nDownload: ' + (t.live && t.live.down != null ? t.live.down : '—') + ' bytes');
+      return;
+    }
+    if (cmd === '/admin') { await sendAdminMenu(tgId); return; }
+    await send(tgId, 'دستور ناشناخته است. /help را بفرست.');
+  }
+
+  async function applyReferral(user, code) {
+    const cfg = BkBotStore.getConfig();
+    if (!cfg.referral || cfg.referral.enabled === false) return false;
+    if (user.referredBy) return false;
+    const referrer = BkBotStore.findByReferralCode(code);
+    if (!referrer) return false;
+    if (String(referrer.tgId) === String(user.tgId)) return false; // anti self-referral
+    const fresh = BkBotStore.getUser(user.tgId);
+    if (!fresh || fresh.referredBy) return false;
+    fresh.referredBy = String(referrer.tgId);
+    BkBotStore.saveUser(fresh);
+    const ref = BkBotStore.getUser(referrer.tgId);
+    const bonus = Math.max(0, Math.round(Number(cfg.referral.bonusToman) || 0));
+    if (ref) {
+      ref.referralCount = Number(ref.referralCount || 0) + 1;
+      ref.referralEarned = Number(ref.referralEarned || 0) + bonus;
+      ref.balanceToman = Math.round(Number(ref.balanceToman || 0) + bonus);
+      BkBotStore.saveUser(ref);
+      try { await send(ref.tgId, '🎉 یک دعوت موفق جدید!\n👤 ' + (fresh.firstName || ('کاربر ' + fresh.tgId)) + ' با کد معرف شما ثبت‌نام کرد.\n💰 ' + fmtToman(bonus) + ' به کیف پول شما اضافه شد.'); } catch (_) {}
+    }
+    return true;
+  }
+
+  async function sendWelcome(chatId, user) {
+    const cfg = BkBotStore.getConfig();
+    const name = user.firstName || 'دوست عزیز';
+    let text = cfg.welcomeText ? String(cfg.welcomeText).replace(/\{name\}/g, name).replace(/\{brand\}/g, brand()) :
+      '📣 همه و همه در یک خرید و در یک لینک اشتراک ✨\n\n' +
+      'سلام ' + name + ' عزیز 👋\nبه ' + brand() + ' خوش آمدید!\n\n' +
+      'از منوی پایین می‌توانید سرویس بخرید، سرویس‌های خود را مدیریت یا تمدید کنید و کیف پول خود را شارژ کنید.';
+    await send(chatId, text, { reply_markup: mainKeyboard(isAdmin(chatId)) });
+  }
+
+  async function handleText(msg, user, text) {
+    const tgId = user.tgId;
+    const chatId = msg.chat.id;
+    const admin = isAdmin(tgId);
+    const s = sess(tgId);
+    // Main menu buttons (always take priority and reset any pending flow)
+    const menuMap = {
+      '➕ خرید سرویس جدید': 'buy',
+      '🪪 سرویس های من': 'services',
+      '🆓 تست رایگان': 'free',
+      '🔄 تمدید سرویس': 'renew',
+      '💼 کیف پول من': 'wallet',
+      '☎️ پشتیبانی': 'support',
+      '💡 آموزش ها': 'tutorials',
+      '🎡 گردونه شانس': 'wheel',
+      '👑 پنل مدیریت': 'admin'
+    };
+    if (menuMap[text]) {
+      clearSess(tgId);
+      const act = menuMap[text];
+      if (act === 'buy') return sendBuyCategories(chatId);
+      if (act === 'services') return sendServicesList(chatId, user);
+      if (act === 'free') return doFreeTest(chatId, user);
+      if (act === 'renew') return sendRenewServices(chatId, user);
+      if (act === 'wallet') return sendWallet(chatId, user);
+      if (act === 'support') return sendSupport(chatId);
+      if (act === 'tutorials') return sendTutorials(chatId);
+      if (act === 'wheel') return doWheel(chatId, user);
+      if (act === 'admin') { if (!admin) return send(chatId, '⛔ دسترسی مجاز نیست.'); return sendAdminMenu(chatId); }
+    }
+    // Active flows
+    if (s.admin && s.admin.flow) {
+      if (!admin) { delete s.admin; }
+      else if (text === 'لغو' || text === '❌ لغو') { delete s.admin; await send(chatId, '✅ عملیات لغو شد.', { reply_markup: mainKeyboard(admin) }); return; }
+      else return handleAdminFlow(chatId, tgId, s, text);
+    }
+    if (s.flow === 'custom_gb' || s.flow === 'renew_custom_gb') return handleCustomGB(chatId, tgId, s, text);
+    if (s.flow === 'topup_custom') return handleTopupCustom(chatId, tgId, s, text);
+    if (s.flow === 'gift_code') return handleGiftRedeem(chatId, tgId, s, text);
+    if (s.flow === 'search') return handleSearch(chatId, s, text);
+    if (text === '❌ لغو' || text === 'لغو') { clearSess(tgId); await send(chatId, '✅ لغو شد.', { reply_markup: mainKeyboard(admin) }); return; }
+    await send(chatId, 'لطفاً از دکمه‌های منوی پایین استفاده کنید 👇', { reply_markup: mainKeyboard(admin) });
+  }
+
+  // ---------- customer flows ----------
+  async function sendBuyCategories(chatId) {
+    const rows = [];
+    for (const c of CATS) rows.push([btn(c.emoji + ' ' + c.label, { callback_data: 'b:cat:' + c.key, style: c.style })]);
+    const cfg = BkBotStore.getConfig();
+    if (!cfg.customPlan || cfg.customPlan.enabled !== false) rows.push([btn('✏️ سرویس دلخواه', { callback_data: 'b:cus', style: 'primary' })]);
+    rows.push([btn('❌ بستن', { callback_data: 'close', style: 'danger' })]);
+    await send(chatId, '📚 دسته بندی خود را انتخاب نمایید :', { reply_markup: kb(rows) });
+  }
+  async function showCategoryPlans(chatId, mid, catKey) {
+    const cfg = BkBotStore.getConfig();
+    const cat = CATS.find((c) => c.key === catKey) || CATS[0];
+    const plans = (cfg.plans || []).filter((p) => p.enabled !== false && p.category === cat.key);
+    const rows = [];
+    for (const p of plans) rows.push([btn(Number(p.quotaGB) + ' گیگ - ' + fmtToman(p.priceToman), { callback_data: 'b:pl:' + p.id, style: 'primary' })]);
+    rows.push([btn('✏️ سرویس دلخواه', { callback_data: 'b:cus', style: 'primary' })]);
+    rows.push([btn('🔙 بازگشت', { callback_data: 'b:back' }), btn('❌ بستن', { callback_data: 'close', style: 'danger' })]);
+    const text = '📚 پلن‌های ' + cat.label + ':\n\nیکی از پلن‌های زیر را انتخاب کنید:';
+    if (mid) return editText(chatId, mid, text, { reply_markup: kb(rows) });
+    return send(chatId, text, { reply_markup: kb(rows) });
+  }
+  async function showCheckout(chatId, mid, tgId, p) {
+    const user = BkBotStore.getUser(tgId) || {};
+    const text = '🧾 پیش‌فاکتور سفارش\n\n' +
+      '📦 ' + (p.title || (p.quotaGB + ' گیگ')) + '\n' +
+      '📊 حجم: ' + fmtGB(p.quotaGB) + '\n' +
+      '⏳ مدت: ' + p.days + ' روز\n' +
+      '💰 مبلغ: ' + fmtToman(p.amountToman) + '\n\n' +
+      '💼 موجودی کیف پول شما: ' + fmtToman(user.balanceToman || 0) + '\n\n' +
+      'روش پرداخت را انتخاب کنید:';
+    const rows = [
+      [btn('💳 پرداخت از کیف پول', { callback_data: 'co:w', style: 'success' })],
+      [btn('🏦 کارت‌به‌کارت', { callback_data: 'co:c', style: 'primary' })],
+      [btn('❌ لغو', { callback_data: 'co:x', style: 'danger' })]
+    ];
+    if (mid) return editText(chatId, mid, text, { reply_markup: kb(rows) });
+    return send(chatId, text, { reply_markup: kb(rows) });
+  }
+  function setPurchase(tgId, p) { const s = sess(tgId); s.purchase = p; delete s.flow; delete s.pendingOrderId; return s; }
+
+  async function sendServicesList(chatId, user, editMid) {
+    const ids = Array.isArray(user.panelUserIds) ? user.panelUserIds : [];
+    const existing = ids.map((id) => BkUsers.get(id)).filter(Boolean);
+    const rows = [];
+    for (const u of existing) {
+      const st = BkUsers.statusOf(u);
+      rows.push([btn((st === 'active' ? '🟢' : panelStatusEmoji(st)) + ' ' + (u.name || 'سرویس'), { callback_data: 's:v:' + u.id, style: st === 'active' ? 'primary' : 'danger' })]);
+    }
+    rows.push([btn('🔍 جستجو سریع', { callback_data: 's:q' })]);
+    rows.push([btn('🔙 بازگشت به منوی اصلی', { callback_data: 'r:back', style: 'primary' })]);
+    const text = '✅ لیست اشتراک های خریداری شده شما :\n\n' +
+      (existing.length ? 'برای مشاهده اطلاعات روی نام کاربری اشتراک مورد نظر کلیک کنید.' : 'هنوز سرویسی خریداری نکرده‌اید. از «➕ خرید سرویس جدید» شروع کنید.');
+    if (editMid) return editText(chatId, editMid, text, { reply_markup: kb(rows) });
+    return send(chatId, text, { reply_markup: kb(rows) });
+  }
+  async function showService(chatId, mid, tgId, userId, alertCbId) {
+    const user = BkBotStore.getUser(tgId);
+    const bkUser = BkUsers.get(userId);
+    if (!bkUser || !(user.panelUserIds || []).includes(userId)) { if (alertCbId) await answer(alertCbId, 'سرویس پیدا نشد.', true); return; }
+    const text = '🪪 جزئیات سرویس\n\n' + serviceDetailText(bkUser);
+    const markup = serviceButtons(bkUser, true);
+    if (mid) return editText(chatId, mid, text, { reply_markup: markup });
+    return send(chatId, text, { reply_markup: markup });
+  }
+  async function sendRenewServices(chatId, user) {
+    const ids = Array.isArray(user.panelUserIds) ? user.panelUserIds : [];
+    const existing = ids.map((id) => BkUsers.get(id)).filter(Boolean);
+    if (!existing.length) { await send(chatId, '❌ شما هیچ سرویسی برای تمدید ندارید.'); return; }
+    const rows = [];
+    for (const u of existing) { const st = BkUsers.statusOf(u); rows.push([btn((st === 'active' ? '🟢' : panelStatusEmoji(st)) + ' ' + (u.name || 'سرویس') + ' — تمدید', { callback_data: 's:rn:' + u.id, style: 'primary' })]); }
+    rows.push([btn('🔙 بازگشت', { callback_data: 'r:back' })]);
+    await send(chatId, '🔄 کدام سرویس را می‌خواهید تمدید کنید؟', { reply_markup: kb(rows) });
+  }
+  async function showRenewPlans(chatId, mid, tgId, userId) {
+    const user = BkBotStore.getUser(tgId);
+    const bkUser = BkUsers.get(userId);
+    if (!bkUser || !(user.panelUserIds || []).includes(userId)) return editText(chatId, mid, '❌ سرویس پیدا نشد.');
+    const cfg = BkBotStore.getConfig();
+    const rows = [];
+    for (const p of (cfg.plans || []).filter((x) => x.enabled !== false)) {
+      rows.push([btn(Number(p.quotaGB) + ' گیگ + ' + p.days + ' روز - ' + fmtToman(p.priceToman), { callback_data: 'rn:pl:' + userId + ':' + p.id, style: 'primary' })]);
+    }
+    if (!cfg.customPlan || cfg.customPlan.enabled !== false) rows.push([btn('✏️ حجم دلخواه', { callback_data: 'rn:c:' + userId, style: 'primary' })]);
+    rows.push([btn('🔙 بازگشت', { callback_data: 's:v:' + userId })]);
+    return editText(chatId, mid, '🔄 تمدید سرویس «' + (bkUser.name || '') + '»\n\nپلن تمدید را انتخاب کنید (حجم و روز به سرویس فعلی اضافه می‌شود):', { reply_markup: kb(rows) });
+  }
+  async function doFreeTest(chatId, user) {
+    const cfg = BkBotStore.getConfig();
+    const ft = cfg.freeTest || {};
+    if (ft.enabled === false) { await send(chatId, '❌ تست رایگان فعلاً غیرفعال است.'); return; }
+    const fresh = BkBotStore.getUser(user.tgId);
+    if (fresh.freeTestUsed) { await send(chatId, '❌ شما قبلاً از تست رایگان استفاده کرده‌اید. هر کاربر فقط یک بار می‌تواند تست رایگان بگیرد.'); return; }
+    const quotaGB = Number(ft.quotaGB) > 0 ? Number(ft.quotaGB) : 0.2;
+    const days = Number(ft.days) > 0 ? Number(ft.days) : 1;
+    const bkUser = BkUsers.create({ name: 'تست رایگان - ' + (fresh.firstName || fresh.tgId), quotaGB, expiresDays: days, note: 'free-test tg:' + fresh.tgId, enabled: true });
+    fresh.freeTestUsed = true;
+    if (!Array.isArray(fresh.panelUserIds)) fresh.panelUserIds = [];
+    fresh.panelUserIds.push(bkUser.id);
+    BkBotStore.saveUser(fresh);
+    notifyChanged('bot free test: ' + bkUser.id);
+    await deliverService(chatId, bkUser, '🆓 تست رایگان شما آماده است!');
+  }
+  async function sendWallet(chatId, user) {
+    const fresh = BkBotStore.getUser(user.tgId) || user;
+    const uname = botUsername();
+    const code = fresh.referralCode || '';
+    const refLink = uname ? ('https://t.me/' + uname + '?start=ref_' + code) : ('کد معرف: ' + code);
+    const text = '👤 اطلاعات حساب کاربری شما :\n\n' +
+      '🆔 شناسه کاربری: ' + fresh.tgId + '\n' +
+      '🧑 نام: ' + (fresh.firstName || '—') + '\n' +
+      '🔗 کد معرف شما: ' + code + '\n' +
+      '📈 لینک معرف: ' + refLink + '\n' +
+      '🕒 زمان ثبت نام: ' + faDate(fresh.createdAt) + '\n' +
+      '💰 موجودی: ' + fmtToman(fresh.balanceToman || 0) + '\n' +
+      '🛒 تعداد سرویس‌های خریداری شده: ' + (fresh.purchasedCount || 0) + ' عدد\n' +
+      '🧾 تعداد فاکتورهای پرداخت شده: ' + (fresh.paidInvoicesCount || 0) + ' عدد\n' +
+      '👥 تعداد زیر مجموعه های شما: ' + (fresh.referralCount || 0) + ' نفر';
+    const rows = [
+      [btn('➕ افزایش موجودی', { callback_data: 'w:top', style: 'success' }), btn('🎁 کد هدیه', { callback_data: 'w:gift', style: 'primary' })],
+      [btn('🔙 بازگشت', { callback_data: 'r:back', style: 'primary' })]
+    ];
+    await send(chatId, text, { reply_markup: kb(rows) });
+  }
+  async function sendSupport(chatId) {
+    const cfg = BkBotStore.getConfig();
+    const rows = [];
+    if (cfg.supportUrl) rows.push([btn('☎️ ارتباط با پشتیبانی', { url: cfg.supportUrl, style: 'primary' })]);
+    if (cfg.channelUrl) rows.push([btn('📣 کانال ما', { url: cfg.channelUrl, style: 'primary' })]);
+    rows.push([btn('🔙 بازگشت', { callback_data: 'r:back' })]);
+    await send(chatId, cfg.supportText || '☎️ پشتیبانی', { reply_markup: kb(rows) });
+  }
+  async function sendTutorials(chatId, editMid) {
+    const cfg = BkBotStore.getConfig();
+    const rows = [];
+    for (const t of (cfg.tutorials || [])) rows.push([btn(t.title || t.id, { callback_data: 't:' + t.id, style: 'primary' })]);
+    rows.push([btn('🔙 بازگشت', { callback_data: 'r:back' })]);
+    const text = '💡 آموزش های اتصال :\n\nبرای مشاهده هر آموزش روی آن کلیک کنید.';
+    if (editMid) return editText(chatId, editMid, text, { reply_markup: kb(rows) });
+    await send(chatId, text, { reply_markup: kb(rows) });
+  }
+  async function doWheel(chatId, user) {
+    const cfg = BkBotStore.getConfig();
+    const w = cfg.wheel || {};
+    if (w.enabled === false) { await send(chatId, '🎡 گردونه شانس فعلاً غیرفعال است.'); return; }
+    const fresh = BkBotStore.getUser(user.tgId) || user;
+    const cooldownMs = Math.max(1, Number(w.cooldownHours) || 24) * 3600 * 1000;
+    const last = fresh.wheelLastAt ? Date.parse(fresh.wheelLastAt) : 0;
+    if (last && Date.now() - last < cooldownMs) {
+      const remMin = Math.ceil((cooldownMs - (Date.now() - last)) / 60000);
+      const h = Math.floor(remMin / 60), m = remMin % 60;
+      await send(chatId, '⏳ شما به‌تازگی گردونه شانس را چرخانده‌اید.\nزمان باقی‌مانده تا شانس بعدی: ' + (h ? h + ' ساعت و ' : '') + m + ' دقیقه');
+      return;
+    }
+    let diceMsg = null;
+    try { diceMsg = await api('sendDice', { chat_id: chatId, emoji: '🎰' }); }
+    catch (err) { await send(chatId, '❌ ارسال گردونه با خطا مواجه شد: ' + tgErrMsg(err)); return; }
+    const value = (diceMsg && diceMsg.dice && Number(diceMsg.dice.value)) || (1 + Math.floor(Math.random() * 64));
+    const prize = pickWheelPrize(w.prizes, value);
+    fresh.wheelLastAt = nowIso();
+    if (prize.type === 'wallet' && Number(prize.amount) > 0) fresh.balanceToman = Math.round(Number(fresh.balanceToman || 0) + Number(prize.amount));
+    BkBotStore.saveUser(fresh);
+    if (prize.type === 'wallet' && Number(prize.amount) > 0) {
+      await send(chatId, '🎉 تبریک! شما برنده ' + fmtToman(prize.amount) + ' شدید!\n💰 این مبلغ به کیف پول شما اضافه شد.\n💼 موجودی فعلی: ' + fmtToman(fresh.balanceToman));
+    } else {
+      await send(chatId, '😔 متاسفانه شما برنده نشدید. فردا دوباره امتحان کنید! 🍀');
+    }
+  }
+  function pickWheelPrize(prizes, value) {
+    const list = (Array.isArray(prizes) ? prizes : []).filter((p) => p && typeof p === 'object');
+    if (!list.length) return { label: 'پوچ', type: 'none', amount: 0 };
+    const weights = list.map((p) => Math.max(1, Number(p.weight) || (p.type === 'wallet' ? 10 : 50)));
+    const total = weights.reduce((a, b) => a + b, 0);
+    const v = Math.min(64, Math.max(1, Number(value) || 1));
+    let pos = ((v - 1) / 64) * total;
+    for (let i = 0; i < list.length; i++) { pos -= weights[i]; if (pos < 0) return list[i]; }
+    return list[list.length - 1];
+  }
+
+  function handleCustomGB(chatId, tgId, s, text) {
+    const cfg = BkBotStore.getConfig();
+    const cp = cfg.customPlan || {};
+    if (cp.enabled === false) { delete s.flow; return send(chatId, '❌ سرویس دلخواه فعلاً غیرفعال است.'); }
+    const gb = Number(String(text).replace(/[^\d.]/g, ''));
+    const minGB = Number(cp.minGB) || 1, maxGB = Number(cp.maxGB) || 200, ppg = Number(cp.pricePerGB) || 0;
+    if (!isFinite(gb) || gb < minGB || gb > maxGB) { return send(chatId, '❌ عدد نامعتبر است. لطفاً حجم را بین ' + minGB + ' تا ' + maxGB + ' گیگ وارد کنید:'); }
+    const amount = Math.round(gb * ppg);
+    const days = Math.max(1, Number(cp.days) || 30);
+    const title = gb + ' گیگ دلخواه (' + days + ' روز)';
+    const isRenew = s.flow === 'renew_custom_gb';
+    const p = { type: isRenew ? 'renew' : 'buy', planId: null, quotaGB: gb, days, amountToman: amount, title, custom: true, targetUserId: isRenew ? s.renewUser : null };
+    setPurchase(tgId, p);
+    return showCheckout(chatId, null, tgId, p);
+  }
+  function handleTopupCustom(chatId, tgId, s, text) {
+    const amt = Math.round(Number(String(text).replace(/[^\d]/g, '')));
+    if (!isFinite(amt) || amt < 10000 || amt > 50000000) return send(chatId, '❌ مبلغ نامعتبر است. لطفاً مبلغ را حداقل 10,000 تومان وارد کنید:');
+    return startTopupCard(chatId, tgId, amt);
+  }
+  function handleGiftRedeem(chatId, tgId, s, text) {
+    const code = BkBotStore.normalizeGiftCode(text);
+    delete s.flow;
+    const gift = BkBotStore.getGift(code);
+    if (!gift) return send(chatId, '❌ کد هدیه پیدا نشد.');
+    if (gift.enabled === false) return send(chatId, '❌ این کد هدیه غیرفعال است.');
+    const fresh = BkBotStore.getUser(tgId) || BkBotStore.ensureUser(tgId);
+    if ((Number(gift.usedCount) || 0) >= (Number(gift.maxUses) || 0)) return send(chatId, '❌ ظرفیت استفاده از این کد هدیه تمام شده است.');
+    if ((gift.usedBy || []).map(String).includes(String(tgId))) return send(chatId, '❌ شما قبلاً از این کد هدیه استفاده کرده‌اید.');
+    fresh.balanceToman = Math.round(Number(fresh.balanceToman || 0) + Number(gift.amountToman || 0));
+    BkBotStore.saveUser(fresh);
+    gift.usedCount = (Number(gift.usedCount) || 0) + 1;
+    gift.usedBy = Array.isArray(gift.usedBy) ? gift.usedBy : [];
+    gift.usedBy.push(String(tgId));
+    BkBotStore.saveGifts(BkBotStore.listGifts().map((g) => g.code === gift.code ? gift : g));
+    return send(chatId, '🎁 کد هدیه با موفقیت فعال شد!\n💰 ' + fmtToman(gift.amountToman) + ' به کیف پول شما اضافه شد.\n💼 موجودی فعلی: ' + fmtToman(fresh.balanceToman));
+  }
+  async function handleSearch(chatId, s, text) {
+    delete s.flow;
+    const tg = s._tgId;
+    await runSearch(chatId, tg, text);
+  }
+  async function runSearch(chatId, tgId, text) {
+    const user = BkBotStore.getUser(tgId);
+    const q = String(text || '').trim().toLowerCase();
+    const ids = (user && Array.isArray(user.panelUserIds)) ? user.panelUserIds : [];
+    const found = ids.map((id) => BkUsers.get(id)).filter(Boolean).filter((u) => String(u.name || '').toLowerCase().includes(q) || String(u.id).toLowerCase().includes(q));
+    if (!found.length) { await send(chatId, '🔍 نتیجه‌ای برای «' + text + '» پیدا نشد.'); return; }
+    const rows = found.map((u) => [btn((BkUsers.statusOf(u) === 'active' ? '🟢' : panelStatusEmoji(BkUsers.statusOf(u))) + ' ' + u.name, { callback_data: 's:v:' + u.id, style: 'primary' })]);
+    rows.push([btn('🔙 بازگشت', { callback_data: 's:l' })]);
+    await send(chatId, '🔍 نتایج جستجو:', { reply_markup: kb(rows) });
+  }
+
+  async function startTopupCard(chatId, tgId, amount) {
+    const cfg = BkBotStore.getConfig();
+    if (!cfg.cardNumber) { await send(chatId, '❌ پرداخت کارت‌به‌کارت هنوز توسط مدیر تنظیم نشده است. لطفاً با پشتیبانی تماس بگیرید.'); return; }
+    const user = BkBotStore.getUser(tgId);
+    const order = BkBotStore.createOrder({ tgId, type: 'topup', amountToman: amount, method: 'card', status: 'pending', note: 'افزایش موجودی' });
+    const s = sess(tgId); s.pendingOrderId = order.id; delete s.flow;
+    await send(chatId,
+      '🏦 پرداخت کارت‌به‌کارت\n\n' +
+      '💰 مبلغ قابل پرداخت: ' + fmtToman(amount) + '\n' +
+      '💳 شماره کارت:\n' + cfg.cardNumber + '\n' +
+      '👤 به نام: ' + (cfg.cardOwner || '—') + '\n' +
+      '🏛 بانک: ' + (cfg.bankName || '—') + '\n\n' +
+      '📌 لطفاً دقیقاً مبلغ بالا را واریز کنید و سپس عکس رسید را در همین چت ارسال کنید.\n🆔 شماره سفارش: ' + order.id);
+  }
+  async function startPurchaseCard(chatId, tgId, cbId) {
+    const cfg = BkBotStore.getConfig();
+    const s = sess(tgId);
+    const p = s.purchase;
+    if (!p) { await answer(cbId, 'ابتدا یک سرویس انتخاب کنید.', true); return; }
+    if (!cfg.cardNumber) { await answer(cbId, 'پرداخت کارت‌به‌کارت هنوز تنظیم نشده است.', true); await send(chatId, '❌ پرداخت کارت‌به‌کارت هنوز توسط مدیر تنظیم نشده است. لطفاً از کیف پول استفاده کنید یا با پشتیبانی تماس بگیرید.'); return; }
+    const user = BkBotStore.getUser(tgId);
+    const order = createCardOrder(user, p);
+    s.pendingOrderId = order.id;
+    await editText(chatId, cbId.message && cbId.message.message_id,
+      '🏦 پرداخت کارت‌به‌کارت\n\n' +
+      '📦 ' + (p.title || (p.quotaGB + ' گیگ')) + '\n' +
+      '💰 مبلغ قابل پرداخت: ' + fmtToman(p.amountToman) + '\n' +
+      '💳 شماره کارت:\n' + cfg.cardNumber + '\n' +
+      '👤 به نام: ' + (cfg.cardOwner || '—') + '\n' +
+      '🏛 بانک: ' + (cfg.bankName || '—') + '\n\n' +
+      '📌 لطفاً دقیقاً مبلغ بالا را واریز کنید و سپس عکس رسید را در همین چت ارسال کنید.\n🆔 شماره سفارش: ' + order.id);
+  }
+  async function handlePhoto(msg, user) {
+    const tgId = user.tgId;
+    const chatId = msg.chat.id;
+    const s = sess(tgId);
+    const orderId = s.pendingOrderId;
+    if (!orderId) { await send(chatId, '📷 عکسی دریافت شد. برای ثبت رسید، ابتدا مبلغ یا سرویس مورد نظر را انتخاب کنید و سپس عکس رسید را ارسال کنید.'); return; }
+    const order = BkBotStore.getOrder(orderId);
+    if (!order || order.status !== 'pending') { delete s.pendingOrderId; await send(chatId, '❌ سفارش در انتظار پرداختی پیدا نشد. لطفاً دوباره تلاش کنید.'); return; }
+    const photos = Array.isArray(msg.photo) ? msg.photo : [];
+    const fileId = photos.length ? photos[photos.length - 1].file_id : null;
+    if (!fileId) { await send(chatId, '❌ عکس رسید نامعتبر است. لطفاً دوباره ارسال کنید.'); return; }
+    const updated = BkBotStore.updateOrder(order.id, { receiptFileId: fileId, receiptCaption: msg.caption || '', receiptAt: nowIso() });
+    delete s.pendingOrderId;
+    await send(chatId, '✅ رسید شما دریافت شد و برای بررسی به مدیر ارسال شد.\n🆔 شماره سفارش: ' + order.id + '\nبه‌محض تایید، به شما اطلاع می‌دهیم.');
+    await notifyAdminsReceipt(updated, user);
+  }
+  function orderTypeFa(t) { return t === 'buy' ? 'خرید سرویس جدید' : t === 'renew' ? 'تمدید سرویس' : 'افزایش موجودی کیف پول'; }
+  function orderDetailFa(o) {
+    if (o.type === 'topup') return 'شارژ کیف پول';
+    const gb = o.quotaGB != null ? o.quotaGB : o.customGB;
+    return (o.note || (gb + ' گیگ')) + ' · ' + gb + ' گیگ · ' + o.days + ' روز';
+  }
+  async function notifyAdminsReceipt(order, user) {
+    const cfg = BkBotStore.getConfig();
+    const admins = cfg.adminIds || [];
+    const caption = '🧾 رسید جدید در انتظار تایید\n\n' +
+      '🆔 سفارش: ' + order.id + '\n' +
+      '👤 کاربر: ' + (user.firstName || '—') + (user.username ? ' (@' + user.username + ')' : '') + '\n' +
+      '🆔 شناسه کاربر: ' + user.tgId + '\n' +
+      '📦 نوع: ' + orderTypeFa(order.type) + '\n' +
+      '📊 جزئیات: ' + orderDetailFa(order) + '\n' +
+      '💰 مبلغ: ' + fmtToman(order.amountToman) + '\n' +
+      '🕒 زمان: ' + faDate(order.createdAt);
+    const markup = kb([[btn('✅ تایید', { callback_data: 'o:ok:' + order.id, style: 'success' }), btn('❌ رد', { callback_data: 'o:no:' + order.id, style: 'danger' })]]);
+    for (const adminId of admins) {
+      try {
+        if (order.receiptFileId) await sendPhoto(adminId, order.receiptFileId, caption, { reply_markup: markup });
+        else await send(adminId, caption, { reply_markup: markup });
+      } catch (err) {
+        try { await send(adminId, caption, { reply_markup: markup }); } catch (_) {}
+      }
+    }
+  }
+
+  // ---------- admin flows ----------
+  async function sendAdminMenu(chatId) {
+    const st = BkBotStore.stats();
+    const text = '👑 پنل مدیریت ' + brand() + '\n\n' +
+      '👥 کاربران ربات: ' + st.botUsers + '\n' +
+      '🧾 رسیدهای در انتظار: ' + st.pendingOrders + '\n' +
+      '💰 کل سفارش‌ها: ' + st.totalOrders + '\n\n' +
+      'یک گزینه را انتخاب کنید:';
+    const rows = [
+      [btn('📊 وضعیت سرور', { callback_data: 'adm:st', style: 'primary' }), btn('➕ ساخت سریع کانفیگ', { callback_data: 'adm:q', style: 'success' })],
+      [btn('👥 مدیریت کاربران', { callback_data: 'adm:us:0', style: 'primary' }), btn('🧾 رسیدهای در انتظار (' + st.pendingOrders + ')', { callback_data: 'adm:rc', style: 'primary' })],
+      [btn('🎁 ساخت کد هدیه', { callback_data: 'adm:gift', style: 'success' }), btn('📣 پیام همگانی', { callback_data: 'adm:bc', style: 'primary' })]
+    ];
+    await send(chatId, text, { reply_markup: kb(rows) });
+  }
+  function serverStatusText() {
+    const mem = process.memoryUsage();
+    const e = (ctx && ctx.engineStatusGetter) ? ctx.engineStatusGetter() : {};
+    const sm = BkUsers.summary();
+    const orders = BkBotStore.listOrders();
+    let todayRev = 0, totalRev = 0, pending = 0;
+    const todayKey = (() => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date()); } catch (_) { return new Date().toISOString().slice(0, 10); } })();
+    for (const o of orders) {
+      if (o.status === 'pending') pending++;
+      if (o.status === 'approved') {
+        const amt = Number(o.amountToman) || 0;
+        totalRev += amt;
+        const ds = (() => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date(o.resolvedAt || o.createdAt)); } catch (_) { return String(o.resolvedAt || o.createdAt || '').slice(0, 10); } })();
+        if (ds === todayKey) todayRev += amt;
+      }
+    }
+    const bots = BkBotStore.stats();
+    const up = Math.floor(process.uptime());
+    const d = Math.floor(up / 86400), h = Math.floor((up % 86400) / 3600), m = Math.floor((up % 3600) / 60);
+    return '📊 وضعیت سرور\n\n' +
+      '⏱ آپتایم: ' + (d ? d + ' روز ' : '') + h + ' ساعت ' + m + ' دقیقه\n' +
+      '🧠 RAM: ' + (mem.rss / 1048576).toFixed(0) + ' MB (heap ' + (mem.heapUsed / 1048576).toFixed(0) + ' / ' + (mem.heapTotal / 1048576).toFixed(0) + ' MB)\n' +
+      '⚙️ Xray: ' + (e.xray ? '🟢 Running' : '🔴 Stopped') + '\n' +
+      '⚙️ sing-box: ' + (e.singbox ? '🟢 Running' : '🔴 Stopped') + '\n' +
+      '⚙️ Argo: ' + (e.argo ? '🟢 Running' : '🔴 Stopped') + '\n\n' +
+      '👥 کاربران پنل: ' + sm.total + ' (فعال ' + sm.active + ' · غیرفعال ' + sm.disabled + ' · منقضی ' + sm.expired + ' · اتمام حجم ' + sm.exceeded + ')\n' +
+      '🤖 کاربران ربات: ' + bots.botUsers + '\n' +
+      '🧾 رسیدهای در انتظار: ' + pending + '\n' +
+      '💰 درآمد امروز: ' + fmtToman(todayRev) + '\n' +
+      '💰 درآمد کل: ' + fmtToman(totalRev);
+  }
+  async function sendAdminUsersPage(chatId, mid, page) {
+    const all = BkUsers.list({ origin: origin(), panelPath: panelPathName() });
+    const per = 8;
+    const pages = Math.max(1, Math.ceil(all.length / per));
+    const p = Math.min(Math.max(0, Number(page) || 0), pages - 1);
+    const slice = all.slice(p * per, p * per + per);
+    const rows = [];
+    for (const u of slice) {
+      const st = u.status;
+      const q = (u.quotaGB && Number(u.quotaGB) > 0) ? fmtGB(u.quotaGB) : '∞';
+      rows.push([btn(panelStatusEmoji(st) + ' ' + (u.name || 'Unnamed') + ' | ' + fmtGB((u.usedBytes || 0) / GIB) + ' / ' + q, { callback_data: 'adm:u:' + u.id, style: st === 'active' ? 'primary' : 'danger' })]);
+    }
+    const nav = [];
+    if (p > 0) nav.push(btn('◀ قبلی', { callback_data: 'adm:us:' + (p - 1) }));
+    if (p < pages - 1) nav.push(btn('بعدی ▶', { callback_data: 'adm:us:' + (p + 1) }));
+    if (nav.length) rows.push(nav);
+    rows.push([btn('🔙 پنل مدیریت', { callback_data: 'adm:menu' })]);
+    const text = '👥 مدیریت کاربران — صفحه ' + (p + 1) + ' از ' + pages + ' (' + all.length + ' کاربر)\n\nبرای مشاهده جزئیات و مدیریت، روی کاربر کلیک کنید:';
+    if (mid) return editText(chatId, mid, text, { reply_markup: kb(rows) });
+    return send(chatId, text, { reply_markup: kb(rows) });
+  }
+  function adminUserDetail(u) {
+    const st = u.status;
+    const tr = BkUsers.getTraffic(u.id);
+    const quota = (u.quotaGB !== null && u.quotaGB !== undefined && Number(u.quotaGB) > 0) ? fmtGB(u.quotaGB) : 'نامحدود';
+    let daysLeft = 'نامحدود';
+    if (u.expiresAt) { const diff = Date.parse(u.expiresAt) - Date.now(); daysLeft = diff > 0 ? Math.ceil(diff / 86400000) + ' روز مانده' : 'منقضی'; }
+    return '👤 جزئیات کاربر پنل\n\n' +
+      '📛 نام: ' + (u.name || '—') + '\n' +
+      '🆔 شناسه: ' + u.id + '\n' +
+      '📶 وضعیت: ' + panelStatusEmoji(st) + ' ' + panelStatusFa(st) + '\n' +
+      '📊 مصرف: ' + fmtGB((tr.usedBytes || 0) / GIB) + ' از ' + quota + '\n' +
+      '⏳ انقضا: ' + (u.expiresAt ? faDate(u.expiresAt) : 'نامحدود') + ' (' + daysLeft + ')\n' +
+      '🕒 ساخته شده: ' + faDate(u.createdAt) + '\n' +
+      '📝 یادداشت: ' + (u.note || '—') + '\n' +
+      '🔑 UUID: ' + u.uuid + '\n\n' +
+      '🔗 لینک اشتراک:\n' + (u.urls && u.urls.sub ? u.urls.sub : '');
+  }
+  function adminUserMarkup(u) {
+    return kb([
+      [btn('🔗 لینک اشتراک', { callback_data: 'adm:u:link:' + u.id, style: 'primary' })],
+      [btn('➕ ۱۰ گیگ', { callback_data: 'adm:u:add10:' + u.id, style: 'success' }), btn('➕ ۳۰ روز', { callback_data: 'adm:u:add30:' + u.id, style: 'success' })],
+      [btn('♻️ ریست حجم', { callback_data: 'adm:u:reset:' + u.id, style: 'primary' }), btn(u.enabled === false ? '▶️ فعال' : '⏸ غیرفعال', { callback_data: 'adm:u:tog:' + u.id, style: 'primary' })],
+      [btn('🗑 حذف', { callback_data: 'adm:u:del:' + u.id, style: 'danger' })],
+      [btn('🔙 بازگشت به لیست', { callback_data: 'adm:us:0' })]
+    ]);
+  }
+  async function sendAdminUserDetail(chatId, mid, id) {
+    const u = BkUsers.get(id);
+    if (!u) { if (mid) return editText(chatId, mid, '❌ کاربر پیدا نشد.'); return send(chatId, '❌ کاربر پیدا نشد.'); }
+    const pub = BkUsers.list({ origin: origin(), panelPath: panelPathName() }).find((x) => x.id === id) || u;
+    const markup = adminUserMarkup(pub);
+    if (mid) return editText(chatId, mid, adminUserDetail(pub), { reply_markup: markup });
+    return send(chatId, adminUserDetail(pub), { reply_markup: markup });
+  }
+
+  async function handleAdminFlow(chatId, tgId, s, text) {
+    const admin = s.admin;
+    const f = admin.flow;
+    const adminKb = mainKeyboard(true);
+    if (f === 'quick_name') {
+      const name = text.slice(0, 80);
+      if (!name) return send(chatId, 'نام نامعتبر است. دوباره وارد کنید:');
+      admin.name = name; admin.flow = 'quick_gb';
+      return send(chatId, '📊 حجم سرویس را به گیگ وارد کنید (مثلاً 20):');
+    }
+    if (f === 'quick_gb') {
+      const gb = Number(String(text).replace(/[^\d.]/g, ''));
+      if (!isFinite(gb) || gb <= 0 || gb > 100000) return send(chatId, '❌ حجم نامعتبر است. یک عدد مثبت وارد کنید (یا «لغو»):');
+      admin.gb = gb; admin.flow = 'quick_days';
+      return send(chatId, '⏳ مدت سرویس را به روز وارد کنید (مثلاً 30):');
+    }
+    if (f === 'quick_days') {
+      const days = Math.round(Number(String(text).replace(/[^\d]/g, '')));
+      if (!isFinite(days) || days <= 0 || days > 36500) return send(chatId, '❌ تعداد روز نامعتبر است (یا «لغو»):');
+      try {
+        const created = BkUsers.create({ name: admin.name, quotaGB: admin.gb, expiresDays: days, note: 'bot-admin', enabled: true });
+        notifyChanged('bot admin quick create: ' + created.id);
+        delete s.admin;
+        await send(chatId, '✅ کانفیگ با موفقیت ساخته شد!', { reply_markup: adminKb });
+        await deliverService(chatId, created, '✅ سرویس جدید ساخته شد');
+      } catch (err) { await send(chatId, '❌ خطا در ساخت کانفیگ: ' + err.message); }
+      return;
+    }
+    if (f === 'gift_code') {
+      const code = BkBotStore.normalizeGiftCode(text);
+      if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return send(chatId, '❌ کد نامعتبر است. فقط حروف انگلیسی، عدد، - و _ (۳ تا ۲۴ کاراکتر). دوباره وارد کنید:');
+      if (BkBotStore.getGift(code)) return send(chatId, '❌ این کد قبلاً وجود دارد. کد دیگری وارد کنید:');
+      admin.code = code; admin.flow = 'gift_amount';
+      return send(chatId, '💰 مبلغ کد هدیه را به تومان وارد کنید (مثلاً 10000):');
+    }
+    if (f === 'gift_amount') {
+      const amt = Math.round(Number(String(text).replace(/[^\d]/g, '')));
+      if (!isFinite(amt) || amt <= 0) return send(chatId, '❌ مبلغ نامعتبر است. دوباره وارد کنید:');
+      admin.amount = amt; admin.flow = 'gift_max';
+      return send(chatId, '🔢 حداکثر تعداد استفاده از این کد را وارد کنید (مثلاً 10):');
+    }
+    if (f === 'gift_max') {
+      const max = Math.round(Number(String(text).replace(/[^\d]/g, '')));
+      if (!isFinite(max) || max < 1 || max > 100000) return send(chatId, '❌ تعداد نامعتبر است. دوباره وارد کنید:');
+      try {
+        const gift = BkBotStore.addGift({ code: admin.code, amountToman: admin.amount, maxUses: max });
+        delete s.admin;
+        await send(chatId, '🎁 کد هدیه ساخته شد!\n\n🔑 کد: ' + gift.code + '\n💰 مبلغ: ' + fmtToman(gift.amountToman) + '\n🔢 حداکثر استفاده: ' + gift.maxUses, { reply_markup: adminKb });
+      } catch (err) { await send(chatId, '❌ خطا: ' + err.message); }
+      return;
+    }
+    if (f === 'broadcast') {
+      const msgText = text;
+      delete s.admin;
+      const users = BkBotStore.listUsers();
+      let ok = 0, fail = 0;
+      for (const u of users) {
+        try { await send(u.tgId, msgText); ok++; } catch (_) { fail++; }
+        await sleep(35);
+      }
+      await send(chatId, '📣 پیام همگانی ارسال شد.\n✅ موفق: ' + ok + '\n❌ ناموفق: ' + fail + '\n👥 کل کاربران: ' + users.length, { reply_markup: adminKb });
+      return;
+    }
+    delete s.admin;
+    return send(chatId, 'عملیات لغو شد.', { reply_markup: adminKb });
+  }
+
+  // ---------- callback queries ----------
+  async function handleCallback(cb) {
+    const from = cb.from || {};
+    const tgId = String(from.id || '');
+    const chatId = cb.message && cb.message.chat ? cb.message.chat.id : tgId;
+    const mid = cb.message ? cb.message.message_id : null;
+    const data = String(cb.data || '');
+    const user = BkBotStore.ensureUser(from);
+    if (!user) { await answer(cb.id); return; }
+    if (user.banned) { await answer(cb.id, 'حساب شما مسدود است.', true); return; }
+    const admin = isAdmin(tgId);
+    const isAdminCb = data.startsWith('adm:') || data.startsWith('o:');
+    if (isAdminCb && !admin) { await answer(cb.id, '⛔ دسترسی مجاز نیست.', true); return; }
+    const parts = data.split(':');
+    const head = parts[0];
+
+    if (head === 'close') { await answer(cb.id); await editText(chatId, mid, '❌ بسته شد.'); return; }
+    if (head === 'o') {
+      const act = parts[1], orderId = parts[2];
+      try {
+        if (act === 'ok') {
+          const out = await resolveOrder(orderId, 'approve', 'telegram-admin');
+          await answer(cb.id, '✅ سفارش ' + orderId + ' تایید شد.');
+          await editMarkup(chatId, mid, null);
+          await send(chatId, '✅ سفارش ' + orderId + ' تایید شد و به کاربر اطلاع داده شد.');
+        } else if (act === 'no') {
+          await resolveOrder(orderId, 'reject', 'telegram-admin');
+          await answer(cb.id, '❌ سفارش ' + orderId + ' رد شد.');
+          await editMarkup(chatId, mid, null);
+          await send(chatId, '❌ سفارش ' + orderId + ' رد شد و به کاربر اطلاع داده شد.');
+        }
+      } catch (err) { await answer(cb.id, err.message || 'خطا', true); }
+      return;
+    }
+    if (head === 'adm') {
+      const sub = parts[1];
+      if (sub === 'menu') { await answer(cb.id); clearSess(tgId); return sendAdminMenu(chatId); }
+      if (sub === 'st') { await answer(cb.id); return send(chatId, serverStatusText(), { reply_markup: kb([[btn('🔄 بروزرسانی', { callback_data: 'adm:st', style: 'primary' }), btn('🔙 پنل مدیریت', { callback_data: 'adm:menu' })]]) }); }
+      if (sub === 'q') { await answer(cb.id); const s = sess(tgId); s.admin = { flow: 'quick_name' }; delete s.purchase; delete s.pendingOrderId; return send(chatId, '➕ ساخت سریع کانفیگ\n\nمرحله 1 از 3: نام سرویس را وارد کنید (یا «لغو»):'); }
+      if (sub === 'us') { await answer(cb.id); return sendAdminUsersPage(chatId, mid, Number(parts[2] || 0)); }
+      if (sub === 'u') {
+        if (parts.length === 3) { await answer(cb.id); return sendAdminUserDetail(chatId, mid, parts[2]); }
+        const action = parts[2], id = parts[3];
+        if (action === 'link') {
+          const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
+          await answer(cb.id);
+          const pub = BkUsers.list({ origin: origin(), panelPath: panelPathName() }).find((x) => x.id === id) || u;
+          return deliverService(chatId, pub, '🔗 لینک اشتراک ' + pub.name);
+        }
+        if (action === 'add10') {
+          const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
+          if (u.quotaGB === null || u.quotaGB === undefined) { await answer(cb.id, 'این کاربر نامحدود است.', true); return; }
+          BkUsers.update(id, { quotaGB: Number(u.quotaGB) + 10 });
+          notifyChanged('bot admin +10GB: ' + id);
+          await answer(cb.id, '➕ ۱۰ گیگ اضافه شد.');
+          return sendAdminUserDetail(chatId, mid, id);
+        }
+        if (action === 'add30') {
+          const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
+          const now = Date.now(); let base = now;
+          if (u.expiresAt) { const t = Date.parse(u.expiresAt); if (isFinite(t) && t > now) base = t; }
+          BkUsers.update(id, { expiresAt: new Date(base + 30 * 86400000).toISOString() });
+          notifyChanged('bot admin +30d: ' + id);
+          await answer(cb.id, '➕ ۳۰ روز اضافه شد.');
+          return sendAdminUserDetail(chatId, mid, id);
+        }
+        if (action === 'reset') {
+          const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
+          BkUsers.resetTraffic(id);
+          notifyChanged('bot admin reset: ' + id);
+          await answer(cb.id, '♻️ حجم ریست شد.');
+          return sendAdminUserDetail(chatId, mid, id);
+        }
+        if (action === 'tog') {
+          const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
+          const next = u.enabled === false;
+          BkUsers.update(id, { enabled: next });
+          notifyChanged('bot admin toggle: ' + id);
+          await answer(cb.id, next ? '▶️ کاربر فعال شد.' : '⏸ کاربر غیرفعال شد.');
+          return sendAdminUserDetail(chatId, mid, id);
+        }
+        if (action === 'del') {
+          const u = BkUsers.get(id); if (!u) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
+          await answer(cb.id);
+          return editText(chatId, mid, '⚠️ آیا از حذف کاربر «' + (u.name || id) + '» مطمئن هستید؟\nاین عملیات قابل بازگشت نیست و لینک اشتراک بلافاصله قطع می‌شود.', { reply_markup: kb([[btn('🗑 بله، حذف کن', { callback_data: 'adm:u:del2:' + id, style: 'danger' }), btn('انصراف', { callback_data: 'adm:u:' + id, style: 'primary' })]]) });
+        }
+        if (action === 'del2') {
+          const removed = BkUsers.remove(id);
+          if (!removed) { await answer(cb.id, 'کاربر پیدا نشد', true); return; }
+          notifyChanged('bot admin delete: ' + id);
+          try {
+            for (const u of BkBotStore.listUsers()) {
+              if (Array.isArray(u.panelUserIds) && u.panelUserIds.includes(id)) { u.panelUserIds = u.panelUserIds.filter((x) => x !== id); BkBotStore.saveUser(u); }
+            }
+          } catch (_) {}
+          await answer(cb.id, '🗑 کاربر حذف شد.');
+          return editText(chatId, mid, '🗑 کاربر با موفقیت حذف شد.', { reply_markup: kb([[btn('🔙 لیست کاربران', { callback_data: 'adm:us:0' })]]) });
+        }
+        await answer(cb.id); return sendAdminUserDetail(chatId, mid, id);
+      }
+      if (sub === 'rc') {
+        await answer(cb.id);
+        const pending = BkBotStore.listOrders().filter((o) => o.status === 'pending');
+        if (!pending.length) return send(chatId, '✅ هیچ رسید در انتظاری وجود ندارد.');
+        await send(chatId, '🧾 رسیدهای در انتظار تایید: ' + pending.length + ' عدد');
+        for (const o of pending.slice(0, 10)) {
+          const u = BkBotStore.getUser(o.tgId) || { tgId: o.tgId };
+          const caption = '🧾 رسید در انتظار تایید\n\n🆔 سفارش: ' + o.id + '\n👤 کاربر: ' + (u.firstName || '—') + ' (ID: ' + o.tgId + ')\n📦 نوع: ' + orderTypeFa(o.type) + '\n📊 جزئیات: ' + orderDetailFa(o) + '\n💰 مبلغ: ' + fmtToman(o.amountToman) + '\n🕒 زمان: ' + faDate(o.createdAt);
+          const markup = kb([[btn('✅ تایید', { callback_data: 'o:ok:' + o.id, style: 'success' }), btn('❌ رد', { callback_data: 'o:no:' + o.id, style: 'danger' })]]);
+          try { if (o.receiptFileId) await sendPhoto(chatId, o.receiptFileId, caption, { reply_markup: markup }); else await send(chatId, caption, { reply_markup: markup }); }
+          catch (_) { try { await send(chatId, caption, { reply_markup: markup }); } catch (_) {} }
+        }
+        return;
+      }
+      if (sub === 'gift') { await answer(cb.id); const s = sess(tgId); s.admin = { flow: 'gift_code' }; return send(chatId, '🎁 ساخت کد هدیه\n\nمرحله 1 از 3: کد هدیه را وارد کنید (حروف انگلیسی/عدد، مثلاً REZA10):'); }
+      if (sub === 'bc') { await answer(cb.id); const s = sess(tgId); s.admin = { flow: 'broadcast' }; return send(chatId, '📣 پیام همگانی\n\nمتن پیام را وارد کنید تا برای همه کاربران ربات ارسال شود (یا «لغو»):'); }
+      await answer(cb.id); return;
+    }
+
+    if (head === 'b') {
+      const sub = parts[1];
+      if (sub === 'back' || sub === 'cat0') { await answer(cb.id); return editText(chatId, mid, '📚 دسته بندی خود را انتخاب نمایید :', { reply_markup: kb(CATS.map((c) => [btn(c.emoji + ' ' + c.label, { callback_data: 'b:cat:' + c.key, style: c.style })]).concat([[btn('✏️ سرویس دلخواه', { callback_data: 'b:cus', style: 'primary' })], [btn('❌ بستن', { callback_data: 'close', style: 'danger' })]])) }); }
+      if (sub === 'cat') { await answer(cb.id); return showCategoryPlans(chatId, mid, parts[2]); }
+      if (sub === 'cus') {
+        const cfg = BkBotStore.getConfig();
+        const cp = cfg.customPlan || {};
+        if (cp.enabled === false) { await answer(cb.id, 'سرویس دلخواه غیرفعال است.', true); return; }
+        await answer(cb.id);
+        const s = sess(tgId); s.flow = 'custom_gb'; delete s.renewUser; delete s.purchase;
+        return editText(chatId, mid, '✏️ سرویس دلخواه\n\n💰 قیمت هر گیگ: ' + fmtToman(cp.pricePerGB) + '\n📊 حداقل ' + cp.minGB + ' گیگ و حداکثر ' + cp.maxGB + ' گیگ\n⏳ مدت: ' + cp.days + ' روز\n\nلطفاً حجم مورد نظر خود را به گیگ وارد کنید (مثلاً 10):');
+      }
+      if (sub === 'pl') {
+        const cfg = BkBotStore.getConfig();
+        const plan = (cfg.plans || []).find((p) => p.id === parts[2]);
+        if (!plan || plan.enabled === false) { await answer(cb.id, 'این پلن در دسترس نیست.', true); return; }
+        await answer(cb.id);
+        const p = { type: 'buy', planId: plan.id, quotaGB: Number(plan.quotaGB), days: Number(plan.days), amountToman: Math.round(Number(plan.priceToman)), title: plan.name || (plan.quotaGB + ' گیگ'), serviceName: (user.firstName || ('User' + tgId)) + ' - ' + plan.quotaGB + 'G' };
+        setPurchase(tgId, p);
+        return showCheckout(chatId, mid, tgId, p);
+      }
+      await answer(cb.id); return;
+    }
+    if (head === 'co') {
+      const act = parts[1];
+      const s = sess(tgId);
+      if (act === 'x') { await answer(cb.id); delete s.purchase; delete s.pendingOrderId; return editText(chatId, mid, '❌ سفارش لغو شد.', { reply_markup: kb([[btn('🔙 بازگشت به منو', { callback_data: 'r:back' })]]) }); }
+      if (!s.purchase) { await answer(cb.id, 'ابتدا یک سرویس انتخاب کنید.', true); return; }
+      if (act === 'w') {
+        const p = s.purchase;
+        const fresh = BkBotStore.getUser(tgId);
+        if ((fresh.balanceToman || 0) < p.amountToman) {
+          await answer(cb.id, 'موجودی کیف پول کافی نیست.\n💼 موجودی شما: ' + fmtToman(fresh.balanceToman || 0) + '\n💰 مبلغ لازم: ' + fmtToman(p.amountToman), true);
+          return send(chatId, '❌ موجودی کیف پول شما کافی نیست.\n💼 موجودی: ' + fmtToman(fresh.balanceToman || 0) + '\n💰 مبلغ سفارش: ' + fmtToman(p.amountToman) + '\n\nمی‌توانید از «💼 کیف پول من ← ➕ افزایش موجودی» کیف پول را شارژ کنید یا کارت‌به‌کارت بزنید.');
+        }
+        fresh.balanceToman = Math.round(Number(fresh.balanceToman || 0) - p.amountToman);
+        let out;
+        try { out = executeWalletPurchase(fresh, p); }
+        catch (err) { await answer(cb.id, 'خطا در انجام سفارش: ' + err.message, true); return; }
+        delete s.purchase; delete s.pendingOrderId;
+        await answer(cb.id, '✅ پرداخت از کیف پول انجام شد.');
+        await editText(chatId, mid, '✅ پرداخت با موفقیت از کیف پول انجام شد!\n💰 مبلغ: ' + fmtToman(p.amountToman) + '\n💼 موجودی جدید: ' + fmtToman(fresh.balanceToman) + '\n🆔 سفارش: ' + out.order.id);
+        await deliverService(chatId, out.bkUser, p.type === 'renew' ? '✅ تمدید سرویس با موفقیت انجام شد!' : '✅ خرید شما با موفقیت انجام شد!');
+        return;
+      }
+      if (act === 'c') { await answer(cb.id); return startPurchaseCard(chatId, tgId, cb); }
+      await answer(cb.id); return;
+    }
+    if (head === 's') {
+      const sub = parts[1];
+      if (sub === 'l') { await answer(cb.id); return sendServicesList(chatId, BkBotStore.getUser(tgId) || user, mid); }
+      if (sub === 'q') { await answer(cb.id); const s = sess(tgId); s.flow = 'search'; s._tgId = tgId; return send(chatId, '🔍 جستجو سریع\n\nنام سرویس مورد نظر را وارد کنید:'); }
+      if (sub === 'v') { await answer(cb.id); return showService(chatId, mid, tgId, parts[2], cb.id); }
+      if (sub === 'r') {
+        const userId = parts[2];
+        const u = BkUsers.get(userId);
+        const fresh = BkBotStore.getUser(tgId);
+        if (!u || !(fresh.panelUserIds || []).includes(userId)) { await answer(cb.id, 'سرویس پیدا نشد.', true); return; }
+        await answer(cb.id, '📊 وضعیت بروزرسانی شد.');
+        return showService(chatId, mid, tgId, userId);
+      }
+      if (sub === 'lk') {
+        const u = BkUsers.get(parts[2]);
+        const fresh = BkBotStore.getUser(tgId);
+        if (!u || !(fresh.panelUserIds || []).includes(parts[2])) { await answer(cb.id, 'سرویس پیدا نشد.', true); return; }
+        await answer(cb.id);
+        return deliverService(chatId, u, '🔗 لینک اشتراک ' + u.name);
+      }
+      if (sub === 'rn') { await answer(cb.id); return showRenewPlans(chatId, mid, tgId, parts[2]); }
+      await answer(cb.id); return;
+    }
+    if (head === 'rn') {
+      const sub = parts[1];
+      if (sub === 'pl') {
+        const userId = parts[2], planId = parts[3];
+        const fresh = BkBotStore.getUser(tgId);
+        if (!(fresh.panelUserIds || []).includes(userId)) { await answer(cb.id, 'سرویس پیدا نشد.', true); return; }
+        const cfg = BkBotStore.getConfig();
+        const plan = (cfg.plans || []).find((p) => p.id === planId);
+        if (!plan || plan.enabled === false) { await answer(cb.id, 'این پلن در دسترس نیست.', true); return; }
+        await answer(cb.id);
+        const bk = BkUsers.get(userId);
+        const p = { type: 'renew', targetUserId: userId, planId: plan.id, quotaGB: Number(plan.quotaGB), days: Number(plan.days), amountToman: Math.round(Number(plan.priceToman)), title: 'تمدید ' + (bk && bk.name || '') + ' — ' + plan.name };
+        setPurchase(tgId, p);
+        return showCheckout(chatId, mid, tgId, p);
+      }
+      if (sub === 'c') {
+        const userId = parts[2];
+        const fresh = BkBotStore.getUser(tgId);
+        if (!(fresh.panelUserIds || []).includes(userId)) { await answer(cb.id, 'سرویس پیدا نشد.', true); return; }
+        const cp = BkBotStore.getConfig().customPlan || {};
+        if (cp.enabled === false) { await answer(cb.id, 'سرویس دلخواه غیرفعال است.', true); return; }
+        await answer(cb.id);
+        const s = sess(tgId); s.flow = 'renew_custom_gb'; s.renewUser = userId; delete s.purchase;
+        return editText(chatId, mid, '✏️ تمدید با حجم دلخواه\n\n💰 قیمت هر گیگ: ' + fmtToman(cp.pricePerGB) + '\n📊 حداقل ' + cp.minGB + ' تا حداکثر ' + cp.maxGB + ' گیگ\n⏳ مدت اضافه: ' + cp.days + ' روز\n\nحجم مورد نظر را به گیگ وارد کنید (مثلاً 10):');
+      }
+      await answer(cb.id); return;
+    }
+    if (head === 'w') {
+      const sub = parts[1];
+      if (sub === 'top') { await answer(cb.id); return editText(chatId, mid, '➕ افزایش موجودی کیف پول\n\nمبلغ مورد نظر را انتخاب کنید یا مبلغ دلخواه وارد کنید:', { reply_markup: kb([[btn('50,000 تومان', { callback_data: 'w:ta:50000', style: 'primary' }), btn('100,000 تومان', { callback_data: 'w:ta:100000', style: 'primary' })], [btn('200,000 تومان', { callback_data: 'w:ta:200000', style: 'primary' }), btn('500,000 تومان', { callback_data: 'w:ta:500000', style: 'primary' })], [btn('✏️ مبلغ دلخواه', { callback_data: 'w:tc', style: 'success' })], [btn('🔙 بازگشت', { callback_data: 'r:back' })]]) }); }
+      if (sub === 'ta') { await answer(cb.id); const ss = sess(tgId); delete ss.purchase; delete ss.pendingOrderId; return startTopupCard(chatId, tgId, Math.round(Number(parts[2]) || 0)); }
+      if (sub === 'tc') { await answer(cb.id); const s = sess(tgId); s.flow = 'topup_custom'; return editText(chatId, mid, '✏️ مبلغ دلخواه\n\nلطفاً مبلغ شارژ را به تومان وارد کنید (حداقل 10,000 تومان):'); }
+      if (sub === 'gift') { await answer(cb.id); const s = sess(tgId); s.flow = 'gift_code'; return editText(chatId, mid, '🎁 کد هدیه\n\nلطفاً کد هدیه خود را وارد کنید:'); }
+      await answer(cb.id); return;
+    }
+    if (head === 't') {
+      const id = parts[1];
+      if (id === 'list') { await answer(cb.id); return sendTutorials(chatId, mid); }
+      const cfg = BkBotStore.getConfig();
+      const tut = (cfg.tutorials || []).find((t) => t.id === id);
+      await answer(cb.id);
+      if (!tut) { await send(chatId, '❌ آموزش پیدا نشد.'); return; }
+      return editText(chatId, mid, tut.body || tut.title, { reply_markup: kb([[btn('🔙 بازگشت به آموزش‌ها', { callback_data: 't:list' })]]) });
+    }
+    if (head === 'tlist') { await answer(cb.id); return sendTutorials(chatId, mid); }
+    if (head === 'r' && parts[1] === 'back') { await answer(cb.id); return sendWelcome(chatId, BkBotStore.getUser(tgId) || user); }
+    await answer(cb.id);
+  }
+  return {
+    attach, boot, start, stop, restart, status, publicConfig, applyConfig, setEnabled, testConnection,
+    resolveOrder, adjustBalance, notifyLogin,
+    handleUpdate,
+    __test: {
+      handleText, handleCallback, send, sendWelcome, sessions,
+      getState: () => ({ running, state, generation, botInfo }),
+      getCharge: () => offset, setCharge: (n) => { offset = n; }
+    }
+  };
+})();
+
 // --- Auto-start execution ---
 if (require.main === module) {
   startGate(BK_CONFIG).catch(err => {
@@ -19160,5 +21335,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
+  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
 };
