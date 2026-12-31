@@ -10503,6 +10503,140 @@ function deriveX25519PublicKey(privBase64) {
 const DEFAULT_VPN_HOST = '78.154.103.54';
 const DEFAULT_VPN_PORT = 9301;
 
+// ===== BK_NODE_REMARKS: clean client-facing node names =====
+// Every node remark is  ⚡ <BOLD SERIF TRANSPORT> | <FLAG> <CC>  e.g.  ⚡ 𝐕𝐋𝐄𝐒𝐒-𝐖𝐒 | 🇳🇱 NL
+// (math-bold serif letters 𝐀-𝐙 𝐚-𝐳 𝟎-𝟗, transport short-code, then the server's country flag + code).
+const BK_BOLD_A = 0x1D400; // 𝐀
+const BK_BOLD_a = 0x1D41A; // 𝐚
+const BK_BOLD_0 = 0x1D7CE; // 𝟎
+function bkBold(text) {
+  let out = '';
+  for (const ch of String(text == null ? '' : text)) {
+    const c = ch.codePointAt(0);
+    if (c >= 65 && c <= 90) out += String.fromCodePoint(BK_BOLD_A + (c - 65));
+    else if (c >= 97 && c <= 122) out += String.fromCodePoint(BK_BOLD_a + (c - 97));
+    else if (c >= 48 && c <= 57) out += String.fromCodePoint(BK_BOLD_0 + (c - 48));
+    else out += ch;
+  }
+  return out;
+}
+const BK_NODE_REMARK = {
+  'VLESS-WS': 'VLESS-WS',
+  'VLESS-WS-TLS': 'VLESS-WS-TLS',
+  'VMess-WS': 'VMESS-WS',
+  'VMess-WS-TLS': 'VMESS-WS-TLS',
+  'VLESS-HTTPUpgrade': 'HU-VLESS',
+  'VLESS-HTTPUpgrade-TLS': 'HU-VLESS-TLS',
+  'VMess-HTTPUpgrade': 'HU-VMESS',
+  'VMess-HTTPUpgrade-TLS': 'HU-VMESS-TLS',
+  'Trojan-HTTPUpgrade': 'HU-TROJAN',
+  'Trojan-HTTPUpgrade-TLS': 'HU-TROJAN-TLS',
+  'Trojan-WS': 'Trojan-WS',
+  'Trojan-WS-TLS': 'Trojan-WS-TLS',
+  'Trojan-gRPC-TLS': 'Trojan-gRPC-TLS',
+  'VLESS-gRPC': 'gRPC',
+  'VLESS-gRPC-TLS': 'gRPC-TLS',
+  'VLESS-REALITY': 'REALITY',
+  'ShadowTLS-VLESS': 'SHADOWTLS',
+  'Shadowsocks-WS': 'SS-WS',
+  'Shadowsocks': 'SS',
+  'WireGuard': 'WG',
+  'TUIC': 'TUIC',
+  'VLESS-XHTTP': 'XHTTP',
+  'VLESS-XHTTP-TLS': 'XHTTP-TLS',
+  'VLESS-Argo': 'ARGO'
+};
+const BK_COUNTRY_NAMES = {
+  NETHERLANDS: 'NL', HOLLAND: 'NL', GERMANY: 'DE', FRANCE: 'FR', 'UNITED KINGDOM': 'GB', UK: 'GB', ENGLAND: 'GB',
+  'UNITED STATES': 'US', USA: 'US', IRAN: 'IR', TURKEY: 'TR', TURKIYE: 'TR', FINLAND: 'FI', SWEDEN: 'SE', POLAND: 'PL',
+  ROMANIA: 'RO', RUSSIA: 'RU', SINGAPORE: 'SG', JAPAN: 'JP', 'UNITED ARAB EMIRATES': 'AE', UAE: 'AE', CANADA: 'CA',
+  AUSTRALIA: 'AU', INDIA: 'IN', SPAIN: 'ES', ITALY: 'IT', SWITZERLAND: 'CH', AUSTRIA: 'AT', LITHUANIA: 'LT', LATVIA: 'LV',
+  ESTONIA: 'EE', 'HONG KONG': 'HK', 'SOUTH KOREA': 'KR', KOREA: 'KR', UKRAINE: 'UA', CZECHIA: 'CZ', 'CZECH REPUBLIC': 'CZ',
+  MOLDOVA: 'MD', BULGARIA: 'BG', HUNGARY: 'HU', NORWAY: 'NO', DENMARK: 'DK', BELGIUM: 'BE', IRELAND: 'IE', PORTUGAL: 'PT',
+  GREECE: 'GR', ISRAEL: 'IL', 'SAUDI ARABIA': 'SA', QATAR: 'QA', KUWAIT: 'KW', BAHRAIN: 'BH', OMAN: 'OM', IRAQ: 'IQ', ARMENIA: 'AM',
+  AZERBAIJAN: 'AZ', GEORGIA: 'GE', KAZAKHSTAN: 'KZ', BRAZIL: 'BR', MEXICO: 'MX', ARGENTINA: 'AR', CHILE: 'CL', CHINA: 'CN',
+  TAIWAN: 'TW', MALAYSIA: 'MY', THAILAND: 'TH', VIETNAM: 'VN', INDONESIA: 'ID', PHILIPPINES: 'PH', PAKISTAN: 'PK', EGYPT: 'EG',
+  'SOUTH AFRICA': 'ZA', NIGERIA: 'NG', MOROCCO: 'MA', NEWZEALAND: 'NZ', 'NEW ZEALAND': 'NZ', LUXEMBOURG: 'LU', SLOVAKIA: 'SK',
+  SLOVENIA: 'SI', CROATIA: 'HR', SERBIA: 'RS', ALBANIA: 'AL', MALTA: 'MT', ICELAND: 'IS', CYPRUS: 'CY', BELARUS: 'BY',
+  UZBEKISTAN: 'UZ', KYRGYZSTAN: 'KG', TURKMENISTAN: 'TM', TAJIKISTAN: 'TJ', AFGHANISTAN: 'AF', BANGLADESH: 'BD', 'SRI LANKA': 'LK'
+};
+/** Country code (e.g. NL) or flag emoji (🇳🇱) or common country name -> ISO-3166 alpha-2 uppercase. */
+function bkNormalizeCountryCode(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return '';
+  if (/^[A-Za-z]{2}$/.test(s)) return s.toUpperCase();
+  const m = s.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+  if (m) return [...m[0]].map((ch) => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).join('');
+  return BK_COUNTRY_NAMES[s.toUpperCase().replace(/[^A-Z ]+/g, ' ').replace(/\s+/g, ' ').trim()] || '';
+}
+function bkFlagOf(code) {
+  const cc = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return '';
+  return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65);
+}
+function bkIsPublicIpv4(s) {
+  const v = String(s || '').trim();
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) return false;
+  if (/^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(v)) return false;
+  return v.split('.').every((x) => Number(x) <= 255);
+}
+/** Live geo lookup for the server's country: ipwho.is -> freeipapi.com -> Cloudflare trace (egress only). */
+async function bkGeoLookupCountryCode(hostKey) {
+  const ip = bkIsPublicIpv4(hostKey) ? String(hostKey).trim() : '';
+  try {
+    const r = await axios.get('https://ipwho.is/' + (ip ? encodeURIComponent(ip) : ''), { timeout: 2000, headers: { 'User-Agent': 'RezaPanel/1.0' } });
+    const d = r.data || {};
+    if (d.success !== false) {
+      const code = bkNormalizeCountryCode(d.country_code || '');
+      if (code) return { code, country: d.country || '', city: d.city || '', source: 'ipwho.is' };
+    }
+  } catch (_) {}
+  try {
+    const r = await axios.get('https://freeipapi.com/api/json' + (ip ? '/' + encodeURIComponent(ip) : ''), { timeout: 1800 });
+    const d = r.data || {};
+    const code = bkNormalizeCountryCode(d.countryCode || '');
+    if (code) return { code, country: d.countryName || '', city: d.cityName || '', source: 'freeipapi.com' };
+  } catch (_) {}
+  if (!ip) {
+    try {
+      const r = await axios.get('https://1.1.1.1/cdn-cgi/trace', { timeout: 1200, responseType: 'text' });
+      const m = String(r.data || '').match(/loc=([^\r\n]+)/);
+      const code = bkNormalizeCountryCode(m && m[1]);
+      if (code) return { code, country: '', city: '', source: '1.1.1.1' };
+    } catch (_) {}
+  }
+  return null;
+}
+/** Resolve + persist the server country: env SERVER_COUNTRY/VPN_COUNTRY -> saved (same host) -> live geo lookup. */
+async function bkResolveServerCountry(stateMgr, vpnHost) {
+  try {
+    const st = stateMgr && stateMgr.state ? stateMgr.state : null;
+    if (!st) return null;
+    const envCode = bkNormalizeCountryCode(process.env.SERVER_COUNTRY || process.env.VPN_COUNTRY || process.env.COUNTRY_CODE || '');
+    if (envCode) {
+      if (st.serverCountryCode !== envCode) {
+        st.serverCountryCode = envCode; st.serverCountryHost = ''; st.serverCountrySource = 'env';
+        try { stateMgr.save(); } catch (_) {}
+      }
+      return { code: envCode, source: 'env' };
+    }
+    const hostKey = String(vpnHost || '').trim();
+    const savedCode = bkNormalizeCountryCode(st.serverCountryCode || '');
+    if (savedCode && String(st.serverCountrySource || '') !== 'env' && String(st.serverCountryHost || '') === hostKey) {
+      return { code: savedCode, source: 'saved' };
+    }
+    const found = await bkGeoLookupCountryCode(hostKey);
+    if (found && found.code) {
+      st.serverCountryCode = found.code; st.serverCountryHost = hostKey; st.serverCountrySource = found.source || 'geo';
+      st.serverCountryAt = new Date().toISOString();
+      try { stateMgr.save(); } catch (_) {}
+      return found;
+    }
+    if (savedCode) return { code: savedCode, source: 'saved' };
+    return null;
+  } catch (_) { return null; }
+}
+
 class LinkGenerator {
   constructor(config, state, resolvedHost) {
     this.config = config;
@@ -10539,7 +10673,22 @@ class LinkGenerator {
     // pinnedPeerCertSha256 (share-link "pcs"); LINK_ALLOW_INSECURE=false drops allowInsecure for new clients only.
     this.pcs = (this.insecure && config.paths && config.paths.certPath) ? bkCertSha256(config.paths.certPath) : '';
     this.keepAllowInsecure = this.insecure && !/^(0|false|no|off)$/i.test(String(process.env.LINK_ALLOW_INSECURE || ''));
-    this.name = (_t) => (config.nodePrefix || 't.me/Reza_S86');
+    // BK_NODE_REMARKS: remark = clean bold-serif transport + server country flag/code (⚡ 𝐕𝐋𝐄𝐒𝐒-𝐖𝐒 | 🇳🇱 NL)
+    this.name = (type) => this.nodeName(type);
+  }
+
+  /** Server country tag for node remarks: "🇳🇱 NL" (env override -> saved state), "🌍" when unknown. */
+  _countryTag() {
+    const st = this.state || {};
+    const code = bkNormalizeCountryCode(process.env.SERVER_COUNTRY || process.env.VPN_COUNTRY || process.env.COUNTRY_CODE || st.serverCountryCode || '');
+    if (code) return bkFlagOf(code) + ' ' + code;
+    return '🌍';
+  }
+
+  /** Clean client-facing remark for a node type, e.g. nodeName('VLESS-WS') -> "⚡ 𝐕𝐋𝐄𝐒𝐒-𝐖𝐒 | 🇳🇱 NL". */
+  nodeName(type) {
+    const short = BK_NODE_REMARK[type] || String(type || 'NODE').toUpperCase();
+    return '⚡ ' + bkBold(short) + ' | ' + this._countryTag();
   }
 
   /** Readable host for Host headers: the TLS/WS host override if set, else the link host. */
@@ -10625,7 +10774,7 @@ class LinkGenerator {
   generateVlessWs() {
     if (!this.config.enable.vlessWs) return null;
     if (this.edgeTls) return null; // covered by VLESS-WS-TLS (same inbound)
-    const name = 't.me/Reza_S86WS';
+    const name = this.name('VLESS-WS');
     const clashProxy = {
       name,
       type: 'vless',
@@ -10665,7 +10814,7 @@ class LinkGenerator {
 
   generateVlessWsTls() {
     if (!this.config.enable.vlessWsTls) return null;
-    const name = 't.me/Reza_S86WS-TLS';
+    const name = this.name('VLESS-WS-TLS');
     const o = this.tlsOpt;
     const clashProxy = this._clashTls({
       name, type: 'vless', server: this.host, port: this.port, uuid: this.state.uuid, network: 'ws',
@@ -10690,7 +10839,7 @@ class LinkGenerator {
 
   generateVmessWsTls() {
     if (!this.config.enable.vmessWsTls) return null;
-    const name = 't.me/Reza_S86VMess-WS-TLS';
+    const name = this.name('VMess-WS-TLS');
     const o = this.tlsOpt;
     const vmessConfig = {
       v: '2', ps: name, add: this.host, port: String(this.port), id: this.state.uuid, aid: '0', scy: 'auto',
@@ -10725,7 +10874,7 @@ class LinkGenerator {
   generateVmessWs() {
     if (!this.config.enable.vmessWs) return null;
     if (this.edgeTls) return null; // covered by VMess-WS-TLS (same inbound)
-    const name = 't.me/Reza_S86VMess-WS';
+    const name = this.name('VMess-WS');
     const vmessConfig = {
       v: '2',
       ps: name,
@@ -10897,7 +11046,7 @@ class LinkGenerator {
         return null;
       }
     }
-    const name = 't.me/Reza_S86Reality';
+    const name = this.name('VLESS-REALITY');
     const target = String(this.config.reality.target || 'www.microsoft.com').replace(/[\[\]]/g, '').trim();
     const shortId = this.state.realityShortId || '12345678';
     const clashProxy = {
@@ -10947,7 +11096,7 @@ class LinkGenerator {
 
   generateShadowTls() {
     if (!this.config.enable.shadowTlsVless || !this.state.shadowTlsPassword) return null;
-    const name = 't.me/Reza_S86ShadowTLS';
+    const name = this.name('ShadowTLS-VLESS');
     const sni = String(this.config.shadowTls.sni || 'www.microsoft.com').replace(/[\[\]]/g, '').trim();
     const clashProxy = {
       name,
@@ -10994,7 +11143,7 @@ class LinkGenerator {
 
   generateShadowsocks() {
     if (!this.config.enable.shadowsocks || !this.state.shadowsocksPassword) return null;
-    const name = 't.me/Reza_S86Shadowsocks';
+    const name = this.name('Shadowsocks');
     const method = this.config.shadowsocks.method || 'aes-256-gcm';
     const auth = Buffer.from(`${method}:${this.state.shadowsocksPassword}`).toString('base64');
     const clashProxy = {
@@ -11084,7 +11233,7 @@ class LinkGenerator {
 
       if (!clientPrivateKey || !serverPublicKey) return null;
 
-      const name = 't.me/Reza_S86WireGuard';
+      const name = this.name('WireGuard');
       const port = (this.config.wireguard && this.config.wireguard.port) || this.port || 51820;
       const clientIp = (this.config.wireguard && this.config.wireguard.clientIp) || '10.66.66.2/32';
       const ifaceAddress = clientIp.endsWith('/32') ? clientIp.replace('/32', '/24') : clientIp;
@@ -11150,7 +11299,7 @@ class LinkGenerator {
 
   generateTuic() {
     if (!this.config.enable.tuic) return null;
-    const name = 't.me/Reza_S86TUIC';
+    const name = this.name('TUIC');
     const port = this.config.tuic.port || 8443;
     const sni = this.config.sniHy2 || 'www.google.com';
     const cc = this.config.tuic.congestionController || 'bbr';
@@ -11210,7 +11359,7 @@ class LinkGenerator {
     if (!this.config.enable.vlessXhttp) return null;
     if (this.config.xhttpPort === null) return null; // Xray-core failed to start
     if (this.edgeTls) {
-      const name = 't.me/Reza_S86XHTTP-TLS';
+      const name = this.name('VLESS-XHTTP-TLS');
       const o = this.tlsOpt;
       const x = LinkGenerator.xhttpOptions();
       let q = '&sni=' + encodeURIComponent(o.sni);
@@ -11240,7 +11389,7 @@ class LinkGenerator {
 
   generateArgo(argoDomain) {
     if (!this.config.enable.argo || !argoDomain) return null;
-    const name = 't.me/Reza_S86Argo';
+    const name = this.name('VLESS-Argo');
     const clashProxy = {
       name,
       type: 'vless',
@@ -11285,7 +11434,7 @@ class LinkGenerator {
   generateTrojanWs() {
     if (!this.config.enable.trojanWs) return null;
     if (this.edgeTls) {
-      const name = 't.me/Reza_S86Trojan-WS-TLS';
+      const name = this.name('Trojan-WS-TLS');
       const o = this.tlsOpt;
       const sbOutbound = {
         type: 'trojan', tag: name, server: this.host, server_port: this.port, password: this.state.uuid,
@@ -11306,7 +11455,7 @@ class LinkGenerator {
         singboxJson: JSON.stringify([sbOutbound], null, 2)
       };
     }
-    const name = 't.me/Reza_S86Trojan-WS';
+    const name = this.name('Trojan-WS');
     const trPath = this.trPath;
     const clashProxy = {
       name,
@@ -11347,7 +11496,7 @@ class LinkGenerator {
 
   generateTrojanGrpcTls() {
     if (!this.config.enable.trojanGrpcTls) return null;
-    const name = 't.me/Reza_S86gRPC';
+    const name = this.name('Trojan-gRPC-TLS');
     const sni = this.tlsOpt.sni;
     const serviceName = this.grpcService;
     const clashProxy = {
@@ -11483,10 +11632,13 @@ class LinkGenerator {
   buildClashMetaYaml(nodes) {
     const proxyLines = [];
     const proxyNames = [];
+    const testNames = [];
 
     for (const node of nodes) {
       if (!node.clash) continue;
       proxyNames.push(node.clash.name);
+      // BK_USER_STATUS_NODE: the dummy status label stays out of the url-test group so a dead 127.0.0.1:3 entry never pollutes latency checks.
+      if (!node.statusInfo) testNames.push(node.clash.name);
       proxyLines.push(`  - name: ${yamlSafeQuote(node.clash.name)}`);
       proxyLines.push(`    type: ${node.clash.type}`);
       proxyLines.push(`    server: ${yamlSafeQuote(node.clash.server)}`);
@@ -11557,6 +11709,7 @@ class LinkGenerator {
 
     const proxiesBlock = proxyLines.join('\n');
     const proxyListStr = proxyNames.map(name => `      - ${yamlSafeQuote(name)}`).join('\n');
+    const testListStr = (testNames.length ? testNames : proxyNames).map(name => `      - ${yamlSafeQuote(name)}`).join('\n');
 
     return `# Reza Panel - Clash Meta (Mihomo) Subscription
 # Channel: Reza Panel (https://t.me/Reza_S86)
@@ -11582,7 +11735,7 @@ ${proxyListStr}
     interval: 300
     tolerance: 50
     proxies:
-${proxyListStr}
+${testListStr}
 
 rules:
   - MATCH,"🛡️ Reza Panel"
@@ -11592,6 +11745,7 @@ rules:
   buildSingBoxClientJson(nodes) {
     const outbounds = [];
     const proxyTags = [];
+    const testTags = [];
 
     for (const node of nodes) {
       if (node.singboxOutbound && Array.isArray(node.singboxOutbound)) {
@@ -11599,6 +11753,8 @@ rules:
           outbounds.push(ob);
         }
         proxyTags.push(node.name);
+        // BK_USER_STATUS_NODE: the dummy status label stays out of urltest (it never answers a probe).
+        if (!node.statusInfo) testTags.push(node.name);
       }
     }
 
@@ -11614,7 +11770,7 @@ rules:
         {
           type: 'urltest',
           tag: '⚡ Auto Select',
-          outbounds: [...proxyTags],
+          outbounds: (testTags.length ? testTags : [...proxyTags]),
           url: 'http://www.gstatic.com/generate_204',
           interval: '5m'
         }
@@ -13199,6 +13355,73 @@ function bkSubBuildModel(user, nodes, opts) {
     protocols: { list: protos, summaryFa: protoSummaryFa, summaryEn: protoSummaryEn },
     fa,
     payload
+  };
+}
+
+// ===== BK_USER_STATUS_NODE: per-user status/info node =====
+// Every per-user subscription (/:panelPath/u/:token, /raw, /base64, /sub, /clash, /sb...) starts with
+// ONE dummy VLESS entry whose display name is the account's live status:
+//   👤 <registered panel name> | ⏳ <time left> | 📊 <traffic left>
+// The node points at 127.0.0.1:3 and never connects anywhere; VPN clients just show it at the top of
+// the config list so the user can read their remaining time and volume at a glance.
+const BK_STATUS_NODE_HOST = '127.0.0.1';
+const BK_STATUS_NODE_PORT = 3;
+const BK_STATUS_GIB = 1024 * 1024 * 1024;
+const BK_STATUS_DAY_MS = 86400000;
+const BK_STATUS_HOUR_MS = 3600000;
+const BK_STATUS_UNLIMITED = '\u221e'; // ∞
+function bkUserStatusTimeLabel(user, nowMs) {
+  if (!user || !user.expiresAt) return BK_STATUS_UNLIMITED;
+  const exp = Date.parse(user.expiresAt);
+  if (!isFinite(exp)) return BK_STATUS_UNLIMITED;
+  const left = exp - (nowMs === undefined ? Date.now() : nowMs);
+  if (left <= 0) return 'Expired';
+  if (left >= BK_STATUS_DAY_MS) {
+    const d = Math.ceil(left / BK_STATUS_DAY_MS);
+    return d + (d === 1 ? ' Day' : ' Days');
+  }
+  const h = Math.max(1, Math.ceil(left / BK_STATUS_HOUR_MS));
+  return h + (h === 1 ? ' Hour' : ' Hours');
+}
+function bkUserStatusTrafficLabel(user, tr) {
+  const t = tr || {};
+  let used = Number(t.usedBytes);
+  if (t.usedBytes === undefined || t.usedBytes === null || !isFinite(used)) {
+    used = (Number(t.usedUpBytes) || 0) + (Number(t.usedDownBytes) || 0);
+  }
+  used = Math.max(0, isFinite(used) ? used : 0);
+  const quotaGB = Number(user && user.quotaGB);
+  if (isFinite(quotaGB) && quotaGB > 0) {
+    const remain = Math.max(0, quotaGB * BK_STATUS_GIB - used);
+    return (remain / BK_STATUS_GIB).toFixed(2) + ' GB';
+  }
+  return (used / BK_STATUS_GIB).toFixed(2) + ' GB / ' + BK_STATUS_UNLIMITED;
+}
+function bkUserStatusLabel(user, tr, nowMs) {
+  const name = String((user && user.name) || '').trim() || 'User';
+  return '\u{1F464} ' + name + ' | \u23F3 ' + bkUserStatusTimeLabel(user, nowMs) + ' | \u{1F4CA} ' + bkUserStatusTrafficLabel(user, tr);
+}
+function bkBuildUserStatusLink(user, tr, nowMs) {
+  if (!user || !user.uuid) return '';
+  const label = bkUserStatusLabel(user, tr, nowMs);
+  return 'vless://' + String(user.uuid) + '@' + BK_STATUS_NODE_HOST + ':' + BK_STATUS_NODE_PORT +
+    '?security=&encryption=none&headerType=none&type=tcp#' + encodeURIComponent(label);
+}
+function bkBuildUserStatusNode(user, tr, nowMs) {
+  if (!user || !user.uuid) return null;
+  const label = bkUserStatusLabel(user, tr, nowMs);
+  const uuid = String(user.uuid);
+  const sb = { type: 'vless', tag: label, server: BK_STATUS_NODE_HOST, server_port: BK_STATUS_NODE_PORT, uuid };
+  return {
+    name: label,
+    type: 'VLESS-STATUS',
+    label: 'Account status',
+    compat: true,
+    statusInfo: true, // kept out of the Auto Select (url-test) groups: it is a label, not a working proxy
+    uri: bkBuildUserStatusLink(user, tr, nowMs),
+    clash: { name: label, type: 'vless', server: BK_STATUS_NODE_HOST, port: BK_STATUS_NODE_PORT, uuid, network: 'tcp', tls: false },
+    singboxOutbound: [sb],
+    singboxJson: JSON.stringify([sb], null, 2)
   };
 }
 
@@ -17324,7 +17547,10 @@ html.rz-menu-open body .hamburger-btn.active {
     const linkGen = new LinkGenerator(config, perState, host);
     const allowLocal = Boolean(config.allowLocalHostLinks || host === '127.0.0.1' || host === 'localhost');
     if (sub === '/clash' || sub === '/clash.yaml') {
-      const nodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      const baseNodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      // BK_USER_STATUS_NODE: status label first (in the select group only, never in url-test).
+      const statusNode = bkBuildUserStatusNode(user, BkUsers.getTraffic(user));
+      const nodes = statusNode ? [statusNode, ...baseNodes] : baseNodes;
       bkUserSubHeaders(res, user);
       res.setHeader('Content-Type', 'text/yaml; charset=utf-8');
       res.setHeader('Content-Disposition', 'inline; filename="reza-user.yaml"');
@@ -17332,7 +17558,10 @@ html.rz-menu-open body .hamburger-btn.active {
       return;
     }
     if (sub === '/sb' || sub === '/sb/raw' || sub === '/sb/base64') {
-      const nodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      const baseNodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      // BK_USER_STATUS_NODE: status label first (in the selector only, never in urltest).
+      const statusNode = bkBuildUserStatusNode(user, BkUsers.getTraffic(user));
+      const nodes = statusNode ? [statusNode, ...baseNodes] : baseNodes;
       const jsonStr = linkGen.buildSingBoxClientJson(nodes);
       const isBase64 = sub.endsWith('base64');
       bkUserSubHeaders(res, user);
@@ -17344,7 +17573,10 @@ html.rz-menu-open body .hamburger-btn.active {
       const wantRaw = sub === '/raw' || (sub === '' && String(req.query.raw || '') === '1');
       const compatMode = req.query.compat || 'v2ray';
       const nodes = linkGen.getAllNodes({ compat: compatMode, allowLocalHostLinks: allowLocal });
-      const text = nodes.map((n) => n.uri).join('\n');
+      // BK_USER_STATUS_NODE: the very first line of every per-user list is the account status link.
+      const statusLink = bkBuildUserStatusLink(user, BkUsers.getTraffic(user));
+      const uris = nodes.map((n) => n.uri);
+      const text = (statusLink ? [statusLink, ...uris] : uris).join('\n');
       const safeName = String(user.name || 'user').replace(/[^\w.-]+/g, '_').slice(0, 24) || 'user';
       bkUserSubHeaders(res, user);
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -18593,6 +18825,18 @@ async function startGate(userConfig = {}) {
   stateMgr.setPublicIp(resolvedHost);
   Logger.item('Resolved Host', resolvedHost);
 
+  // 4b. BK_NODE_REMARKS: server country for the node remarks (⚡ 𝐕𝐋𝐄𝐒𝐒-𝐖𝐒 | 🇳🇱 NL).
+  // env SERVER_COUNTRY/VPN_COUNTRY wins; otherwise the detected code is saved in state.json (keyed by VPN host).
+  const bkVpnHostKey = normalizeHost(process.env.VPN_HOST || '') || normalizeHost(config.forceHost || '') || DEFAULT_VPN_HOST;
+  let bkCountry = null;
+  try { bkCountry = await bkResolveServerCountry(stateMgr, bkVpnHostKey); } catch (_) { bkCountry = null; }
+  if (bkCountry && bkCountry.code) Logger.item('Server Country', bkFlagOf(bkCountry.code) + ' ' + bkCountry.code + ' (' + (bkCountry.source || 'geo') + ')');
+  else {
+    Logger.warn('Server country unknown: node remarks show 🌍 (set SERVER_COUNTRY=NL to pin it); retrying in the background.');
+    const t = setTimeout(() => { bkResolveServerCountry(stateMgr, bkVpnHostKey).catch(() => {}); }, 20000);
+    if (t.unref) t.unref();
+  }
+
   // 5. Allocate dynamic internal ports
   const allocatedPorts = {};
   if (config.enable.vlessWs) allocatedPorts.vlessWs = await allocatePorts();
@@ -18751,5 +18995,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, bkSubBuildModel, bkRenderSubPortal, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
+  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, bkSubBuildModel, bkRenderSubPortal, bkBuildUserStatusLink, bkBuildUserStatusNode, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
 };
