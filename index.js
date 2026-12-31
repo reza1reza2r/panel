@@ -1419,6 +1419,7 @@ html.rzs-on body { color: #e8f6ff !important; }
 .rzs-udot.active { background: #59f0d0; box-shadow: 0 0 10px rgba(89, 240, 208, .8); }
 .rzs-udot.disabled { background: #94a3b8; }
 .rzs-udot.expired { background: #ffbe6b; box-shadow: 0 0 10px rgba(255, 190, 107, .7); }
+.rzs-udot.exceeded { background: #ff7185; box-shadow: 0 0 10px rgba(255, 113, 133, .75); }
 .rzs-status-pill {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px;
   border-radius: 999px; border: 1px solid rgba(120, 240, 210, .32);
@@ -1427,6 +1428,7 @@ html.rzs-on body { color: #e8f6ff !important; }
 }
 .rzs-status-pill.disabled { border-color: rgba(170, 190, 210, .3); color: #c2d2e2; background: rgba(60, 78, 100, .2); }
 .rzs-status-pill.expired { border-color: rgba(255, 190, 107, .36); color: #ffd9a3; background: rgba(120, 80, 20, .2); }
+.rzs-status-pill.exceeded { border-color: rgba(255, 113, 133, .4); color: #ffc2cc; background: rgba(120, 20, 40, .24); }
 
 .rzs-meter { height: 3px; border-radius: 3px; background: rgba(150, 200, 255, .13); overflow: hidden; margin: 10px 0 6px; }
 .rzs-meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--rzs-b), var(--rzs-a)); box-shadow: 0 0 10px var(--rzs-glow); border-radius: 3px; }
@@ -3637,6 +3639,8 @@ const RZ_SPACE_JS = `(function () {
       if (!u) return 'disabled';
       if (u.enabled === false) return 'disabled';
       if (u.expiresAt) { var t = Date.parse(u.expiresAt); if (isFinite(t) && t <= Date.now()) return 'expired'; }
+      var qb = userQuotaBytes(u);
+      if (qb > 0 && userUsed(u) >= qb) return 'exceeded';
       return 'active';
     }
     function userQuotaBytes(u) {
@@ -3807,9 +3811,9 @@ const RZ_SPACE_JS = `(function () {
         var st = userStatus(u);
         res.push({
           key: 'user-' + u.id, anchor: sl.key, dir: sl.dir, extra: sl.extra,
-          icon: 'user', status: st === 'active' ? 'ok' : st === 'expired' ? 'warn' : 'off',
+          icon: 'user', status: st === 'active' ? 'ok' : (st === 'expired' || st === 'exceeded') ? 'warn' : 'off',
           title: u.name || 'Unnamed',
-          sub: fmtBytes(userUsed(u)) + ' / ' + quota + ' · ' + (st === 'active' ? 'Active' : st === 'expired' ? 'Expired' : 'Disabled'),
+          sub: fmtBytes(userUsed(u)) + ' / ' + quota + ' · ' + (st === 'active' ? 'Active' : st === 'expired' ? 'Expired' : st === 'exceeded' ? 'Over quota' : 'Disabled'),
           action: (function (uu) { return function () { openUserDrawer(uu.id); }; })(u)
         });
       }
@@ -4023,9 +4027,9 @@ const RZ_SPACE_JS = `(function () {
       if (S.formOpen) return renderUserForm();
       if (S.drawerUser) return renderUserDetail(findUser(S.drawerUser));
       var users = S.users.slice();
-      var counts = { active: 0, disabled: 0, expired: 0 };
+      var counts = { active: 0, disabled: 0, expired: 0, exceeded: 0 };
       for (var c = 0; c < users.length; c++) counts[userStatus(users[c])]++;
-      setDwHead('USERS', 'Users', users.length + ' accounts · ' + counts.active + ' active · ' + counts.disabled + ' disabled', 'users');
+      setDwHead('USERS', 'Users', users.length + ' accounts · ' + counts.active + ' active · ' + counts.disabled + ' disabled' + (counts.exceeded ? ' · ' + counts.exceeded + ' over quota' : ''), 'users');
       var q = S.filter.trim().toLowerCase();
       var shown = !q ? users : users.filter(function (u) {
         return String(u.name || '').toLowerCase().indexOf(q) >= 0 || String(u.uuid || '').toLowerCase().indexOf(q) >= 0 || String(u.note || '').toLowerCase().indexOf(q) >= 0;
@@ -4085,7 +4089,7 @@ const RZ_SPACE_JS = `(function () {
           '<span class="rzs-avatar" style="width:40px;height:40px;font-size:13px">' + esc(initialsOf(u.name)) + '</span>' +
           '<div><b style="font-size:15px">' + esc(u.name || 'Unnamed') + '</b><div class="rzs-mut" style="font-size:10px">' + esc(u.note || 'No note') + '</div></div>' +
         '</div>' +
-        '<span class="rzs-status-pill ' + st + '"><span class="rzs-udot ' + st + '" style="width:5px;height:5px"></span>' + (st === 'active' ? 'Active' : st === 'expired' ? 'Expired' : 'Disabled') + '</span>' +
+        '<span class="rzs-status-pill ' + st + '"><span class="rzs-udot ' + st + '" style="width:5px;height:5px"></span>' + (st === 'active' ? 'Active' : st === 'expired' ? 'Expired' : st === 'exceeded' ? 'Over quota' : 'Disabled') + '</span>' +
       '</div>';
       html += ov('activity', 'Traffic');
       html += '<div class="rzs-row"><span style="font-size:12px">' + fmtBytes(used) + ' used' + (qb > 0 ? ' of ' + fmtBytes(qb) : ' · unlimited') + '</span><span class="rzs-mut" style="font-size:11px">' + (qb > 0 ? pc.toFixed(1) + '%' : '∞') + '</span></div>';
@@ -4929,7 +4933,7 @@ const RZ_SPACE_JS = `(function () {
       if (isFinite(texp)) daysLeft = Math.max(0, Math.ceil((texp - Date.now()) / 86400000));
     }
     var status = String(U.status || (U.enabled === false ? 'disabled' : 'active'));
-    var statusLabel = status === 'active' ? 'Active' : (status === 'expired' ? 'Expired' : (status === 'disabled' ? 'Disabled' : 'Unknown'));
+    var statusLabel = status === 'active' ? 'Active' : (status === 'expired' ? 'Expired' : (status === 'disabled' ? 'Disabled' : (status === 'exceeded' ? 'Over quota' : 'Unknown')));
 
     var rt = buildSkeleton('portal');
     rt.insertAdjacentHTML('beforeend',
@@ -5095,7 +5099,7 @@ const RZ_SPACE_JS = `(function () {
           { key: 'po-exp', x: d.x, y: d.y, z: d.z, dir: 'se', icon: 'clock', status: status === 'expired' ? 'off' : ((daysLeft != null && daysLeft <= 4) ? 'warn' : 'ok'), title: daysLeft != null ? daysLeft + ' days left' : 'No expiry', sub: U.expiresAt ? String(U.expiresAt).slice(0, 10) : 'never expires', action: function () { openDrawer('usage'); } },
           { key: 'po-cfg', x: c.x, y: c.y, z: c.z, dir: 'sw', icon: 'sliders', status: configs.length ? 'ok' : 'warn', title: configs.length + ' Configs', sub: 'tap to open endpoints', action: function () { openDrawer('configs'); } },
           { key: 'po-sub', x: e.x, y: e.y, z: e.z, dir: 'e', icon: 'link', status: 'ok', title: 'Sub Link', sub: 'tap to copy · QR', action: function () { copyText(subUrl, 'Sub link'); } },
-          { key: 'po-status', x: b.x, y: b.y, z: b.z, dir: 'nw', icon: 'shield', status: status === 'active' ? 'ok' : (status === 'expired' ? 'warn' : 'off'), title: statusLabel, sub: 'account status', extra: true, action: function () { openDrawer('usage'); } }
+          { key: 'po-status', x: b.x, y: b.y, z: b.z, dir: 'nw', icon: 'shield', status: status === 'active' ? 'ok' : (status === 'expired' || status === 'exceeded' ? 'warn' : 'off'), title: statusLabel, sub: 'account status', extra: true, action: function () { openDrawer('usage'); } }
         ];
       }
       setPins(defs);
@@ -12131,6 +12135,7 @@ const BK_SUB_APP_JS = `(function () {
       active: 'فعال',
       disabled: 'غیرفعال',
       expired: 'منقضی',
+      exceeded: 'حجم تمام شده',
       unknown: 'نامشخص',
       usageTitle: 'خلاصهٔ مصرف',
       usageSub: 'مصرف واقعی ثبت‌شدهٔ این اشتراک روی سرور هستهٔ VPN.',
@@ -12193,6 +12198,7 @@ const BK_SUB_APP_JS = `(function () {
       active: 'Active',
       disabled: 'Disabled',
       expired: 'Expired',
+      exceeded: 'Quota exceeded',
       unknown: 'Unknown',
       usageTitle: 'Usage Summary',
       usageSub: 'Real traffic recorded on the VPN core server for this subscription.',
@@ -12352,7 +12358,7 @@ const BK_SUB_APP_JS = `(function () {
       var remainingTxt = remainingBytes === null ? T('unlimited') : fmtBytes(remainingBytes);
       var usedTxt = fmtBytes(usedBytes);
 
-      var stKey = u.status === 'active' ? 'active' : u.status === 'expired' ? 'expired' : u.status === 'disabled' ? 'disabled' : 'unknown';
+      var stKey = u.status === 'active' ? 'active' : u.status === 'expired' ? 'expired' : u.status === 'disabled' ? 'disabled' : u.status === 'exceeded' ? 'exceeded' : 'unknown';
       var statusTxt = T(stKey);
       var countTxt = fmtInt(n) + ' ' + unit('configs', n);
       var createdTxt = u.createdAt ? fmtDate(u.createdAt) : '—';
@@ -12383,7 +12389,7 @@ const BK_SUB_APP_JS = `(function () {
       setStat('protocols', protosTxt, isFa, { dir: 'ltr', cls: 'sm', on: protosTxt.length > 11, title: protosTitle });
 
       var st = $('statusText'); if (st) st.textContent = statusTxt;
-      var sp = $('statusPill'); if (sp) { sp.classList.remove('active', 'disabled', 'expired'); sp.classList.add(stKey === 'active' ? 'active' : (stKey === 'expired' ? 'expired' : 'disabled')); }
+      var sp = $('statusPill'); if (sp) { sp.classList.remove('active', 'disabled', 'expired', 'exceeded'); sp.classList.add(stKey === 'exceeded' ? 'expired' : (stKey === 'active' ? 'active' : (stKey === 'expired' ? 'expired' : 'disabled'))); }
       var cp = $('countPill'); if (cp) cp.textContent = countTxt;
       var ep = $('expiryPill'); if (ep) ep.textContent = daysTxt;
       var ccp = $('cfgCountPill'); if (ccp) ccp.textContent = countTxt;
@@ -12708,11 +12714,14 @@ const BK_SUB_STATUS_JS = `(function () {
       statusTitle: 'وضعیت اشتراک',
       stPillDisabled: 'غیرفعال',
       stPillExpired: 'منقضی',
+      stPillQuota: 'حجم تمام شده',
       stPillNotFound: 'یافت نشد',
       stTitleDisabled: 'اشتراک غیرفعال است',
       stBodyDisabled: 'این اشتراک توسط مدیر پنل غیرفعال شده است. اگر فکر می‌کنید اشتباه است، از تلگرام پیام بدهید تا بررسی شود.',
       stTitleExpired: 'اشتراک منقضی شده است',
       stBodyExpired: 'زمان این اشتراک به پایان رسیده است. برای تمدید یا گرفتن اشتراک جدید از تلگرام پیام بدهید.',
+      stTitleQuota: 'حجم اشتراک تمام شده است',
+      stBodyQuota: 'حجم مجاز این اشتراک به پایان رسیده است. برای افزایش حجم یا تمدید از تلگرام پیام بدهید.',
       stTitleNotFound: 'اشتراک پیدا نشد',
       stBodyNotFound: 'این لینک اشتراک معتبر نیست یا حذف شده است. از مدیر پنل لینک جدید بگیرید.',
       stTitleUnknown: 'وضعیت نامشخص',
@@ -12725,11 +12734,14 @@ const BK_SUB_STATUS_JS = `(function () {
       statusTitle: 'Subscription Status',
       stPillDisabled: 'Disabled',
       stPillExpired: 'Expired',
+      stPillQuota: 'Quota exceeded',
       stPillNotFound: 'Not found',
       stTitleDisabled: 'Subscription disabled',
       stBodyDisabled: 'This subscription has been disabled by the panel admin. If you think this is a mistake, message us on Telegram and we will check it.',
       stTitleExpired: 'Subscription expired',
       stBodyExpired: 'This subscription has expired. Message us on Telegram to renew it or get a new one.',
+      stTitleQuota: 'Subscription quota exceeded',
+      stBodyQuota: 'This subscription has used up its allowed data volume. Message us on Telegram to increase the quota or renew it.',
       stTitleNotFound: 'Subscription not found',
       stBodyNotFound: 'This subscription link is not valid or has been removed. Ask the panel admin for a new link.',
       stTitleUnknown: 'Unknown status',
@@ -13016,6 +13028,11 @@ const BK_SUB_STATUS_FA = {
     titleKey: 'stTitleExpired', title: 'اشتراک منقضی شده است',
     bodyKey: 'stBodyExpired', body: 'زمان این اشتراک به پایان رسیده است. برای تمدید یا گرفتن اشتراک جدید از تلگرام پیام بدهید.'
   },
+  quota: {
+    pillClass: 'expired', tone: 't-rose', pillKey: 'stPillQuota', pill: 'حجم تمام شده',
+    titleKey: 'stTitleQuota', title: 'حجم اشتراک تمام شده است',
+    bodyKey: 'stBodyQuota', body: 'حجم مجاز این اشتراک به پایان رسیده است. برای افزایش حجم یا تمدید از تلگرام پیام بدهید.'
+  },
   notfound: {
     pillClass: 'disabled', tone: 't-blue', pillKey: 'stPillNotFound', pill: 'یافت نشد',
     titleKey: 'stTitleNotFound', title: 'اشتراک پیدا نشد',
@@ -13025,6 +13042,7 @@ const BK_SUB_STATUS_FA = {
 const BK_SUB_STATUS_ICONS = {
   disabled: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5V17"/></svg>',
   expired: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6V12l2.9 1.9"/></svg>',
+  quota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="M7 16v-4.5M12 16V7.5M17 16v-7"/><path d="m6 8.5 12 7"/></svg>',
   notfound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>'
 };
 
@@ -13228,7 +13246,7 @@ function bkSubUsageHtml(usage, quotaGB) {
 }
 function bkRenderSubStatus(opts) {
   const esc = bkSubEsc;
-  const reason = opts.reason === 'disabled' ? 'disabled' : (opts.reason === 'expired' ? 'expired' : 'notfound');
+  const reason = opts.reason === 'disabled' ? 'disabled' : (opts.reason === 'expired' ? 'expired' : (opts.reason === 'quota' ? 'quota' : 'notfound'));
   const f = BK_SUB_STATUS_FA[reason];
   const brandUpper = String(opts.brand || 'Reza Panel').toUpperCase();
   const channelUrl = String(opts.channelUrl || 'https://t.me/Reza_S86');
@@ -13298,7 +13316,7 @@ function bkSubBuildModel(user, nodes, opts) {
   const usageInfo = bkSubUsageInfo(usage, quotaGB);
   const daysFa = (expiresAt && daysLeft !== null) ? (bkSubFmtNumFa(Math.max(1, daysLeft)) + ' روز') : 'نامحدود';
   const countFa = bkSubFmtNumFa(configs.length) + ' کانفیگ';
-  const statusFa = status === 'active' ? 'فعال' : (status === 'expired' ? 'منقضی' : (status === 'disabled' ? 'غیرفعال' : 'نامشخص'));
+  const statusFa = status === 'active' ? 'فعال' : (status === 'expired' ? 'منقضی' : (status === 'disabled' ? 'غیرفعال' : (status === 'exceeded' ? 'حجم تمام شده' : 'نامشخص')));
   const updatedAt = user.updatedAt || null;
   const remainingFa = usageInfo.unlimited ? 'نامحدود' : bkSubFmtBytes(usageInfo.remain);
   const usedFa = bkSubFmtBytes(usageInfo.used);
@@ -13430,6 +13448,11 @@ function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostG
   const app = express();
   const panelPath = config.panelPath.replace(/^\//, '') || 'knight';
   const bkNotifyUsersChanged = (reason) => {
+    // Keep the stats/expiry active-set watcher's baseline in sync with API-driven changes so it does
+    // not schedule a duplicate reload for the same change.
+    try {
+      if (typeof BkUserStats !== 'undefined' && BkUserStats && typeof BkUserStats.syncActiveSignature === 'function') BkUserStats.syncActiveSignature();
+    } catch (_) {}
     if (typeof onUsersChanged !== 'function') return false;
     try { return onUsersChanged(reason) !== false; }
     catch (err) { Logger.warn('Users reload hook failed: ' + err.message); return false; }
@@ -17423,8 +17446,8 @@ html.rz-menu-open body .hamburger-btn.active {
       const updated = BkUsers.update(req.params.id, req.body || {});
       if (!updated) return res.status(404).json({ ok: false, error: 'user not found' });
       const afterSig = bkActiveAccountsSignature(stateManager);
-      // Only reload when the active account list actually changed (create/delete/enable/disable/expiry);
-      // name/note/quota-only edits are no-ops for the running core configs.
+      // Only reload when the active account list actually changed (create/delete/enable/disable/expiry,
+      // or a quota edit that moves the user across their quotaGB limit); name/note-only edits are no-ops.
       const reloadScheduled = (afterSig !== beforeSig) ? bkNotifyUsersChanged('user updated: ' + updated.id) : false;
       res.setHeader('Cache-Control', 'no-store');
       res.json({
@@ -17447,13 +17470,18 @@ html.rz-menu-open body .hamburger-btn.active {
   app.post(`/${panelPath}/api/users/:id/reset-traffic`, bkSessionOnly, bkSameOrigin, (req, res) => {
     const user = BkUsers.get(req.params.id);
     if (!user) return res.status(404).json({ ok: false, error: 'user not found' });
+    const beforeSig = bkActiveAccountsSignature(stateManager);
     BkUsers.resetTraffic(user.id);
+    const afterSig = bkActiveAccountsSignature(stateManager);
+    // BK_QUOTA_ENFORCE: resetting an over-quota user restores them to active -> reload cores now.
+    const reloadScheduled = (afterSig !== beforeSig) ? bkNotifyUsersChanged('traffic reset: ' + user.id) : false;
     Logger.info(`Traffic counter reset for user ${user.name} (${user.id}).`);
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
       user: BkUsers.list({ origin: bkUsersOrigin(req), panelPath }).find((u) => u.id === user.id),
-      summary: BkUsers.summary()
+      summary: BkUsers.summary(),
+      coresReloadScheduled: reloadScheduled
     });
   });
 
@@ -17504,16 +17532,20 @@ html.rz-menu-open body .hamburger-btn.active {
     }
     const status = BkUsers.statusOf(user);
     if (status !== 'active') {
+      // BK_QUOTA_ENFORCE: disabled / expired / over-quota users cannot fetch configs (403).
+      const reason = status === 'expired' ? 'expired' : (status === 'exceeded' ? 'quota' : 'disabled');
       if (wantsHtml) {
         res.status(403);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         res.setHeader('Referrer-Policy', 'no-referrer');
-        res.send(bkRenderSubStatus({ reason: status === 'expired' ? 'expired' : 'disabled', brand: brandName, channelUrl, userName: user.name || '' }));
+        res.send(bkRenderSubStatus({ reason, brand: brandName, channelUrl, userName: user.name || '' }));
         return;
       }
-      res.status(403).type('text/plain; charset=utf-8').send(status === 'expired' ? 'Subscription expired' : 'Subscription disabled');
+      res.status(403).type('text/plain; charset=utf-8').send(
+        status === 'expired' ? 'Subscription expired' : (status === 'exceeded' ? 'Subscription quota exceeded' : 'Subscription disabled')
+      );
       return;
     }
     // BK_USER_STATS: a client refreshing its subscription triggers a quick stats poll (10s cooldown,
@@ -17892,6 +17924,18 @@ const BkUsers = (() => {
       return ba.length > 0 && ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
     } catch (_) { return false; }
   };
+  // BK_QUOTA_ENFORCE: finite positive quota in bytes, or 0 for unlimited.
+  const quotaBytesOf = (u) => {
+    const q = Number(u && u.quotaGB);
+    return (u && u.quotaGB !== null && u.quotaGB !== undefined && isFinite(q) && q > 0) ? q * GIB : 0;
+  };
+  // Uses trafficSummary (never getTraffic/statusOf), so there is no circular recursion.
+  const isQuotaExceeded = (u) => {
+    if (!u) return false;
+    const qb = quotaBytesOf(u);
+    if (!qb) return false;
+    return trafficSummary(u.id).usedBytes >= qb;
+  };
   const statusOf = (u, now = Date.now()) => {
     if (!u) return 'unknown';
     if (u.enabled === false) return 'disabled';
@@ -17899,6 +17943,7 @@ const BkUsers = (() => {
       const t = Date.parse(u.expiresAt);
       if (isFinite(t) && t <= now) return 'expired';
     }
+    if (isQuotaExceeded(u)) return 'exceeded';
     return 'active';
   };
   const normalizeName = (v) => {
@@ -17996,7 +18041,7 @@ const BkUsers = (() => {
     },
     summary() {
       ensure();
-      const counts = { total: st.users.length, active: 0, disabled: 0, expired: 0 };
+      const counts = { total: st.users.length, active: 0, disabled: 0, expired: 0, exceeded: 0 };
       for (const u of st.users) { const s = statusOf(u); if (counts[s] !== undefined) counts[s]++; }
       return counts;
     },
@@ -18057,6 +18102,8 @@ const BkUsers = (() => {
       return null;
     },
     statusOf,
+    quotaBytesOf,
+    isQuotaExceeded,
     create(input = {}) {
       ensure();
       const name = normalizeName(input.name);
@@ -18136,6 +18183,32 @@ const BkUserStats = (() => {
   let lastPollOk = 0;
   let lastResult = null;
   const lastErrLog = {};
+  // BK_QUOTA_ENFORCE: active-account watcher. The poller compares the active BkUsers account
+  // signature after every traffic update (and on a light periodic tick for expiry) so crossing
+  // quotaGB or expiresAt schedules an automatic VPN core reload.
+  const SIG_CHECK_INTERVAL_MS = 15000;
+  let activeSigGetter = null;
+  let activeSigChanged = null;
+  let lastActiveSig = null;
+  let sigTimer = null;
+
+  function checkActiveSignature() {
+    if (typeof activeSigGetter !== 'function') return false;
+    let sig;
+    try { sig = String(activeSigGetter() || ''); } catch (_) { return false; }
+    if (lastActiveSig !== null && sig === lastActiveSig) return false;
+    const hadBaseline = lastActiveSig !== null;
+    lastActiveSig = sig;
+    if (hadBaseline && typeof activeSigChanged === 'function') {
+      try { activeSigChanged(sig); } catch (_) {}
+      return true;
+    }
+    return false;
+  }
+  function syncActiveSignature() {
+    if (typeof activeSigGetter !== 'function') return;
+    try { lastActiveSig = String(activeSigGetter() || ''); } catch (_) {}
+  }
 
   // --- minimal protobuf for v2ray.core.app.stats.command ---
   function pbVarint(n) {
@@ -18300,6 +18373,9 @@ const BkUserStats = (() => {
     } finally {
       polling = false;
     }
+    // BK_QUOTA_ENFORCE: traffic just changed -> if someone crossed quotaGB (or an expiry passed),
+    // notify the reload controller to rebuild engine configs without this user.
+    try { checkActiveSignature(); } catch (_) {}
     lastResult = { at: new Date().toISOString(), okCount, added };
     return { ok: okCount > 0, okCount, added };
   }
@@ -18316,12 +18392,16 @@ const BkUserStats = (() => {
       endpoints = (Array.isArray(opts.endpoints) ? opts.endpoints : [])
         .filter((e) => e && Number(e.port) > 0)
         .map((e) => ({ name: String(e.name || 'engine'), port: Number(e.port) }));
+      const intervalMs = intervalFromEnv(Number(opts.intervalMs) > 0 ? Number(opts.intervalMs) : DEFAULT_INTERVAL_MS);
+      // BK_QUOTA_ENFORCE: expiry is time-based, so the active-set check runs even without stats endpoints.
+      if (sigTimer) clearInterval(sigTimer);
+      sigTimer = setInterval(() => { try { checkActiveSignature(); } catch (_) {} }, Math.min(intervalMs, SIG_CHECK_INTERVAL_MS));
+      if (sigTimer.unref) sigTimer.unref();
       if (!endpoints.length) {
         Logger.info('Usage stats: no stats-enabled engine endpoints; per-user usage will stay at zero.');
         return false;
       }
       started = true;
-      const intervalMs = intervalFromEnv(Number(opts.intervalMs) > 0 ? Number(opts.intervalMs) : DEFAULT_INTERVAL_MS);
       timer = setInterval(() => { pollOnce().catch(() => {}); }, intervalMs);
       if (timer.unref) timer.unref();
       initialTimer = setTimeout(() => { pollOnce().catch(() => {}); }, 3000);
@@ -18332,8 +18412,19 @@ const BkUserStats = (() => {
     stop() {
       if (timer) clearInterval(timer);
       if (initialTimer) clearTimeout(initialTimer);
-      timer = null; initialTimer = null; started = false; endpoints = [];
+      if (sigTimer) clearInterval(sigTimer);
+      timer = null; initialTimer = null; sigTimer = null; started = false; endpoints = [];
     },
+    /** BK_QUOTA_ENFORCE: wire the active-account signature watcher (baseline captured immediately). */
+    configureUsersWatch(opts = {}) {
+      if (typeof opts.getSignature === 'function') activeSigGetter = opts.getSignature;
+      if (typeof opts.onChange === 'function') activeSigChanged = opts.onChange;
+      lastActiveSig = null;
+      checkActiveSignature(); // establishes the baseline; never fires onChange for it
+      return lastActiveSig;
+    },
+    checkActiveSignature,
+    syncActiveSignature,
     /** Non-blocking quick poll for subscription refreshes (cooldown avoids hammering the engines). */
     poke(cooldownMs = DEFAULT_COOLDOWN_MS) {
       if (!started || polling) return false;
@@ -18898,6 +18989,17 @@ async function startGate(userConfig = {}) {
     Logger.warn('VLESS-XHTTP / Shadowsocks-WS enabled but Xray-core is not available; their links are hidden.');
   }
 
+  // BK_QUOTA_ENFORCE: automatic core reload when a user crosses quotaGB or expires.
+  const usersReload = createUsersReloadController({ stateManager: stateMgr, singboxInstance, xrayInstance });
+  try {
+    BkUserStats.configureUsersWatch({
+      getSignature: () => bkActiveAccountsSignature(stateMgr),
+      onChange: () => { usersReload.schedule('quota-or-expiry'); }
+    });
+  } catch (err) {
+    Logger.warn('Quota/expiry watcher failed to start: ' + err.message);
+  }
+
   // BK_USER_STATS: poll per-user traffic from whichever stats-enabled engines are running.
   try {
     const statEndpoints = [];
@@ -18936,7 +19038,6 @@ async function startGate(userConfig = {}) {
     argo: !!(argoInstance && argoInstance.process && !argoInstance.process.killed)
   });
 
-  const usersReload = createUsersReloadController({ stateManager: stateMgr, singboxInstance, xrayInstance });
   const { server: expressServer, app: expressApp } = createHttpPanel(config, stateMgr, engineStatusGetter, () => resolvedHost, (reason) => usersReload.schedule(reason));
   const tcpRouter = new TcpRouter(config, allocatedPorts, expressServer, expressApp);
   await tcpRouter.start();
@@ -18995,5 +19096,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, bkSubBuildModel, bkRenderSubPortal, bkBuildUserStatusLink, bkBuildUserStatusNode, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
+  __internal: { BkUsers, BkTraffic, BkUserStats, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
 };
