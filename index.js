@@ -2351,6 +2351,50 @@ html.rzs-on body { color: #e8f6ff !important; }
   .rzs-cv-proto { font-size: 8.5px; padding: 0 6px; }
   .rzs-cv-pchip { height: 30px; padding: 0 9px; font-size: 10px; }
 }
+
+/* ---------- Telegram MTProto Fake-TLS proxy (پروکسی تلگرام) sub-tab ---------- */
+.rzs-px-card { padding: 12px 12px 11px; margin-bottom: 10px; }
+.rzs-px-card .rzs-bot-sec { margin-bottom: 10px; }
+.rzs-px-stats .rzs-bot-stat b { white-space: nowrap; }
+.rzs-px-swrow { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .025); cursor: pointer; user-select: none; -webkit-user-select: none; transition: border-color .18s ease, background .18s ease; }
+.rzs-px-swrow:hover { border-color: rgba(160, 225, 255, .18); background: rgba(255, 255, 255, .045); }
+.rzs-px-swrow input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.rzs-px-swrow .rzs-sw { position: relative; width: 38px; height: 22px; flex: 0 0 38px; border-radius: 999px; display: inline-block; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .14); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45); transition: background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.rzs-px-swrow .rzs-sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(180deg, #f2fbff, #a9c8e0); box-shadow: 0 2px 5px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .8); transition: transform .22s cubic-bezier(.2, 1.2, .3, 1); }
+.rzs-px-swrow input:checked + .rzs-sw { background: linear-gradient(135deg, #0d9488, #0369a1); border-color: rgba(94, 234, 212, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 14px -4px rgba(45, 212, 191, .65); }
+.rzs-px-swrow input:checked + .rzs-sw::after { transform: translateX(-16px); background: linear-gradient(180deg, #ffffff, #d9f2ff); }
+.rzs-px-swrow input:focus-visible + .rzs-sw { box-shadow: 0 0 0 3px rgba(56, 189, 248, .3); }
+.rzs-px-swtx { min-width: 0; flex: 1 1 auto; }
+.rzs-px-swtx b { display: block; font-size: 12px; font-weight: 700; color: #f4fbff; line-height: 1.5; }
+.rzs-px-swtx small { display: block; font-size: 9.5px; color: rgba(196, 224, 248, .55); line-height: 1.6; }
+.rzs-px-fld { margin-bottom: 10px; }
+.rzs-px-fld .rzs-field { direction: ltr; text-align: left; font-family: var(--rzs-mono); font-size: 11.5px; }
+.rzs-px-fld #rzs-px-label { direction: rtl; text-align: right; font-family: inherit; font-size: 12px; }
+.rzs-px-colhint { display: none; margin-top: 6px; font-size: 10px; line-height: 1.7; color: #ffd28a; }
+.rzs-px-colhint.show { display: block; }
+.rzs-px-chips { margin-top: 7px; }
+.rzs-px-chip { direction: ltr; font-family: var(--rzs-mono); font-size: 9.5px !important; height: 26px; padding: 0 9px; }
+.rzs-px-actions { margin: 10px 0 0; }
+.rzs-px-link code { font-size: 9.5px; }
+.rzs-px-linkacts { margin-top: 9px; }
+.rzs-px-linkacts .rzs-btn { text-decoration: none; }
+.rzs-px-qrwrap { display: flex; align-items: center; gap: 12px; margin-top: 11px; padding: 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .025); }
+.rzs-px-qrplate { flex: 0 0 auto; width: 118px; padding: 6px; border-radius: 12px; background: #eef9ff; box-shadow: 0 10px 25px -14px rgba(0, 0, 0, .7); }
+.rzs-px-qrplate canvas { display: block; width: 100%; height: auto; }
+.rzs-px-qrmeta { min-width: 0; flex: 1 1 auto; }
+.rzs-px-qrmeta b { display: block; font-size: 12px; font-weight: 700; color: #f4fbff; line-height: 1.5; overflow-wrap: anywhere; }
+.rzs-px-qrmeta span { display: block; font-family: var(--rzs-mono); font-size: 10px; color: rgba(190, 235, 255, .8); direction: ltr; text-align: right; line-height: 1.7; overflow-wrap: anywhere; }
+.rzs-px-qrmeta small { display: block; font-size: 9.5px; color: rgba(196, 224, 248, .55); line-height: 1.7; margin-top: 3px; }
+.rzs-px-srv { margin-top: 9px; }
+.rzs-px-srv b { color: rgba(214, 240, 255, .85); font-family: var(--rzs-mono); font-size: 10px; font-weight: 600; }
+.rzs-px-collision { margin-top: 2px; }
+@media (max-width: 640px) {
+  .rzs-px-actions .rzs-btn { flex: 1 1 calc(50% - 4px); }
+  .rzs-px-actions .rzs-cv-dirty { flex: 1 1 100%; height: 30px; }
+  .rzs-px-qrwrap { padding: 9px; gap: 10px; }
+  .rzs-px-qrplate { width: 104px; }
+  .rzs-px-linkacts .rzs-btn { flex: 1 1 calc(50% - 4px); }
+}
 `;
 const RZ_SPACE_JS = `(function () {
   'use strict';
@@ -5887,6 +5931,13 @@ const RZ_SPACE_JS = `(function () {
       if (N.cvDraft === undefined) N.cvDraft = null;
       if (N.cvSaving === undefined) N.cvSaving = false;
       if (N.cvErr === undefined) N.cvErr = '';
+      if (N.px === undefined) N.px = null;
+      if (N.pxLoaded === undefined) N.pxLoaded = false;
+      if (N.pxErr === undefined) N.pxErr = '';
+      if (N.pxDraft === undefined) N.pxDraft = null;
+      if (N.pxSaving === undefined) N.pxSaving = false;
+      if (N.pxBusy === undefined) N.pxBusy = '';
+      if (N.pxConfirmRegen === undefined) N.pxConfirmRegen = false;
       return N;
     }
     function randSecretHex(bytes) {
@@ -5958,6 +6009,12 @@ const RZ_SPACE_JS = `(function () {
           if (S.drawer === 'nodes' && N.tab === 'configs') renderNodesDrawer();
         });
       }
+      if (N0.tab === 'proxy') {
+        return fetchProxy(true).then(function () {
+          var N = nodesState();
+          if (S.drawer === 'nodes' && N.tab === 'proxy') renderNodesDrawer();
+        });
+      }
       return Promise.all([fetchNodes(true), fetchNodeServer(true)]).then(function () {
         var N = nodesState();
         if (S.drawer === 'nodes' && !N.formOpen) renderNodesDrawer();
@@ -5965,13 +6022,13 @@ const RZ_SPACE_JS = `(function () {
     }
     function openNodes(tab) {
       var N = nodesState();
-      if (tab === 'remote' || tab === 'server' || tab === 'configs') N.tab = tab;
+      if (tab === 'remote' || tab === 'server' || tab === 'configs' || tab === 'proxy') N.tab = tab;
       var tabs = document.querySelectorAll('.rzs-tab');
       for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-nodes') === '1');
       openDrawer('nodes');
     }
     function nodesSubnavHtml(N) {
-      var tabs = [['remote', 'نودهای متصل', 'server'], ['server', 'سرویس‌دهندهٔ نود', 'globe'], ['configs', 'کانفیگ‌ها', 'toggles']];
+      var tabs = [['remote', 'نودهای متصل', 'server'], ['server', 'سرویس‌دهندهٔ نود', 'globe'], ['configs', 'کانفیگ‌ها', 'toggles'], ['proxy', 'پروکسی تلگرام', 'shield']];
       var h = '<div class="rzs-bot-subnav" role="tablist" aria-label="بخش‌های نود">';
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
@@ -6119,19 +6176,21 @@ const RZ_SPACE_JS = `(function () {
     function renderNodesDrawer() {
       var body = $('rzs-dw-body'); if (!body) return;
       var N = nodesState();
-      setDwHead('MULTI-NODE · SYNC', 'نودها', N.tab === 'server' ? 'NODE SERVER' : (N.tab === 'configs' ? 'GLOBAL CONFIG VISIBILITY' : 'CONNECTED REMOTE NODES'), N.tab === 'configs' ? 'toggles' : 'server');
+      setDwHead('MULTI-NODE · SYNC', 'نودها', N.tab === 'server' ? 'NODE SERVER' : (N.tab === 'configs' ? 'GLOBAL CONFIG VISIBILITY' : (N.tab === 'proxy' ? 'TELEGRAM · MTPROTO FAKE-TLS' : 'CONNECTED REMOTE NODES')), N.tab === 'configs' ? 'toggles' : (N.tab === 'proxy' ? 'shield' : 'server'));
       paintNodesDot();
       var sc = body.scrollTop || 0;
       var h = '<div class="rzs-bot rzs-nodes" id="rzs-nodes-root">' + nodesSubnavHtml(N);
       if (N.tab === 'remote' && !N.loaded) h += '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت نودها…</span></div>';
       else if (N.tab === 'remote') h += nodesRemoteHtml(N);
       else if (N.tab === 'configs') h += nodesConfigsHtml(N);
+      else if (N.tab === 'proxy') h += nodesProxyHtml(N);
       else if (!N.serverLoaded && !N.server) h += '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت سرویس‌دهندهٔ نود…</span></div>';
       else h += nodesServerHtml(N);
       h += '</div>';
       body.innerHTML = h;
       body.scrollTop = sc;
       bindNodesDrawer();
+      if (N.tab === 'proxy') drawProxyQr();
       try {
         var actTab = body.querySelector('.rzs-bot-subnav button.active');
         if (actTab && actTab.scrollIntoView) actTab.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -6323,10 +6382,183 @@ const RZ_SPACE_JS = `(function () {
       }
       return h;
     }
+    /* ----- Telegram MTProto Fake-TLS proxy (پروکسی تلگرام) sub-tab ----- */
+    function pxNorm(v) { return String(v || '').trim().toLowerCase().replace(/\\.+$/, ''); }
+    function pxApplyPayload(N, d) {
+      N.px = d; N.pxLoaded = true; N.pxErr = '';
+      N.pxDraft = {
+        enabled: !!(d.config && d.config.enabled),
+        fakeDomain: (d.config && d.config.fakeDomain) || '',
+        label: (d.config && d.config.label) || ''
+      };
+    }
+    function fetchProxy(silent) {
+      var N = nodesState();
+      return api(PREFIX + '/api/proxy/status').then(function (d) {
+        pxApplyPayload(N, d);
+        return d;
+      }).catch(function (e) {
+        N.pxErr = e.message || 'خطا در خواندن وضعیت پروکسی';
+        if (!silent) toast(N.pxErr, 'Error');
+      });
+    }
+    function pxIsDirty(N) {
+      if (!N.px || !N.px.config || !N.pxDraft) return false;
+      var c = N.px.config, d = N.pxDraft;
+      return (!!c.enabled !== !!d.enabled) || String(c.fakeDomain || '') !== pxNorm(d.fakeDomain) || String(c.label || '') !== String(d.label || '').trim();
+    }
+    function pxCollectDraft(N) {
+      if (!N.pxDraft) N.pxDraft = {};
+      var de = $('rzs-px-domain'); if (de) N.pxDraft.fakeDomain = String(de.value || '');
+      var le = $('rzs-px-label'); if (le) N.pxDraft.label = String(le.value || '');
+      return N.pxDraft;
+    }
+    function pxDraftConflict(N) {
+      if (!N.px || !N.px.conflicts) return '';
+      var d = pxNorm(N.pxDraft && N.pxDraft.fakeDomain);
+      if (!d) return '';
+      var c = N.px.conflicts;
+      if (pxNorm(c.reality) && pxNorm(c.reality) === d) return 'این دامنه همین حالا SNI پروتکل REALITY است؛ دامنهٔ دیگری انتخاب کن.';
+      if (pxNorm(c.shadowTls) && pxNorm(c.shadowTls) === d) return 'این دامنه همین حالا SNI پروتکل ShadowTLS است؛ دامنهٔ دیگری انتخاب کن.';
+      return '';
+    }
+    function pxUpdateDraftUi(N) {
+      var hint = $('rzs-px-colhint');
+      if (hint) { var msg = pxDraftConflict(N); hint.textContent = msg; hint.className = 'rzs-px-colhint' + (msg ? ' show' : ''); }
+      var rootEl = $('rzs-nodes-root');
+      if (!rootEl) return;
+      var dirty = pxIsDirty(N);
+      var save = rootEl.querySelector('[data-pxact="save"]');
+      if (save) { if (dirty && !N.pxSaving) save.removeAttribute('disabled'); else save.setAttribute('disabled', ''); }
+      var dp = rootEl.querySelector('.rzs-px-actions .rzs-cv-dirty');
+      if (dp) { dp.className = 'rzs-cv-dirty' + (dirty ? ' dirty' : ''); dp.innerHTML = '<i></i>' + (dirty ? 'تغییرات ذخیره‌نشده' : 'همه‌چیز ذخیره شده'); }
+      var chips = rootEl.querySelectorAll('[data-pxact="domain"]');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-domain') === pxNorm(N.pxDraft && N.pxDraft.fakeDomain));
+    }
+    function proxySave() {
+      var N = nodesState();
+      if (!N.px || N.pxSaving) return;
+      pxCollectDraft(N);
+      var dr = N.pxDraft || {};
+      var conflict = pxDraftConflict(N);
+      if (conflict) { toast(conflict, 'پروکسی تلگرام'); return; }
+      var domain = pxNorm(dr.fakeDomain);
+      if (!domain) { toast('دامنهٔ Fake-TLS را وارد کن', 'پروکسی تلگرام'); return; }
+      N.pxSaving = true; N.pxErr = '';
+      renderNodesDrawer();
+      api(PREFIX + '/api/proxy/config', { method: 'POST', headers: { 'X-BK-Req': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: !!dr.enabled, fakeDomain: domain, label: String(dr.label || '').trim() }) }).then(function (d) {
+        N.pxSaving = false; N.pxConfirmRegen = false;
+        pxApplyPayload(N, d);
+        if (S.drawer === 'nodes' && N.tab === 'proxy') renderNodesDrawer();
+        toast(d.config && d.config.enabled ? 'پروکسی تلگرام روشن شد' : 'تنظیمات پروکسی ذخیره شد', 'پروکسی تلگرام');
+      }).catch(function (e) {
+        N.pxSaving = false;
+        if (S.drawer === 'nodes' && N.tab === 'proxy') renderNodesDrawer();
+        toast(e.message || 'خطا در ذخیرهٔ تنظیمات پروکسی', 'Error');
+      });
+    }
+    function proxyRegen() {
+      var N = nodesState();
+      if (!N.px || N.pxBusy) return;
+      N.pxBusy = 'regen'; N.pxConfirmRegen = false;
+      renderNodesDrawer();
+      api(PREFIX + '/api/proxy/regenerate', { method: 'POST', headers: { 'X-BK-Req': '1' } }).then(function (d) {
+        N.pxBusy = ''; N.pxSaving = false;
+        pxApplyPayload(N, d);
+        if (S.drawer === 'nodes' && N.tab === 'proxy') renderNodesDrawer();
+        toast('سکرت جدید ساخته شد؛ لینک قبلی دیگر کار نمی‌کند', 'پروکسی تلگرام');
+      }).catch(function (e) {
+        N.pxBusy = '';
+        if (S.drawer === 'nodes' && N.tab === 'proxy') renderNodesDrawer();
+        toast(e.message || 'خطا در ساخت سکرت جدید', 'Error');
+      });
+    }
+    function drawProxyQr() {
+      var N = nodesState();
+      var cv = $('rzs-px-qr');
+      if (!cv || !N.px || !N.px.tgLink) return;
+      if (typeof makeQrTo !== 'function') return;
+      try { makeQrTo(cv, N.px.tgLink); } catch (e) {}
+    }
+    function pxSwitchRow(act, checked, id, label, desc) {
+      return '<label class="rzs-px-swrow">' +
+        '<input type="checkbox" data-pxact="' + act + '" id="' + id + '"' + (checked ? ' checked' : '') + '>' +
+        '<span class="rzs-sw" aria-hidden="true"></span>' +
+        '<span class="rzs-px-swtx"><b>' + label + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</span>' +
+      '</label>';
+    }
+    function nodesProxyHtml(N) {
+      if (!N.px) {
+        if (N.pxErr) return '<div class="rzs-bot-empty">' + IC.info + '<span>خواندن وضعیت پروکسی ناموفق بود</span><small>' + esc(N.pxErr) + '</small><button type="button" class="rzs-btn sm" data-pxact="retry">' + IC.refresh + 'تلاش دوباره</button></div>';
+        return '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت پروکسی…</span></div>';
+      }
+      var d = N.px, st = d.stats || {}, c = d.config || {}, dr = N.pxDraft || {};
+      var enabled = !!dr.enabled;
+      var running = !!st.running;
+      var busy = N.pxSaving || N.pxBusy === 'regen';
+      var dirty = pxIsDirty(N);
+      var h = '';
+      h += '<div class="rzs-bot-banner rzs-px-banner">' +
+        '<div class="rzs-bot-banner-head">' +
+          '<span class="rzs-bot-state ' + (enabled && running ? 'online' : (enabled ? 'starting' : 'error')) + '"><i></i>' + (enabled && running ? 'فعال' : (enabled ? 'در حال راه‌اندازی…' : 'غیرفعال')) + '</span>' +
+          '<span class="rzs-bot-chip">' + IC.shield + 'Fake-TLS · ee secret</span>' +
+        '</div>' +
+        '<div class="rzs-bot-hero">' +
+          '<span class="rzs-bot-hero-ic" aria-hidden="true">' + IC.shield + '</span>' +
+          '<div class="rzs-bot-hero-tx"><b class="rzs-bot-handle">پروکسی تلگرام (MTProto)</b><span>پروکسی Fake-TLS روی همان پورت عمومی پنل — بدون پورت جدید</span></div>' +
+        '</div>' +
+        '<div class="rzs-bot-muted">تلگرام با SNI دامنهٔ زیر به پنل وصل می‌شود و ترافیک پروکسی از همان پورت عمومی مسیر می‌گیرد؛ بازدیدکنندهٔ عادی و پروب‌های فعال به سایت اصلی همان دامنه وصل می‌شوند.</div>' +
+      '</div>';
+      h += '<div class="rzs-bot-stats rzs-px-stats">' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic green" aria-hidden="true">' + IC.activity + '</span><span class="rzs-bot-stat-lb">اتصال فعال</span></div><b>' + fmtNum(st.activeConnections || 0) + '</b></div>' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic" aria-hidden="true">' + IC.users + '</span><span class="rzs-bot-stat-lb">کل اتصال</span></div><b>' + fmtNum(st.totalConnections || 0) + '</b></div>' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic violet" aria-hidden="true">' + IC.download + '</span><span class="rzs-bot-stat-lb">آپلود / دانلود</span></div><b dir="ltr" style="text-align:right;font-size:14px">' + fmtBytes(st.bytesUp || 0) + ' / ' + fmtBytes(st.bytesDown || 0) + '</b></div>' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic amber" aria-hidden="true">' + IC.shield + '</span><span class="rzs-bot-stat-lb">پروب ردشده</span></div><b>' + fmtNum(st.rejectedProbes || 0) + '</b></div>' +
+      '</div>';
+      h += '<div class="rzs-bot-card rzs-px-card">' +
+        '<div class="rzs-bot-sec"><span class="rzs-bot-sic" aria-hidden="true">' + IC.sliders + '</span><span>تنظیمات پروکسی</span><em>FAKE-TLS</em></div>' +
+        pxSwitchRow('enabled', enabled, 'rzs-px-enabled', 'روشن / خاموش پروکسی', enabled ? 'پروکسی روی پورت عمومی فعال می‌شود' : 'پروکسی خاموش است و مسیریابی SNI انجام نمی‌شود') +
+        '<div class="rzs-fld rzs-px-fld"><label class="rzs-label" for="rzs-px-domain">' + IC.globe + 'دامنهٔ Fake-TLS (SNI)</label>' +
+          '<input class="rzs-field" id="rzs-px-domain" type="text" dir="ltr" spellcheck="false" autocomplete="off" maxlength="253" value="' + esc(dr.fakeDomain || '') + '" placeholder="cloudflare.com">' +
+          '<div class="rzs-px-colhint" id="rzs-px-colhint"></div>' +
+          '<div class="rzs-chips rzs-px-chips" role="group" aria-label="دامنه‌های پیشنهادی">' +
+            (d.suggestions || []).map(function (s) {
+              return '<button type="button" class="rzs-chip rzs-px-chip' + (pxNorm(dr.fakeDomain) === s ? ' active' : '') + '" data-pxact="domain" data-domain="' + esc(s) + '">' + esc(s) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="rzs-fld rzs-px-fld"><label class="rzs-label" for="rzs-px-label">' + IC.edit + 'نام نمایشی (اختیاری)</label>' +
+          '<input class="rzs-field" id="rzs-px-label" type="text" dir="rtl" autocomplete="off" maxlength="48" value="' + esc(dr.label || '') + '" placeholder="' + esc(c.label || '') + '">' +
+        '</div>' +
+        (d.collisionWarning ? '<div class="rzs-bot-err rzs-px-collision">' + esc(d.collisionWarning) + '</div>' : '') +
+        '<div class="rzs-cv-actions rzs-px-actions">' +
+          '<button type="button" class="rzs-btn primary sm" data-pxact="save"' + ((!dirty || busy) ? ' disabled' : '') + '>' + (N.pxSaving ? '<span class="rzs-spin"></span>' : IC.check) + (N.pxSaving ? 'در حال ذخیره…' : 'ذخیره') + '</button>' +
+          (N.pxConfirmRegen
+            ? '<button type="button" class="rzs-btn danger sm" data-pxact="regenYes"' + (busy ? ' disabled' : '') + '>' + IC.refresh + 'بله، سکرت جدید بساز</button><button type="button" class="rzs-btn ghost sm" data-pxact="regenNo">انصراف</button>'
+            : '<button type="button" class="rzs-btn sm" data-pxact="regen"' + (busy ? ' disabled' : '') + '>' + IC.refresh + 'ساخت سکرت جدید</button>') +
+          '<span class="rzs-cv-dirty' + (dirty ? ' dirty' : '') + '"><i></i>' + (dirty ? 'تغییرات ذخیره‌نشده' : 'همه‌چیز ذخیره شده') + '</span>' +
+        '</div>' +
+      '</div>';
+      h += '<div class="rzs-bot-card rzs-px-card">' +
+        '<div class="rzs-bot-sec"><span class="rzs-bot-sic" aria-hidden="true">' + IC.link + '</span><span>لینک اتصال تلگرام</span><em>tg://proxy</em></div>' +
+        '<div class="rzs-link-box rzs-px-link"><code dir="ltr">' + esc(d.tgLink || '') + '</code><button type="button" class="rzs-btn icon" data-pxact="copyTg" title="کپی لینک tg" aria-label="کپی لینک tg">' + IC.copy + '</button></div>' +
+        '<div class="rzs-link-box rzs-px-link"><code dir="ltr">' + esc(d.httpsLink || '') + '</code><button type="button" class="rzs-btn icon" data-pxact="copyHttps" title="کپی لینک https" aria-label="کپی لینک https">' + IC.copy + '</button></div>' +
+        '<div class="rzs-bot-actions rzs-px-linkacts">' +
+          '<a class="rzs-btn primary sm" href="' + esc(d.tgLink || '#') + '" rel="noopener">' + IC.tg + 'باز کردن در تلگرام</a>' +
+          '<button type="button" class="rzs-btn sm" data-pxact="qr">' + IC.qr + 'نمایش QR</button>' +
+        '</div>' +
+        '<div class="rzs-px-qrwrap">' +
+          '<div class="rzs-px-qrplate"><canvas id="rzs-px-qr" width="440" height="440" aria-label="QR پروکسی تلگرام"></canvas></div>' +
+          '<div class="rzs-px-qrmeta"><b>' + esc(c.label || '') + '</b><span dir="ltr">' + esc((d.server || '') + ':' + (d.port || '')) + '</span><small>QR را با دوربین تلگرام اسکن کن یا لینک tg را باز کن</small></div>' +
+        '</div>' +
+        '<div class="rzs-bot-muted rzs-px-srv">سرور: <b dir="ltr">' + esc(d.server || '—') + '</b> · پورت عمومی: <b dir="ltr">' + esc(String(d.port || '—')) + '</b>' + (st.listenPort ? ' · شنوندهٔ داخلی: <b dir="ltr">127.0.0.1:' + esc(String(st.listenPort)) + '</b>' : '') + '</div>' +
+      '</div>';
+      return h;
+    }
     function bindNodesDrawer() {
       var root = $('rzs-nodes-root'); if (!root) return;
       root.onclick = function (ev) {
-        var el = ev.target && ev.target.closest ? ev.target.closest('[data-ntab],[data-nact],[data-cact]') : null;
+        var el = ev.target && ev.target.closest ? ev.target.closest('[data-ntab],[data-nact],[data-cact],[data-pxact]') : null;
         if (!el) return;
         var N = nodesState();
         if (el.hasAttribute('data-ntab')) {
@@ -6335,6 +6567,7 @@ const RZ_SPACE_JS = `(function () {
           renderNodesDrawer();
           if (N.tab === 'server') fetchNodeServer(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'server') renderNodesDrawer(); });
           else if (N.tab === 'configs') fetchConfigsVisibility(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'configs') renderNodesDrawer(); });
+          else if (N.tab === 'proxy') fetchProxy(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'proxy') renderNodesDrawer(); });
           else fetchNodes(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'remote' && !N.formOpen) renderNodesDrawer(); });
           return;
         }
@@ -6367,14 +6600,44 @@ const RZ_SPACE_JS = `(function () {
         if (cact === 'proto') { configsToggleProtocol(N, el.getAttribute('data-proto') || ''); return; }
         if (cact === 'save') { configsVisibilitySave(); return; }
         if (cact === 'retry') { fetchConfigsVisibility(false).then(function () { if (S.drawer === 'nodes') renderNodesDrawer(); }); return; }
+        var pxact = el.getAttribute('data-pxact') || '';
+        if (pxact) {
+          if (pxact === 'retry') { N.px = null; N.pxErr = ''; fetchProxy(false).then(function () { if (S.drawer === 'nodes') renderNodesDrawer(); }); return; }
+          if (pxact === 'domain') { pxCollectDraft(N); if (!N.pxDraft) N.pxDraft = {}; N.pxDraft.fakeDomain = el.getAttribute('data-domain') || ''; renderNodesDrawer(); return; }
+          if (pxact === 'save') { proxySave(); return; }
+          if (pxact === 'regen') { N.pxConfirmRegen = true; renderNodesDrawer(); return; }
+          if (pxact === 'regenNo') { N.pxConfirmRegen = false; renderNodesDrawer(); return; }
+          if (pxact === 'regenYes') { proxyRegen(); return; }
+          if (pxact === 'copyTg') { copyText((N.px && N.px.tgLink) || '', 'tg://proxy'); return; }
+          if (pxact === 'copyHttps') { copyText((N.px && N.px.httpsLink) || '', 't.me/proxy'); return; }
+          if (pxact === 'qr') { openQr('پروکسی تلگرام', (N.px && N.px.tgLink) || ''); return; }
+          return;
+        }
       };
       root.onchange = function (ev) {
         var el = ev.target;
-        if (!el || !el.getAttribute || el.getAttribute('data-cact') !== 'toggle') return;
+        if (!el || !el.getAttribute) return;
+        if (el.getAttribute('data-pxact') === 'enabled') {
+          var NP = nodesState();
+          pxCollectDraft(NP);
+          if (!NP.pxDraft) NP.pxDraft = {};
+          NP.pxDraft.enabled = !!el.checked;
+          renderNodesDrawer();
+          return;
+        }
+        if (el.getAttribute('data-cact') !== 'toggle') return;
         var N = nodesState();
         if (!N.cvDraft) N.cvDraft = {};
         N.cvDraft[el.getAttribute('data-ckey') || ''] = !!el.checked;
         renderNodesDrawer();
+      };
+      root.oninput = function (ev) {
+        var el = ev.target;
+        if (!el || !el.id) return;
+        if (el.id !== 'rzs-px-domain' && el.id !== 'rzs-px-label') return;
+        var N = nodesState();
+        pxCollectDraft(N);
+        pxUpdateDraftUi(N);
       };
     }
     function nodesSaveForm() {
@@ -19608,6 +19871,74 @@ html.rz-menu-open body .hamburger-btn.active {
     } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
   });
 
+  // ===== BK_MTPROTO_APPLIED: Telegram MTProto Fake-TLS proxy admin API (web panel only) =====
+  try { BkMtproto.init(stateManager.paths.dataDir, config); } catch (_) {}
+  const bkProxyRawHost = (req) => {
+    if (config.forceHost) return String(config.forceHost);
+    const hdr = req.headers['x-forwarded-host'] || req.headers.host || '';
+    return String(hdr).split(',')[0].trim();
+  };
+  const bkProxyEndpoint = (req) => bkProxyPublicEndpoint({
+    rawHost: bkProxyRawHost(req),
+    proto: (req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') ? 'https' : 'http',
+    publicPort: config.publicPort,
+    vpnPort: process.env.VPN_PORT || process.env.LINK_PORT,
+    envPort: process.env.PORT,
+    vpnHost: process.env.VPN_HOST,
+    forceHost: config.forceHost,
+    domain: config.domain,
+    resolvedHost: bkResolvedHostNow(),
+    knownHosts: bkKnownPublicHosts()
+  });
+  const bkProxyPayload = (req) => {
+    const pc = BkMtproto.getConfig() || {};
+    const ep = bkProxyEndpoint(req);
+    const links = BkMtproto.linksFor(pc, ep.host, ep.port);
+    const col = BkMtproto.collisionFor(pc.fakeDomain, config);
+    return {
+      ok: true,
+      config: { enabled: !!pc.enabled, secretHex: pc.secretHex, fakeDomain: pc.fakeDomain, label: pc.label, port: pc.port },
+      fullSecret: links.fullSecret,
+      tgLink: links.tgLink,
+      httpsLink: links.httpsLink,
+      server: ep.host,
+      port: ep.port,
+      collisionWarning: col ? BkMtproto.collisionMessage(col) : null,
+      conflicts: {
+        reality: (config.reality && config.reality.target) || '',
+        shadowTls: (config.shadowTls && config.shadowTls.sni) || ''
+      },
+      suggestions: BkMtproto.safeDomains(config),
+      stats: BkMtproto.status()
+    };
+  };
+  app.get(`/${panelPath}/api/proxy/status`, bkSessionOnly, (req, res) => {
+    try { bkNodesNoStore(res); res.json(bkProxyPayload(req)); }
+    catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/proxy/config`, bkSessionOnly, bkSameOrigin, bkNodesJson, async (req, res) => {
+    try {
+      bkNodesNoStore(res);
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const patch = {};
+      if (Object.prototype.hasOwnProperty.call(body, 'enabled')) patch.enabled = body.enabled;
+      if (Object.prototype.hasOwnProperty.call(body, 'fakeDomain')) patch.fakeDomain = body.fakeDomain;
+      if (Object.prototype.hasOwnProperty.call(body, 'label')) patch.label = body.label;
+      await BkMtproto.applyPatch(patch, config);
+      const now = BkMtproto.getConfig() || {};
+      Logger.info('MTProto proxy: ' + (patch.enabled === true ? 'enabled' : (patch.enabled === false ? 'disabled' : 'settings updated')) + ' — SNI ' + now.fakeDomain + (now.label ? ' · ' + now.label : ''));
+      res.json(bkProxyPayload(req));
+    } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/proxy/regenerate`, bkSessionOnly, bkSameOrigin, async (req, res) => {
+    try {
+      bkNodesNoStore(res);
+      await BkMtproto.regenerate();
+      Logger.info('MTProto proxy: secret regenerated');
+      res.json(bkProxyPayload(req));
+    } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+
   // ===== BK_USERS_APPLIED: admin multi-user API (session only) + public per-user subscriptions (token is the credential) =====
   const bkUsersOrigin = (req) => {
     if (config.publicBaseUrl) return String(config.publicBaseUrl).replace(/\/+$/, '');
@@ -20063,6 +20394,649 @@ html.rz-menu-open body .hamburger-btn.active {
   server.timeout = 0;
   return { app, server };
 }
+
+// ===== BK_MTPROTO_APPLIED: public endpoint (host:port) for the Telegram MTProto proxy links =====
+// Reuses bkComputePublicOrigin so a bare-IP Host header never loses its non-standard public port (:28428 / :32928).
+function bkProxyPublicEndpoint(o) {
+  o = o || {};
+  const asPort = (v) => { const n = Number(v); return isFinite(n) && n > 0 && n <= 65535 ? Math.round(n) : 0; };
+  const rawHost = String(o.rawHost || '').trim();
+  const parsedRaw = bkParseHostHeader(rawHost);
+  let host = ''; let hostPort = 0; let accepted = false;
+  let origin = '';
+  try {
+    origin = bkComputePublicOrigin(rawHost, {
+      proto: o.proto, publicPort: o.publicPort, vpnPort: o.vpnPort, envPort: o.envPort,
+      resolvedHost: o.resolvedHost, knownHosts: o.knownHosts
+    });
+  } catch (_) { origin = ''; }
+  if (origin) {
+    const op = bkParseHostHeader(String(origin).replace(/^[a-z][a-z0-9+.-]*:\/\//i, ''));
+    if (op) { host = op.host; accepted = true; if (op.port) hostPort = op.port; }
+  }
+  if (!host && parsedRaw && !bkIsLocalHostName(parsedRaw.host)) {
+    host = parsedRaw.host; accepted = true; if (parsedRaw.port) hostPort = parsedRaw.port;
+  }
+  if (!host) {
+    for (const c of [o.vpnHost, o.forceHost, o.domain, o.resolvedHost]) {
+      const h = normalizeHost(c || '');
+      if (h && !bkIsLocalHostName(h)) { host = h; break; }
+    }
+  }
+  if (!host) {
+    const dv = normalizeHost(process.env.VPN_HOST || DEFAULT_VPN_HOST || '');
+    if (dv && !bkIsLocalHostName(dv)) host = dv;
+  }
+  if (!host) host = normalizeHost(o.resolvedHost || '') || normalizeHost(o.vpnHost || '') || '127.0.0.1';
+  // Precedence: explicit port in the accepted Host header -> VPN_PORT env -> panel public port -> origin port.
+  const explicit = (accepted && parsedRaw && parsedRaw.port) ? parsedRaw.port : 0;
+  let port = 0;
+  for (const c of [explicit, asPort(o.vpnPort), asPort(o.publicPort), hostPort, asPort(o.envPort)]) { if (c) { port = c; break; } }
+  if (!port) port = 443;
+  return { host, port };
+}
+
+// --- Module: lib/mtproto-proxy.js ---
+// ===== BK_MTPROTO_APPLIED: Telegram MTProto Fake-TLS (ee secret) proxy sharing the single public TCP port =====
+// A pure-Node MTProto proxy (no extra npm deps, no extra public port): clients connect to the panel's public
+// TLS port with the Fake-TLS domain as SNI, this engine verifies the HMAC-signed ClientHello, answers with a
+// forged TLS 1.3 ServerHello, unwraps the TLS ApplicationData records into the obfuscated2 stream, and relays
+// it to the Telegram datacenter. Any client that fails the HMAC (an active prober / scanner) is transparently
+// piped to the real domain on :443 so probing reveals a genuine TLS server, never the proxy.
+const BkMtproto = (() => {
+  const FILE_NAME = 'mtproto-config.json';
+  const SECRET_BYTES = 16;
+  const DEFAULT_FAKE_DOMAIN = 'cloudflare.com';
+  const DEFAULT_LABEL = 'RS VPN Proxy';
+  // Well-known TLS 1.3 hosts offered as quick picks (the ones colliding with reality.target / shadowTls.sni are filtered out).
+  const SAFE_DOMAINS = ['cloudflare.com', 'www.microsoft.com', 'itunes.apple.com', 'www.apple.com', 'www.google.com', 'www.cloudflare.com', 'dl.google.com', 'www.bing.com', 'www.yahoo.com'];
+  // Official Telegram IPv4 datacenters (DC1..DC5) on the standard MTProto port.
+  const DC_V4 = ['149.154.175.53', '149.154.167.51', '149.154.175.100', '149.154.167.91', '91.108.56.130'];
+  const DC_PORT = 443;
+  const TAG_ABRIDGED = Buffer.from([0xef, 0xef, 0xef, 0xef]);
+  const TAG_INTERMEDIATE = Buffer.from([0xee, 0xee, 0xee, 0xee]);
+  const TAG_PADDED = Buffer.from([0xdd, 0xdd, 0xdd, 0xdd]);
+  const INIT_LEN = 64;
+  const TLS_DIGEST_POS = 11;   // 5 (record) + 4 (handshake) + 2 (legacy version) -> ClientHello/ServerHello random
+  const TLS_DIGEST_LEN = 32;
+  const TIME_SKEW_SEC = 300;   // accepted clock skew of the Fake-TLS timestamp (plus small "time since boot" values)
+  const REPLAY_MAX = 65536;
+  const MAX_RECORD = 16384 + 24;
+  const MAX_HELLO = 16384 + 256;
+  const IDLE_MS = 10 * 60 * 1000;
+  const HELLO_TIMEOUT_MS = 20 * 1000;
+  const DOMAIN_RE = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/;
+
+  let dataDir = '';
+  let file = '';
+  let cfg = null;
+  let server = null;
+  let running = false;
+  let listenPort = 0;
+  let startedAt = 0;
+  let lastError = null;
+  let fakeCertLen = 0;
+  let hooks = { fallback: null, dc: null }; // test-only overrides: { host, port }
+  let usedHandshakes = new Map();
+  const sockets = new Set();
+  const stats = { activeConnections: 0, totalConnections: 0, rejectedProbes: 0, bytesUp: 0, bytesDown: 0 };
+
+  /* ------------------------------ config store ------------------------------ */
+  function genSecretHex() { return crypto.randomBytes(SECRET_BYTES).toString('hex'); }
+  function normDomain(v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\.+$/, ''); }
+  function isValidDomain(v) { return DOMAIN_RE.test(String(v || '')); }
+  function normLabel(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function normPort(v) { const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= 65535 ? n : 0; }
+
+  function collisionFor(domain, panelConfig) {
+    const d = normDomain(domain);
+    if (!d) return null;
+    const pc = panelConfig || {};
+    const rt = normDomain(pc.reality && pc.reality.target);
+    const st = normDomain(pc.shadowTls && pc.shadowTls.sni);
+    if (rt && rt === d) return { field: 'reality', value: d };
+    if (st && st === d) return { field: 'shadowTls', value: d };
+    return null;
+  }
+  function collisionMessage(col) {
+    if (!col) return null;
+    if (col.field === 'reality') return 'دامنهٔ Fake-TLS (' + col.value + ') با SNI پروتکل REALITY یکسان است؛ ترافیک REALITY اولویت دارد و پروکسی کار نمی‌کند. یک دامنهٔ دیگر انتخاب کن.';
+    return 'دامنهٔ Fake-TLS (' + col.value + ') با SNI پروتکل ShadowTLS یکسان است؛ یک دامنهٔ دیگر انتخاب کن.';
+  }
+  function safeDomains(panelConfig) {
+    const out = [];
+    for (const d of SAFE_DOMAINS) if (!out.includes(d) && !collisionFor(d, panelConfig)) out.push(d);
+    if (!out.length) out.push(DEFAULT_FAKE_DOMAIN);
+    return out;
+  }
+  function buildConfig(raw, panelConfig) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    let secretHex = String(raw.secretHex || '').trim().toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(secretHex)) secretHex = genSecretHex();
+    let fd = normDomain(raw.fakeDomain);
+    if (!fd || !isValidDomain(fd)) fd = safeDomains(panelConfig)[0];
+    const label = normLabel(raw.label);
+    return {
+      enabled: raw.enabled === true,
+      secretHex,
+      fakeDomain: fd,
+      port: normPort(raw.port),
+      label: label && label.length <= 48 ? label : DEFAULT_LABEL
+    };
+  }
+  function writeConfig(next) {
+    if (!file) throw new Error('MTProto config path is not initialised.');
+    fs.mkdirSync(dataDir, { recursive: true });
+    const tmp = file + '.' + process.pid + '.' + Date.now() + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(Object.assign({ v: 1 }, next), null, 2), { encoding: 'utf8', mode: 0o600 });
+    try { fs.chmodSync(tmp, 0o600); } catch (_) {}
+    fs.renameSync(tmp, file);
+    try { fs.chmodSync(file, 0o600); } catch (_) {}
+  }
+  function init(dir, panelConfig) {
+    if (!dir) return null;
+    const nextFile = path.join(dir, FILE_NAME);
+    if (nextFile === file && cfg) return getConfig();
+    if (running || server) { try { stop(); } catch (_) {} }
+    dataDir = dir; file = nextFile;
+    let raw = null; let existed = false;
+    try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); existed = !!raw && typeof raw === 'object'; } catch (_) { raw = null; }
+    cfg = buildConfig(raw, panelConfig);
+    if (!fakeCertLen) { try { fakeCertLen = 1024 + crypto.randomInt(0, 3072); } catch (_) { fakeCertLen = 1600; } }
+    let changed = !existed;
+    if (existed) {
+      for (const k of ['enabled', 'secretHex', 'fakeDomain', 'port', 'label']) if (raw[k] !== cfg[k]) { changed = true; break; }
+    }
+    if (changed) { try { writeConfig(cfg); } catch (err) { Logger.warn('Could not save mtproto-config.json: ' + err.message); } }
+    return getConfig();
+  }
+  function getConfig() { return cfg ? Object.assign({}, cfg) : null; }
+  function filePath() { return file; }
+
+  /* ------------------------------ secret + links ------------------------------ */
+  function fullSecretFor(c) {
+    c = c || cfg;
+    if (!c) return '';
+    return 'ee' + c.secretHex + Buffer.from(String(c.fakeDomain || ''), 'utf8').toString('hex');
+  }
+  function linksFor(c, host, port) {
+    c = c || cfg || {};
+    const secret = fullSecretFor(c);
+    const h = encodeURIComponent(String(host || ''));
+    const p = Number(port) || 443;
+    return {
+      fullSecret: secret,
+      tgLink: 'tg://proxy?server=' + h + '&port=' + p + '&secret=' + secret,
+      httpsLink: 'https://t.me/proxy?server=' + h + '&port=' + p + '&secret=' + secret
+    };
+  }
+
+  /* ------------------------------ crypto helpers ------------------------------ */
+  function sha256(buf) { return crypto.createHash('sha256').update(buf).digest(); }
+  function hmacSha256(key, data) { return crypto.createHmac('sha256', key).update(data).digest(); }
+  function genX25519LikeKey() {
+    // 32 bytes that are a square modulo 2^255-19: indistinguishable from an X25519 public key for middleboxes.
+    const P = (1n << 255n) - 19n;
+    const n = BigInt('0x' + crypto.randomBytes(32).toString('hex')) % P;
+    let sq = (n * n) % P;
+    const out = Buffer.alloc(32);
+    for (let i = 0; i < 32; i++) { out[i] = Number(sq & 0xffn); sq >>= 8n; }
+    return out;
+  }
+
+  /** Validate a Fake-TLS ClientHello record. Returns null when it is not a genuine signed handshake. */
+  function verifyClientHello(handshake, secretHex) {
+    try {
+      if (!Buffer.isBuffer(handshake) || handshake.length < TLS_DIGEST_POS + TLS_DIGEST_LEN + 1) return null;
+      if (handshake[0] !== 0x16 || handshake[1] !== 0x03) return null;
+      const hex = String(secretHex || (cfg && cfg.secretHex) || '').toLowerCase();
+      if (!/^[0-9a-f]{32}$/.test(hex)) return null;
+      const secretBytes = Buffer.from(hex, 'hex');
+      const digest = handshake.subarray(TLS_DIGEST_POS, TLS_DIGEST_POS + TLS_DIGEST_LEN);
+      const zeroed = Buffer.concat([
+        handshake.subarray(0, TLS_DIGEST_POS),
+        Buffer.alloc(TLS_DIGEST_LEN),
+        handshake.subarray(TLS_DIGEST_POS + TLS_DIGEST_LEN)
+      ]);
+      const expected = hmacSha256(secretBytes, zeroed);
+      for (let i = 0; i < TLS_DIGEST_LEN - 4; i++) if (digest[i] !== expected[i]) return null;
+      const tsBuf = Buffer.alloc(4);
+      for (let j = 0; j < 4; j++) tsBuf[j] = digest[28 + j] ^ expected[28 + j];
+      const timestamp = tsBuf.readUInt32LE(0);
+      const nowSec = Math.floor(Date.now() / 1000);
+      const skew = nowSec - timestamp;
+      // Generous skew window; some clients send "time since boot" (a small number instead of unix time).
+      const timeOk = (skew > -TIME_SKEW_SEC && skew < TIME_SKEW_SEC) || (timestamp > 0 && timestamp < 86400000);
+      if (!timeOk) return null;
+      // The signed ClientHello must ask for the configured mask domain (the secret hex encodes it too).
+      if (cfg && cfg.fakeDomain) {
+        try {
+          const gotSni = parseClientHello(handshake).sni;
+          if (String(gotSni || '').toLowerCase() !== String(cfg.fakeDomain).toLowerCase()) return null;
+        } catch (_) { return null; }
+      }
+      const lim = handshake.length;
+      const sessLenPos = TLS_DIGEST_POS + TLS_DIGEST_LEN;
+      if (sessLenPos >= lim) return null;
+      const sessIdLen = handshake[sessLenPos];
+      const sessPos = sessLenPos + 1;
+      if (sessIdLen > 32 || sessPos + sessIdLen > lim) return null;
+      return {
+        secretBytes,
+        clientRandom: Buffer.from(digest),
+        sessionId: Buffer.from(handshake.subarray(sessPos, sessPos + sessIdLen)),
+        replayKey: digest.subarray(0, 16).toString('hex')
+      };
+    } catch (_) { return null; }
+  }
+  function markUsedHandshake(key) {
+    if (!key) return;
+    usedHandshakes.set(key, Date.now());
+    while (usedHandshakes.size > REPLAY_MAX) {
+      const first = usedHandshakes.keys().next();
+      if (first.done) break;
+      usedHandshakes.delete(first.value);
+    }
+  }
+
+  /** Build the forged TLS 1.3 ServerHello + ChangeCipherSpec + fake (encrypted) certificate record. */
+  function buildServerHello(v) {
+    const certLen = fakeCertLen || 1536;
+    const httpData = crypto.randomBytes(certLen);
+    const ext = Buffer.concat([
+      Buffer.from('002e00330024001d0020', 'hex'), // key_share: x25519
+      genX25519LikeKey(),
+      Buffer.from('002b00020304', 'hex')           // supported_versions: TLS 1.3
+    ]);
+    const srvHello = Buffer.concat([
+      Buffer.from([0x03, 0x03]),
+      Buffer.alloc(TLS_DIGEST_LEN),                // random — filled with the HMAC below
+      Buffer.from([v.sessionId.length]),
+      v.sessionId,
+      Buffer.from([0x13, 0x01, 0x00]),
+      ext
+    ]);
+    const hsHeader = Buffer.alloc(4);
+    hsHeader[0] = 0x02;
+    hsHeader.writeUIntBE(srvHello.length, 1, 3);
+    const recHeader = Buffer.alloc(5);
+    recHeader[0] = 0x16; recHeader[1] = 0x03; recHeader[2] = 0x03;
+    recHeader.writeUInt16BE(srvHello.length + 4, 3);
+    const ccs = Buffer.from('140303000101', 'hex');
+    const appHdr = Buffer.from('170303', 'hex');
+    const appLen = Buffer.alloc(2); appLen.writeUInt16BE(httpData.length, 0);
+    const pkt = Buffer.concat([recHeader, hsHeader, srvHello, ccs, appHdr, appLen, httpData]);
+    // ServerHello random = HMAC-SHA256(secret, clientRandom || ServerHello(zeroed random) || rest)
+    const sig = hmacSha256(v.secretBytes, Buffer.concat([v.clientRandom, pkt]));
+    sig.copy(pkt, TLS_DIGEST_POS);
+    return pkt;
+  }
+
+  /** Verify a forged ServerHello (used by the automated tests as the simulated Telegram client). */
+  function verifyServerHello(pkt, secretBytes, clientRandom) {
+    try {
+      if (!Buffer.isBuffer(pkt) || pkt.length < 43 + 4) return false;
+      if (pkt[0] !== 0x16 || pkt[1] !== 0x03) return false;
+      const got = pkt.subarray(TLS_DIGEST_POS, TLS_DIGEST_POS + TLS_DIGEST_LEN);
+      const zeroed = Buffer.from(pkt); zeroed.fill(0, TLS_DIGEST_POS, TLS_DIGEST_POS + TLS_DIGEST_LEN);
+      const exp = hmacSha256(secretBytes, Buffer.concat([Buffer.from(clientRandom), zeroed]));
+      return crypto.timingSafeEqual(got, exp);
+    } catch (_) { return false; }
+  }
+
+  /** Derive obfuscated2 keys/IVs + decode the protocol tag and DC id of a client init (secret-salted for Fake-TLS). */
+  function deriveObfuscated2(init, secretBytes) {
+    try {
+      if (!Buffer.isBuffer(init) || init.length < INIT_LEN || !Buffer.isBuffer(secretBytes)) return null;
+      const decKey = sha256(Buffer.concat([init.subarray(8, 40), secretBytes]));
+      const decIv = Buffer.from(init.subarray(40, 56));
+      const decipher = crypto.createDecipheriv('aes-256-ctr', decKey, decIv);
+      const dec = decipher.update(init.subarray(0, INIT_LEN));
+      const tag = Buffer.from(dec.subarray(56, 60));
+      let tagName = null;
+      if (tag.equals(TAG_ABRIDGED)) tagName = 'abridged';
+      else if (tag.equals(TAG_INTERMEDIATE)) tagName = 'intermediate';
+      else if (tag.equals(TAG_PADDED)) tagName = 'padded';
+      const dcId = dec.readInt16LE(60);
+      const dcIndex = Math.abs(dcId) - 1;
+      const rev = Buffer.from(init.subarray(8, 56)).reverse();
+      const encKey = sha256(Buffer.concat([rev.subarray(0, 32), secretBytes]));
+      const encIv = Buffer.from(rev.subarray(32, 48));
+      const cipher = crypto.createCipheriv('aes-256-ctr', encKey, encIv);
+      return {
+        tag, tagName, dcId, dcIndex,
+        dcHost: (dcIndex >= 0 && dcIndex < DC_V4.length) ? DC_V4[dcIndex] : null,
+        decKey, decIv, encKey, encIv, decipher, cipher
+      };
+    } catch (_) { return null; }
+  }
+
+  /** Outgoing obfuscated2 handshake toward a Telegram DC (random nonce, same protocol tag, fast-mode key mirror). */
+  function makeDcNonce(tag, encKey, encIv) {
+    let rnd = null;
+    for (let i = 0; i < 64; i++) {
+      rnd = crypto.randomBytes(INIT_LEN);
+      if (rnd[0] === 0xef) continue;
+      const b0 = rnd.subarray(0, 4).toString('latin1');
+      if (b0 === 'HEAD' || b0 === 'POST' || b0 === 'GET ') continue;
+      if (rnd[0] === 0xee && rnd[1] === 0xee && rnd[2] === 0xee && rnd[3] === 0xee) continue;
+      if (rnd[0] === 0xdd && rnd[1] === 0xdd && rnd[2] === 0xdd && rnd[3] === 0xdd) continue;
+      if (rnd[0] === 0x16 && rnd[1] === 0x03 && rnd[2] === 0x01 && rnd[3] === 0x02) continue;
+      if (rnd[4] === 0 && rnd[5] === 0 && rnd[6] === 0 && rnd[7] === 0) continue;
+      break;
+    }
+    tag.copy(rnd, 56);
+    Buffer.concat([encKey, encIv]).reverse().copy(rnd, 8);
+    return rnd;
+  }
+
+  function writeTlsAppData(sock, data) {
+    for (let off = 0; off < data.length; off += 16384) {
+      const end = Math.min(off + 16384, data.length);
+      const hdr = Buffer.allocUnsafe(5);
+      hdr[0] = 0x17; hdr[1] = 0x03; hdr[2] = 0x03;
+      hdr.writeUInt16BE(end - off, 3);
+      sock.write(hdr);
+      sock.write(data.subarray(off, end));
+    }
+  }
+
+  /* ------------------------------ per-connection state machine ------------------------------ */
+  function onSocket(client) {
+    try { client.setTimeout(0); client.setKeepAlive(true, 10000); client.setNoDelay(true); } catch (_) {}
+    stats.totalConnections++;
+    stats.activeConnections++;
+    sockets.add(client);
+    const conn = {
+      client, stage: 'hello', buf: Buffer.alloc(0), tlsBuf: Buffer.alloc(0), initBuf: null,
+      decipher: null, cipher: null, tg: null, upstream: null, pending: null, closed: false, helloTimer: null
+    };
+    const cleanup = () => {
+      if (conn.closed) return;
+      conn.closed = true;
+      if (conn.helloTimer) { clearTimeout(conn.helloTimer); conn.helloTimer = null; }
+      sockets.delete(client);
+      stats.activeConnections = Math.max(0, stats.activeConnections - 1);
+      try { if (conn.tg) conn.tg.destroy(); } catch (_) {}
+      try { if (conn.upstream) conn.upstream.destroy(); } catch (_) {}
+      try { client.destroy(); } catch (_) {}
+    };
+    conn.close = cleanup;
+    conn.helloTimer = setTimeout(() => { if (conn.stage === 'hello') cleanup(); }, HELLO_TIMEOUT_MS);
+    if (conn.helloTimer.unref) conn.helloTimer.unref();
+    try { client.setTimeout(IDLE_MS, () => cleanup()); } catch (_) {}
+    client.on('error', cleanup);
+    client.on('close', cleanup);
+    client.on('end', () => {
+      try { if (conn.tg) conn.tg.end(); } catch (_) {}
+      try { if (conn.upstream) conn.upstream.end(); } catch (_) {}
+    });
+    client.on('data', (chunk) => onClientData(conn, chunk));
+  }
+
+  function onClientData(conn, chunk) {
+    if (conn.closed) return;
+    if (conn.stage === 'hello') {
+      conn.buf = conn.buf.length ? Buffer.concat([conn.buf, chunk]) : chunk;
+      if (conn.buf.length < 5) return;
+      const type = conn.buf[0];
+      const recLen = conn.buf.readUInt16BE(3);
+      if (type !== 0x16 || conn.buf[1] !== 0x03 || recLen < 1 || recLen > MAX_HELLO) { startFallback(conn, conn.buf); return; }
+      if (conn.buf.length < 5 + recLen) return;
+      const handshake = conn.buf.subarray(0, 5 + recLen);
+      const extra = Buffer.from(conn.buf.subarray(5 + recLen));
+      conn.buf = Buffer.alloc(0);
+      const v = verifyClientHello(handshake);
+      if (!v) { stats.rejectedProbes++; startFallback(conn, Buffer.concat([Buffer.from(handshake), extra])); return; }
+      const replay = usedHandshakes.has(v.replayKey);
+      if (replay) { stats.rejectedProbes++; startFallback(conn, Buffer.concat([Buffer.from(handshake), extra])); return; }
+      markUsedHandshake(v.replayKey);
+      if (conn.helloTimer) { clearTimeout(conn.helloTimer); conn.helloTimer = null; }
+      let helloPkt;
+      try { helloPkt = buildServerHello(v); } catch (_) { conn.close(); return; }
+      conn.stage = 'tls';
+      conn.tlsBuf = Buffer.alloc(0);
+      try { conn.client.write(helloPkt); } catch (_) { conn.close(); return; }
+      if (extra.length) onTlsData(conn, extra);
+      return;
+    }
+    if (conn.stage === 'tls') { onTlsData(conn, chunk); return; }
+    // 'fallback' stage is piped straight to the mask host (nothing to do here)
+  }
+
+  function onTlsData(conn, chunk) {
+    conn.tlsBuf = conn.tlsBuf.length ? Buffer.concat([conn.tlsBuf, chunk]) : chunk;
+    while (!conn.closed && conn.tlsBuf.length >= 5) {
+      const t = conn.tlsBuf[0];
+      if (conn.tlsBuf[1] !== 0x03) { conn.close(); return; }
+      const recLen = conn.tlsBuf.readUInt16BE(3);
+      if (recLen > MAX_RECORD || (t !== 0x17 && t !== 0x14 && t !== 0x15)) { conn.close(); return; }
+      if (conn.tlsBuf.length < 5 + recLen) return;
+      const payload = Buffer.from(conn.tlsBuf.subarray(5, 5 + recLen));
+      conn.tlsBuf = conn.tlsBuf.subarray(5 + recLen);
+      if (t === 0x17) onObfuscated(conn, payload);
+      else if (t === 0x15) { conn.close(); return; } // TLS alert -> client is gone
+      // 0x14 ChangeCipherSpec is ignored (both the client's and the baked-in fake one)
+    }
+    if (conn.tlsBuf.length === 0) conn.tlsBuf = Buffer.alloc(0);
+  }
+
+  function onObfuscated(conn, data) {
+    if (conn.closed || !data || !data.length) return;
+    if (conn.tg) {
+      let plain;
+      try { plain = conn.decipher.update(data); } catch (_) { conn.close(); return; }
+      if (!plain || !plain.length) return;
+      if (conn.pending) { conn.pending.push(plain); return; }
+      stats.bytesUp += plain.length;
+      if (!conn.tgCipher) { conn.close(); return; }
+      try { conn.tg.write(conn.tgCipher.update(plain)); } catch (_) { conn.close(); }
+      return;
+    }
+    conn.initBuf = conn.initBuf && conn.initBuf.length ? Buffer.concat([conn.initBuf, data]) : data;
+    if (conn.initBuf.length < INIT_LEN) return;
+    const init = Buffer.from(conn.initBuf.subarray(0, INIT_LEN));
+    const rest = Buffer.from(conn.initBuf.subarray(INIT_LEN));
+    conn.initBuf = null;
+    const secretBytes = Buffer.from((cfg && cfg.secretHex) || '', 'hex');
+    const d = deriveObfuscated2(init, secretBytes);
+    if (!d || !d.tagName || !d.dcHost) { conn.close(); return; }
+    conn.decipher = d.decipher; conn.cipher = d.cipher; conn.tag = d.tag; conn.dcId = d.dcId;
+    const dcHost = (hooks.dc && hooks.dc.host) || d.dcHost;
+    const dcPort = (hooks.dc && hooks.dc.port) || DC_PORT;
+    let tg;
+    try { tg = net.connect(dcPort, dcHost); } catch (_) { conn.close(); return; }
+    conn.tg = tg;
+    conn.pending = [];
+    try { conn.client.pause(); } catch (_) {}
+    tg.setTimeout(30000, () => { try { tg.destroy(); } catch (_) {} });
+    tg.on('connect', () => {
+      if (conn.closed) { try { tg.destroy(); } catch (_) {} return; }
+      try { tg.setTimeout(0); tg.setNoDelay(true); tg.setKeepAlive(true, 10000); } catch (_) {}
+      try {
+        const rnd = makeDcNonce(d.tag, d.encKey, d.encIv);
+        const tgEncKey = sha256(rnd.subarray(8, 40));
+        const tgEncIv = rnd.subarray(40, 56);
+        const rev48 = Buffer.from(rnd.subarray(8, 56)).reverse();
+        const tgDecKey = sha256(rev48.subarray(0, 32));
+        const tgDecIv = rev48.subarray(32, 48);
+        conn.tgCipher = crypto.createCipheriv('aes-256-ctr', tgEncKey, tgEncIv);
+        conn.tgDecipher = crypto.createDecipheriv('aes-256-ctr', tgDecKey, tgDecIv);
+        const encFirst = conn.tgCipher.update(rnd);
+        tg.write(Buffer.concat([rnd.subarray(0, 56), encFirst.subarray(56, 64)]));
+        const pend = conn.pending || []; conn.pending = null;
+        for (const p of pend) { stats.bytesUp += p.length; tg.write(conn.tgCipher.update(p)); }
+      } catch (_) { conn.close(); return; }
+      try { conn.client.resume(); } catch (_) {}
+    });
+    tg.on('data', (chunk) => {
+      if (conn.closed || !conn.tgDecipher) return;
+      let plain;
+      try { plain = conn.tgDecipher.update(chunk); } catch (_) { conn.close(); return; }
+      if (!plain || !plain.length) return;
+      stats.bytesDown += plain.length;
+      let toClient;
+      try { toClient = conn.cipher.update(plain); } catch (_) { conn.close(); return; }
+      try { writeTlsAppData(conn.client, toClient); } catch (_) { conn.close(); }
+    });
+    tg.on('error', () => { conn.close(); });
+    tg.on('close', () => { try { conn.client.end(); } catch (_) {} });
+    if (rest.length) onObfuscated(conn, rest);
+  }
+
+  function startFallback(conn, raw) {
+    if (conn.closed || conn.stage === 'fallback') return;
+    conn.stage = 'fallback';
+    if (conn.helloTimer) { clearTimeout(conn.helloTimer); conn.helloTimer = null; }
+    const host = (hooks.fallback && hooks.fallback.host) || (cfg && cfg.fakeDomain) || DEFAULT_FAKE_DOMAIN;
+    const port = (hooks.fallback && hooks.fallback.port) || 443;
+    try { conn.client.pause(); } catch (_) {}
+    let up;
+    try { up = net.connect(port, host); } catch (_) { conn.close(); return; }
+    conn.upstream = up;
+    up.setTimeout(30000, () => { try { up.destroy(); } catch (_) {} });
+    up.on('connect', () => {
+      if (conn.closed) { try { up.destroy(); } catch (_) {} return; }
+      try { up.setTimeout(0); up.setNoDelay(true); up.setKeepAlive(true, 10000); } catch (_) {}
+      try {
+        if (raw && raw.length) up.write(Buffer.from(raw));
+        conn.client.pipe(up);
+        up.pipe(conn.client);
+        conn.client.resume();
+      } catch (_) { conn.close(); }
+    });
+    up.on('error', () => { try { conn.client.end(); } catch (_) {} });
+    up.on('close', () => { try { conn.client.end(); } catch (_) {} });
+  }
+
+  /* ------------------------------ lifecycle ------------------------------ */
+  function start() {
+    return new Promise((resolve) => {
+      if (!cfg || !cfg.enabled) return resolve(status());
+      if (server) return resolve(status());
+      const srv = net.createServer((sock) => onSocket(sock));
+      server = srv;
+      srv.on('error', (err) => {
+        lastError = err.message;
+        Logger.warn('MTProto proxy listener failed: ' + err.message);
+        if (server === srv) { server = null; running = false; listenPort = 0; }
+        resolve(status());
+      });
+      const port = cfg.port > 0 ? cfg.port : 0;
+      srv.listen(port, '127.0.0.1', () => {
+        if (server !== srv) { try { srv.close(); } catch (_) {} return resolve(status()); }
+        listenPort = srv.address().port;
+        running = true; lastError = null; startedAt = Date.now();
+        Logger.info(`MTProto Fake-TLS proxy listening on 127.0.0.1:${listenPort} (SNI ${cfg.fakeDomain})`);
+        resolve(status());
+      });
+    });
+  }
+  function stop() {
+    return new Promise((resolve) => {
+      const srv = server; server = null; running = false; listenPort = 0; startedAt = 0;
+      for (const s of Array.from(sockets)) { try { s.destroy(); } catch (_) {} }
+      if (!srv) return resolve(status());
+      let done = false;
+      const fin = () => { if (!done) { done = true; resolve(status()); } };
+      try { srv.close(fin); } catch (_) { fin(); }
+      try { if (typeof srv.closeAllConnections === 'function') srv.closeAllConnections(); } catch (_) {}
+      const t = setTimeout(fin, 500); if (t.unref) t.unref();
+    });
+  }
+  async function restart() { await stop(); return start(); }
+  function status() {
+    return {
+      enabled: !!(cfg && cfg.enabled),
+      running: !!running,
+      listenPort: listenPort || 0,
+      activeConnections: stats.activeConnections,
+      totalConnections: stats.totalConnections,
+      rejectedProbes: stats.rejectedProbes,
+      bytesUp: stats.bytesUp,
+      bytesDown: stats.bytesDown,
+      startedAt: startedAt || 0,
+      lastError: lastError || null
+    };
+  }
+
+  /* ------------------------------ admin operations ------------------------------ */
+  function validatePatch(patch, panelConfig) {
+    patch = patch && typeof patch === 'object' ? patch : {};
+    const next = Object.assign({}, cfg);
+    if (Object.prototype.hasOwnProperty.call(patch, 'enabled')) {
+      if (typeof patch.enabled !== 'boolean') throw new Error('مقدار enabled باید true یا false باشد.');
+      next.enabled = patch.enabled;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'fakeDomain')) {
+      if (typeof patch.fakeDomain !== 'string') throw new Error('دامنهٔ Fake-TLS باید متن باشد.');
+      const d = normDomain(patch.fakeDomain);
+      if (!isValidDomain(d)) throw new Error('دامنهٔ Fake-TLS نامعتبر است (مثال: cloudflare.com).');
+      next.fakeDomain = d;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'label')) {
+      if (typeof patch.label !== 'string') throw new Error('نام نمایشی باید متن باشد.');
+      const l = normLabel(patch.label);
+      if (l.length > 48) throw new Error('نام نمایشی حداکثر ۴۸ کاراکتر است.');
+      next.label = l || DEFAULT_LABEL;
+    }
+    const col = collisionFor(next.fakeDomain, panelConfig);
+    if (col) throw new Error(collisionMessage(col));
+    return next;
+  }
+  async function applyPatch(patch, panelConfig) {
+    if (!cfg) throw new Error('تنظیمات پروکسی تلگرام هنوز بارگذاری نشده است.');
+    const next = validatePatch(patch, panelConfig);
+    const changedPort = next.port !== cfg.port;
+    const wasRunning = !!server;
+    writeConfig(next);
+    cfg = next;
+    if (cfg.enabled) {
+      if (!wasRunning) await start();
+      else if (changedPort) await restart();
+    } else if (wasRunning) {
+      await stop();
+    }
+    return status();
+  }
+  async function regenerate() {
+    if (!cfg) throw new Error('تنظیمات پروکسی تلگرام هنوز بارگذاری نشده است.');
+    const next = Object.assign({}, cfg, { secretHex: genSecretHex() });
+    writeConfig(next);
+    cfg = next;
+    if (server) await restart();
+    return getConfig();
+  }
+
+  /** True when a TLS ClientHello with this SNI belongs to the MTProto Fake-TLS proxy (and the router can reach it). */
+  function shouldRouteSni(sni, panelConfig) {
+    if (!cfg || !cfg.enabled || !running || !listenPort) return false;
+    if (!sni) return false;
+    const d = normDomain(cfg.fakeDomain);
+    if (!d || normDomain(sni) !== d) return false;
+    if (collisionFor(d, panelConfig)) return false; // never steal an SNI owned by REALITY / ShadowTLS
+    return true;
+  }
+  function getListenPort() { return running && listenPort ? listenPort : 0; }
+
+  function _resetForTests() {
+    usedHandshakes = new Map();
+    stats.activeConnections = 0; stats.totalConnections = 0; stats.rejectedProbes = 0; stats.bytesUp = 0; stats.bytesDown = 0;
+  }
+
+  return {
+    init, filePath, getConfig, fullSecretFor, linksFor, status, start, stop, restart,
+    applyPatch, validatePatch, regenerate, shouldRouteSni, getListenPort,
+    collisionFor, collisionMessage, safeDomains, isValidDomain,
+    verifyClientHello, buildServerHello, verifyServerHello, deriveObfuscated2, makeDcNonce,
+    _test: {
+      hooks, _reset: _resetForTests, stats,
+      setFallback: (h) => { hooks.fallback = h || null; },
+      setDc: (h) => { hooks.dc = h || null; },
+      genX25519LikeKey
+    }
+  };
+})();
 
 // --- Module: lib/mux/tcp-router.js ---
 // ===== BK_TRAFFIC_APPLIED: per-config traffic meter (bytes counted in the Node proxy layer) =====
@@ -21858,6 +22832,11 @@ class TcpRouter {
           else if (this.config.enable.shadowTlsVless && this.ports.shadowTls && sni === this.config.shadowTls.sni) {
             target = { port: this.ports.shadowTls, label: 'ShadowTLS-VLESS' };
           }
+          // Priority 2.5: Telegram MTProto Fake-TLS proxy — shares the same single public port; only the
+          // configured fake domain is routed to the loopback MTProto engine (never steals a REALITY/ShadowTLS SNI).
+          else if (typeof BkMtproto !== 'undefined' && BkMtproto.shouldRouteSni(sni, this.config)) {
+            target = { port: BkMtproto.getListenPort(), label: 'MTProto-FakeTLS' };
+          }
           // Priority 3: gRPC over TLS. gRPC clients offer ONLY "h2"; browsers / WS / HTTPUpgrade clients offer
           // "http/1.1" (often together with h2), so they still reach the internal HTTPS server below.
           // (BK_PROTOCOLS_APPLIED: previously any ClientHello containing h2 - e.g. every browser - went to gRPC.)
@@ -22025,6 +23004,7 @@ async function startGate(userConfig = {}) {
     BkNodeRemote.init(config.paths.dataDir);
     BkNodes.init(config.paths.dataDir);
   } catch (err) { Logger.warn('Multi-node stores failed to load: ' + err.message); }
+  try { BkMtproto.init(config.paths.dataDir, config); } catch (err) { Logger.warn('MTProto proxy store failed to load: ' + err.message); }
 
   // 3. Persistent state
   const stateMgr = new StateManager(config.paths, config);
@@ -22172,6 +23152,7 @@ async function startGate(userConfig = {}) {
     try { if (typeof BkNodes !== 'undefined' && BkNodes && BkNodes.scheduleSyncSoon) BkNodes.scheduleSyncSoon(); } catch (_) {}
     return usersReload.schedule(reason);
   });
+  try { await BkMtproto.start(); } catch (_) {}
   const tcpRouter = new TcpRouter(config, allocatedPorts, expressServer, expressApp);
   await tcpRouter.start();
 
@@ -22197,6 +23178,7 @@ async function startGate(userConfig = {}) {
     if (xrayInstance) xrayInstance.stop();
     if (argoInstance) argoInstance.stop();
     if (tcpRouter) tcpRouter.stop();
+    try { BkMtproto.stop(); } catch (_) {}
     try { BkTraffic.save(); } catch (_) {}
     try { BkUsers.flushTraffic(); } catch (_) {}
     process.exit(0);
@@ -24344,5 +25326,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, BkQrCard, bkParseHostHeader, bkFormatOrigin, bkComputePublicOrigin, bkIsLocalHostName, bkNormalizeCustomPlan, calcCustomPlanPrice, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, BkNodeMode, BkNodeRemote, BkNodes, bkNodeBlueprint, bkRemoteNodesForUuid, bkNodeModeInfo, bkWaitForProcessExit, BkConfigVisibility, bkConfigProtocolOf, bkBuildConfigAllDisabledNode, bkEnsureVisibleConfigNodes }
+  __internal: { BkMtproto, TcpRouter, bkProxyPublicEndpoint, BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, BkQrCard, bkParseHostHeader, bkFormatOrigin, bkComputePublicOrigin, bkIsLocalHostName, bkNormalizeCustomPlan, calcCustomPlanPrice, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, BkNodeMode, BkNodeRemote, BkNodes, bkNodeBlueprint, bkRemoteNodesForUuid, bkNodeModeInfo, bkWaitForProcessExit, BkConfigVisibility, bkConfigProtocolOf, bkBuildConfigAllDisabledNode, bkEnsureVisibleConfigNodes }
 };
