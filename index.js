@@ -2214,7 +2214,99 @@ html.rzs-on body { color: #e8f6ff !important; }
   .rzs-live i, .rzs-live-dot { animation: none; }
   .rzs-bot-state i::after, .rzs-bot-hpill i, .rzs-tab-bot .rzs-tab-dot.online { animation: none !important; }
   .rzs-drawer, .rzs-tab::after, .rzs-modal-card, .rzs-toast, .rzs-tab, .rzs-tab-ic, .rzs-btn, .rzs-pill, .rzs-ic, .rzs-bot .rzs-btn, .rzs-bot-subnav button { transition-duration: .01ms !important; }
-}`;
+}
+
+/* ---------- MULTI-NODE (Nodes tab) + shared control polish layer ---------- */
+.rzs-tab-nodes .rzs-tab-dot { width: 6px; height: 6px; border-radius: 50%; margin-left: 1px; flex: 0 0 auto; background: #6b7c93; transition: background .25s ease, box-shadow .25s ease; }
+.rzs-tab-nodes .rzs-tab-dot.online { background: #59f0d0; box-shadow: 0 0 8px rgba(89, 240, 208, .9); animation: rzsBotDotPulse 2.4s ease-in-out infinite; }
+.rzs-tab-nodes .rzs-tab-dot.error { background: #ff6b7a; box-shadow: 0 0 8px rgba(255, 107, 122, .9); }
+.rzs-tab-nodes .rzs-tab-dot.starting { background: #ffd28a; box-shadow: 0 0 8px rgba(255, 210, 138, .8); }
+.rzs-tab-nodes .rzs-tab-lb { white-space: nowrap; }
+
+/* shared polish: uniform, crisp controls inside Bot + Nodes drawers */
+.rzs-bot .rzs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 15px; border-radius: 11px !important; line-height: 1; font-weight: 600; border: 1px solid rgba(255, 255, 255, .10); background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 18px -12px rgba(0, 0, 0, .85); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.rzs-bot .rzs-btn svg { width: 15px; height: 15px; stroke-width: 1.75; margin-top: -1px; }
+.rzs-bot .rzs-btn:hover, .rzs-bot .rzs-btn:focus-visible { transform: translateY(-1px); border-color: rgba(160, 225, 255, .30); background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .045)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 20px -12px rgba(0, 0, 0, .9); }
+.rzs-bot .rzs-btn:active { transform: translateY(0) scale(.98); }
+.rzs-bot .rzs-btn.primary { border-color: rgba(94, 234, 212, .30); background: linear-gradient(180deg, rgba(13, 148, 136, .82), rgba(12, 74, 110, .86)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 20px -12px rgba(13, 148, 136, .55); }
+.rzs-bot .rzs-btn.primary:hover, .rzs-bot .rzs-btn.primary:focus-visible { filter: brightness(1.08); border-color: rgba(153, 246, 228, .48); background: linear-gradient(180deg, rgba(13, 148, 136, .92), rgba(12, 74, 110, .92)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 12px 22px -12px rgba(13, 148, 136, .7); }
+.rzs-bot .rzs-btn.success { border-color: rgba(52, 211, 153, .32); background: linear-gradient(180deg, rgba(5, 150, 105, .80), rgba(6, 95, 70, .86)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 20px -12px rgba(5, 150, 105, .5); }
+.rzs-bot .rzs-btn.success:hover, .rzs-bot .rzs-btn.success:focus-visible { filter: brightness(1.08); border-color: rgba(110, 231, 183, .5); background: linear-gradient(180deg, rgba(5, 150, 105, .9), rgba(6, 95, 70, .92)); }
+.rzs-bot .rzs-btn.danger { border-color: rgba(239, 68, 68, .28); color: #ffd4d6; background: rgba(239, 68, 68, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.rzs-bot .rzs-btn.danger:hover, .rzs-bot .rzs-btn.danger:focus-visible { border-color: rgba(248, 113, 113, .5); color: #fff; background: rgba(239, 68, 68, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 20px -12px rgba(239, 68, 68, .45); }
+.rzs-bot .rzs-btn.ghost { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .10); color: rgba(224, 240, 252, .80); box-shadow: none; }
+.rzs-bot .rzs-btn.ghost:hover, .rzs-bot .rzs-btn.ghost:focus-visible { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); color: #fff; box-shadow: none; }
+.rzs-bot .rzs-btn.sm { height: 32px; padding: 0 11px; font-size: 10.5px; gap: 6px; border-radius: 10px !important; }
+.rzs-bot .rzs-btn.sm svg { width: 13px; height: 13px; }
+.rzs-bot .rzs-btn.full { height: 40px; }
+.rzs-bot .rzs-btn[disabled] { opacity: .5; pointer-events: none; }
+.rzs-bot .rzs-btn .rzs-spin { margin: 0; }
+#rzs-root .rzs-bot .rzs-field { height: 40px !important; padding: 0 12px !important; border-radius: 11px !important; border: 1px solid rgba(255, 255, 255, .10) !important; background: rgba(5, 10, 20, .62) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4) !important; font-size: 12px !important; color: #f2fbff !important; }
+#rzs-root .rzs-bot .rzs-field:focus { border-color: rgba(94, 234, 212, .55) !important; box-shadow: 0 0 0 3px rgba(45, 212, 191, .16), inset 0 1px 2px rgba(0, 0, 0, .4) !important; background: rgba(6, 14, 24, .78) !important; }
+#rzs-root .rzs-bot select.rzs-bot-sel { height: 40px; border-radius: 11px; border-color: rgba(255, 255, 255, .10); background-color: rgba(5, 10, 20, .62); font-family: 'Vazirmatn', 'Outfit', system-ui, sans-serif; font-size: 12px; }
+#rzs-root .rzs-bot select.rzs-bot-sel:focus { border-color: rgba(94, 234, 212, .55); box-shadow: 0 0 0 3px rgba(45, 212, 191, .16); background-color: rgba(6, 14, 24, .78); }
+.rzs-bot textarea.rzs-bot-area { border-radius: 11px; border-color: rgba(255, 255, 255, .10); background: rgba(5, 10, 20, .62); font-family: 'Vazirmatn', 'Outfit', system-ui, sans-serif; }
+.rzs-bot textarea.rzs-bot-area:focus { border-color: rgba(94, 234, 212, .55); box-shadow: 0 0 0 3px rgba(45, 212, 191, .16); }
+.rzs-bot-check { border-radius: 12px; border-color: rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .027); gap: 10px; }
+.rzs-bot-check:hover { border-color: rgba(160, 225, 255, .18); background: rgba(255, 255, 255, .045); }
+.rzs-bot-check .rzs-sw, .rzs-bot-psw .rzs-sw { width: 38px; height: 22px; flex: 0 0 38px; }
+.rzs-bot-check .rzs-sw::after, .rzs-bot-psw .rzs-sw::after { width: 16px; height: 16px; top: 2px; right: 2px; }
+.rzs-bot-check input:checked + .rzs-sw, .rzs-bot-psw input:checked + .rzs-sw { background: linear-gradient(135deg, #0d9488, #0369a1); border-color: rgba(94, 234, 212, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 14px -4px rgba(45, 212, 191, .65); }
+.rzs-bot-check input:checked + .rzs-sw::after, .rzs-bot-psw input:checked + .rzs-sw::after { transform: translateX(-16px); }
+.rzs-bot-subnav { gap: 4px; padding: 4px; border-radius: 14px; }
+.rzs-bot-subnav button { height: 34px; gap: 6px; padding: 0 10px; border-radius: 10px; font-size: 11px; }
+.rzs-bot-subnav button svg { width: 13px; height: 13px; }
+.rzs-bot-subnav button.active { background: linear-gradient(180deg, rgba(13, 148, 136, .42), rgba(12, 74, 110, .40)); border-color: rgba(94, 234, 212, .36); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 6px 14px -10px rgba(0, 0, 0, .8); text-shadow: none; }
+.rzs-bot-chip svg { width: 11px; height: 11px; }
+.rzs-bot .rzs-bot-chip { gap: 5px; padding: 3px 9px; line-height: 1.6; }
+
+/* Nodes drawer */
+.rzs-nodes-headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+.rzs-nodes-headrow .rzs-bot-sec { margin: 0; }
+.rzs-nodes-headacts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rzs-node-card { padding: 13px 13px 12px; }
+.rzs-node-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rzs-node-flag { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 21px; line-height: 1; background: radial-gradient(circle at 30% 25%, rgba(120, 200, 255, .22), rgba(10, 30, 60, .55)); border: 1px solid rgba(160, 225, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+.rzs-node-title { flex: 1 1 auto; min-width: 0; }
+.rzs-node-title b { display: block; font-size: 13px; font-weight: 700; color: #f4fbff; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rzs-node-title b em { font-style: normal; font-weight: 600; color: rgba(140, 215, 255, .8); font-size: 11px; }
+.rzs-node-title span { display: block; font-family: var(--rzs-mono); font-size: 9.5px; color: rgba(196, 224, 248, .52); line-height: 1.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+.rzs-node-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+.rzs-node-cell { display: grid; grid-template-columns: 24px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 9px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .028); min-width: 0; }
+.rzs-node-cell i { grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: rgba(56, 189, 248, .12); border: 1px solid rgba(140, 220, 255, .2); color: #8fe3ff; }
+.rzs-node-cell i svg { width: 13px; height: 13px; }
+.rzs-node-cell span { font-size: 9.5px; font-weight: 500; color: rgba(196, 224, 248, .56); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rzs-node-cell b { font-size: 12px; font-weight: 700; color: #f2fbff; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.rzs-node-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rzs-node-acts .rzs-btn { flex: 0 1 auto; min-width: 0; }
+.rzs-node-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+.rzs-node-row .rzs-fld { margin-bottom: 0; min-width: 0; }
+.rzs-node-codecell { flex: 0 0 88px; }
+.rzs-node-secret { position: relative; }
+#rzs-root .rzs-bot .rzs-node-secret .rzs-field { padding-left: 42px !important; padding-right: 12px !important; }
+.rzs-node-eye { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid transparent; background: transparent; color: rgba(206, 232, 252, .66); cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease; }
+.rzs-node-eye:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); color: #fff; }
+.rzs-node-eye svg { width: 16px; height: 16px; }
+.rzs-node-secretrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rzs-node-urlbox { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 10px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .09); background: rgba(5, 10, 20, .6); margin-bottom: 8px; }
+.rzs-node-urlbox code { flex: 1 1 auto; min-width: 0; font-family: var(--rzs-mono); font-size: 10.5px; color: rgba(190, 235, 255, .86); line-height: 1.7; direction: ltr; text-align: left; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.rzs-node-urlbox .rzs-btn { flex: 0 0 auto; }
+.rzs-node-stats { margin-bottom: 10px; }
+.rzs-node-stats .rzs-bot-stat { padding: 10px 11px; }
+.rzs-node-masters { display: flex; flex-wrap: wrap; gap: 6px; }
+.rzs-nodes-form .rzs-bot-actions { margin-top: 10px; }
+.rzs-nodes-form .rzs-bot-actions .rzs-btn { flex: 1 1 140px; }
+@media (max-width: 640px) {
+  .rzs-tab-nodes .rzs-tab-lb { font-size: 8.5px; letter-spacing: 0; }
+  .rzs-bot .rzs-btn { height: 36px; padding: 0 12px; }
+  .rzs-bot .rzs-btn.sm { height: 31px; padding: 0 10px; }
+  .rzs-node-grid { gap: 6px; }
+  .rzs-node-cell { padding: 7px 8px; }
+  .rzs-node-acts .rzs-btn { flex: 1 1 calc(50% - 3px); }
+  .rzs-node-urlbox { flex-direction: column; align-items: stretch; }
+  .rzs-node-urlbox .rzs-btn { width: 100%; }
+}
+`;
 const RZ_SPACE_JS = `(function () {
   'use strict';
   if (window.__rzsBooted) return;
@@ -2329,7 +2421,9 @@ const RZ_SPACE_JS = `(function () {
     pin: _ico('<path d="M12 21.2s6.8-5.6 6.8-11.1a6.8 6.8 0 1 0-13.6 0c0 5.5 6.8 11.1 6.8 11.1Z"/><circle cx="12" cy="10" r="2.4"/>'),
     wifi: _ico('<path d="M3.6 9.4a12 12 0 0 1 16.8 0"/><path d="M6.8 12.8a7.4 7.4 0 0 1 10.4 0"/><path d="M9.9 16a3.1 3.1 0 0 1 4.2 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>'),
     target: _ico('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/>'),
-    chev: _ico('<path d="M9 6l6 6-6 6"/>', 1.8)
+    chev: _ico('<path d="M9 6l6 6-6 6"/>', 1.8),
+    eye: _ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
+    eyeoff: _ico('<path d="M10.6 5.7A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.4M6.4 6.9A17.4 17.4 0 0 0 2.5 12S6 18.5 12 18.5a9.5 9.5 0 0 0 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/>')
   };
 
   /* ============================================================
@@ -4062,6 +4156,7 @@ const RZ_SPACE_JS = `(function () {
         '<button type="button" class="rzs-tab" data-shape="genome"><span class="rzs-tab-ic" aria-hidden="true">' + IC.link + '</span><span class="rzs-tab-lb">Sub</span></button>' +
         '<button type="button" class="rzs-tab" data-shape="cortex"><span class="rzs-tab-ic" aria-hidden="true">' + IC.users + '</span><span class="rzs-tab-lb">Users</span></button>' +
         '<button type="button" class="rzs-tab" data-shape="singularity"><span class="rzs-tab-ic" aria-hidden="true">' + IC.orbit + '</span><span class="rzs-tab-lb">Space</span></button>' +
+        '<button type="button" class="rzs-tab rzs-tab-nodes" data-nodes="1" title="Multi-Node Sync"><span class="rzs-tab-ic" aria-hidden="true">' + IC.server + '</span><span class="rzs-tab-lb">Nodes</span><i class="rzs-tab-dot" id="rzs-nodes-dot"></i></button>' +
         '<button type="button" class="rzs-tab rzs-tab-bot" data-bot="1" title="Telegram Bot"><span class="rzs-tab-ic" aria-hidden="true">' + IC.tg + '</span><span class="rzs-tab-lb">Bot</span><i class="rzs-tab-dot" id="rzs-bot-dot"></i></button>' +
       '</nav>' +
       '<div class="rzs-search">' +
@@ -4093,7 +4188,8 @@ const RZ_SPACE_JS = `(function () {
       net: null, netAt: 0, netBusy: false, netErr: null,
       ping: { hist: [], busy: false, err: null },
       who: null, whoAt: 0, whoBusy: false, whoErr: null,
-      bot: { status: null, config: null, users: [], orders: [], gifts: [], tab: 'status', loaded: false, testMsg: '', testErr: '' }
+      bot: { status: null, config: null, users: [], orders: [], gifts: [], tab: 'status', loaded: false, testMsg: '', testErr: '' },
+      nodes: { tab: 'remote', loaded: false, formOpen: false, editId: null, data: null, server: null, serverLoaded: false, testing: null, syncing: null, saving: false, serverBusy: false, confirmDel: null, err: '' }
     };
 
     function api(url, opts) {
@@ -4443,7 +4539,7 @@ const RZ_SPACE_JS = `(function () {
       var dw = $('rzs-drawer');
       if (!dw) return;
       dw.classList.add('open');
-      dw.classList.toggle('rzs-drawer-bot', name === 'bot');
+      dw.classList.toggle('rzs-drawer-bot', name === 'bot' || name === 'nodes');
       dw.setAttribute('aria-hidden', 'false');
       $('rzs-scrim').classList.add('on');
       if (name === 'users') renderUsersDrawer();
@@ -4466,6 +4562,10 @@ const RZ_SPACE_JS = `(function () {
       else if (name === 'myip') {
         renderMyIpDrawer();
         if (!S.who && !S.whoBusy) loadWho(false, true);
+      }
+      else if (name === 'nodes') {
+        renderNodesDrawer();
+        loadNodesAll();
       }
       else if (name === 'bot') {
         renderBotDrawer();
@@ -5245,7 +5345,7 @@ const RZ_SPACE_JS = `(function () {
       }
       d.className = cls;
       var p = $('rzs-bot-hpill');
-      if (p) { p.className = pillCls; p.innerHTML = '<i></i><span>' + pillTxt + '</span>'; }
+      if (p && S.drawer !== 'nodes') { p.className = pillCls; p.innerHTML = '<i></i><span>' + pillTxt + '</span>'; }
     }
     function fmtBotNum(n) { return Number(n || 0).toLocaleString('en-US'); }
     function fmtBotUptime(ms) {
@@ -5622,7 +5722,7 @@ const RZ_SPACE_JS = `(function () {
       if (act === 'test') {
         B.testMsg = ''; B.testErr = '';
         botJson('/api/bot/test', 'POST', { sendMessage: true }).then(function (d) {
-          B.testMsg = 'اتصال برقرار است: @' + d.botUsername + (d.messageSent ? ' · پیام تست برای ادمین ارسال شد ✅' : (d.messageError ? ' · ارسال پیام تست ناموفق: ' + d.messageError : ''));
+          B.testMsg = 'اتصال برقرار است: @' + d.botUsername + (d.messageSent ? ' · پیام تست برای ادمین ارسال شد' : (d.messageError ? ' · ارسال پیام تست ناموفق: ' + d.messageError : ''));
           renderBotDrawer();
         }).catch(function (e) { B.testErr = e.message || 'اتصال ناموفق'; renderBotDrawer(); });
         return;
@@ -5698,7 +5798,7 @@ const RZ_SPACE_JS = `(function () {
     function botResolve(id, act) {
       var B = botState();
       botJson('/api/bot/orders/' + encodeURIComponent(id) + '/' + act, 'POST', {}).then(function () {
-        toast(act === 'approve' ? 'سفارش تأیید شد ✅' : 'سفارش رد شد ❌', 'ربات');
+        toast(act === 'approve' ? 'سفارش تأیید شد' : 'سفارش رد شد', 'ربات');
         return Promise.all([
           botFetch('/api/bot/orders').then(function (o) { B.orders = o.orders || []; }),
           botFetch('/api/bot/status').then(function (s) { B.status = s; paintBotDot(); })
@@ -5730,6 +5830,400 @@ const RZ_SPACE_JS = `(function () {
       var tabs = document.querySelectorAll('.rzs-tab');
       for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-bot') === '1');
       openDrawer('bot');
+    }
+
+    /* ----- Multi-node drawer (RTL Persian · frosted glass UI) ----- */
+    function nodesState() {
+      if (!S.nodes) S.nodes = { tab: 'remote', loaded: false, formOpen: false, editId: null, data: null, server: null, serverLoaded: false, testing: null, syncing: null, saving: false, serverBusy: false, confirmDel: null, err: '' };
+      return S.nodes;
+    }
+    function randSecretHex(bytes) {
+      var a = new Uint8Array(bytes || 24);
+      var cr = window.crypto || window.msCrypto;
+      if (cr && cr.getRandomValues) cr.getRandomValues(a);
+      else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+      var s = '';
+      for (var j = 0; j < a.length; j++) s += ('0' + a[j].toString(16)).slice(-2);
+      return s;
+    }
+    function timeAgoFa(iso) {
+      if (!iso) return '—';
+      var t = Date.parse(iso);
+      if (!isFinite(t)) return '—';
+      var s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+      if (s < 10) return 'همین حالا';
+      if (s < 60) return s + ' ثانیه پیش';
+      var m = Math.floor(s / 60);
+      if (m < 60) return m + ' دقیقه پیش';
+      var hr = Math.floor(m / 60);
+      if (hr < 24) return hr + ' ساعت پیش';
+      return Math.floor(hr / 24) + ' روز پیش';
+    }
+    function nodeFlagOf(code) {
+      code = String(code || '').toUpperCase();
+      if (code.length !== 2 || code.charCodeAt(0) < 65 || code.charCodeAt(0) > 90 || code.charCodeAt(1) < 65 || code.charCodeAt(1) > 90) return '';
+      return String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65);
+    }
+    function paintNodesDot() {
+      var N = nodesState();
+      var d = $('rzs-nodes-dot');
+      var dm = N.data && N.data.summary;
+      var cls = 'rzs-tab-dot';
+      var pillCls = 'rzs-bot-hpill';
+      var pillTxt = 'Offline';
+      if (dm && dm.total > 0) {
+        if (dm.online > 0) { cls += ' online'; pillCls += ' online'; pillTxt = dm.online + '/' + dm.total + ' Online'; }
+        else if (dm.enabled > 0) { cls += ' error'; pillCls += ' error'; pillTxt = 'Offline'; }
+        else { pillTxt = 'Disabled'; }
+      } else if (N.server && N.server.enabled) {
+        cls += ' online'; pillCls += ' online'; pillTxt = 'Node Ready';
+      }
+      if (d) d.className = cls;
+      if (S.drawer === 'nodes') {
+        var p = $('rzs-bot-hpill');
+        if (p) { p.className = pillCls; p.innerHTML = '<i></i><span>' + esc(pillTxt) + '</span>'; }
+      }
+    }
+    function fetchNodes(silent) {
+      var N = nodesState();
+      return api(PREFIX + '/api/nodes').then(function (d) {
+        N.data = d; N.loaded = true; paintNodesDot();
+        return d;
+      }).catch(function (e) { if (!silent) toast(e.message || 'خطا در خواندن نودها', 'Error'); });
+    }
+    function fetchNodeServer(silent) {
+      var N = nodesState();
+      return api(PREFIX + '/api/node/server').then(function (d) {
+        N.server = d; N.serverLoaded = true; paintNodesDot();
+        return d;
+      }).catch(function (e) { if (!silent) toast(e.message || 'خطا در خواندن وضعیت نود', 'Error'); });
+    }
+    function loadNodesAll() {
+      return Promise.all([fetchNodes(true), fetchNodeServer(true)]).then(function () {
+        var N = nodesState();
+        if (S.drawer === 'nodes' && !N.formOpen) renderNodesDrawer();
+      });
+    }
+    function openNodes(tab) {
+      var N = nodesState();
+      if (tab === 'remote' || tab === 'server') N.tab = tab;
+      var tabs = document.querySelectorAll('.rzs-tab');
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-nodes') === '1');
+      openDrawer('nodes');
+    }
+    function nodesSubnavHtml(N) {
+      var tabs = [['remote', 'نودهای متصل', 'server'], ['server', 'سرویس‌دهندهٔ نود', 'globe']];
+      var h = '<div class="rzs-bot-subnav" role="tablist" aria-label="بخش‌های نود">';
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        h += '<button type="button" role="tab" aria-selected="' + (N.tab === t[0] ? 'true' : 'false') + '" data-ntab="' + t[0] + '" class="' + (N.tab === t[0] ? 'active' : '') + '">' +
+          '<span class="rzs-bot-tic" aria-hidden="true">' + (IC[t[2]] || '') + '</span><span>' + t[1] + '</span></button>';
+      }
+      return h + '</div>';
+    }
+    function nField(id, label, value, type, placeholder, dir, maxlen) {
+      return '<div class="rzs-fld"><label class="rzs-label" for="' + id + '">' + label + '</label><input class="rzs-field" id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value == null ? '' : String(value)) + '" placeholder="' + esc(placeholder || '') + '" autocomplete="off" spellcheck="false"' + (maxlen ? ' maxlength="' + maxlen + '"' : '') + ' dir="' + (dir || 'rtl') + '"></div>';
+    }
+    function nodeCardHtml(n, N) {
+      var online = !!n.online;
+      var enabled = n.enabled !== false;
+      var chip = !enabled ? '<span class="rzs-bot-chip">غیرفعال</span>' : (online ? '<span class="rzs-bot-chip approved">آنلاین</span>' : '<span class="rzs-bot-chip rejected">آفلاین</span>');
+      var flag = n.flag || nodeFlagOf(n.code);
+      var busyTest = N.testing === n.id;
+      var busySync = N.syncing === n.id;
+      return '<div class="rzs-bot-card rzs-node-card" data-nid="' + esc(n.id) + '">' +
+        '<div class="rzs-node-head">' +
+          '<span class="rzs-node-flag" aria-hidden="true">' + esc(flag || '🌐') + '</span>' +
+          '<div class="rzs-node-title"><b>' + esc(n.name) + (n.code ? ' <em dir="ltr">· ' + esc(n.code) + '</em>' : '') + '</b><span>' + esc(n.baseUrl) + '</span></div>' +
+          chip +
+        '</div>' +
+        '<div class="rzs-node-grid">' +
+          '<div class="rzs-node-cell"><i>' + IC.clock + '</i><span>آخرین سینک</span><b>' + esc(timeAgoFa(n.lastOkAt)) + '</b></div>' +
+          '<div class="rzs-node-cell"><i>' + IC.wifi + '</i><span>پینگ</span><b dir="ltr" style="text-align:right">' + (n.latencyMs != null ? esc(String(n.latencyMs)) + ' ms' : '—') + '</b></div>' +
+          '<div class="rzs-node-cell"><i>' + IC.users + '</i><span>کاربران سینک‌شده</span><b>' + fmtNum(n.remoteUsers || 0) + '</b></div>' +
+          '<div class="rzs-node-cell"><i>' + IC.activity + '</i><span>ترافیک نود</span><b dir="ltr" style="text-align:right">' + fmtBytes((n.traffic && n.traffic.total) || 0) + '</b></div>' +
+        '</div>' +
+        ((!online && enabled && n.lastError) ? '<div class="rzs-bot-err" style="margin-top:8px">' + esc(n.lastError) + '</div>' : '') +
+        '<div class="rzs-node-acts">' +
+          '<button type="button" class="rzs-btn primary sm" data-nact="test" data-nid="' + esc(n.id) + '"' + (busyTest ? ' disabled' : '') + '>' + IC.zap + (busyTest ? 'در حال تست…' : 'تست اتصال') + '</button>' +
+          '<button type="button" class="rzs-btn sm" data-nact="sync" data-nid="' + esc(n.id) + '"' + (busySync ? ' disabled' : '') + '>' + IC.refresh + (busySync ? 'در حال سینک…' : 'هم‌گام‌سازی') + '</button>' +
+          '<button type="button" class="rzs-btn ghost sm" data-nact="edit" data-nid="' + esc(n.id) + '">' + IC.edit + 'ویرایش</button>' +
+          '<button type="button" class="rzs-btn ghost sm" data-nact="toggle" data-nid="' + esc(n.id) + '">' + IC.power + (enabled ? 'خاموش' : 'روشن') + '</button>' +
+          '<button type="button" class="rzs-btn danger sm" data-nact="del" data-nid="' + esc(n.id) + '">' + IC.trash + (N.confirmDel === n.id ? 'حذف قطعی؟' : 'حذف') + '</button>' +
+        '</div>' +
+      '</div>';
+    }
+    function nodeFormHtml(N, d) {
+      var ed = null;
+      var list = (d && d.nodes) || [];
+      for (var i = 0; i < list.length; i++) if (list[i].id === N.editId) ed = list[i];
+      return '<div class="rzs-bot-card rzs-nodes-form">' +
+        '<div class="rzs-bot-sec"><span class="rzs-bot-sic" aria-hidden="true">' + (ed ? IC.edit : IC.plus) + '</span><span>' + (ed ? 'ویرایش نود' : 'افزودن نود جدید') + '</span><em>' + (ed ? esc(ed.tag) : 'Remote Node') + '</em></div>' +
+        (N.err ? '<div class="rzs-bot-err" style="margin-bottom:10px">' + esc(N.err) + '</div>' : '') +
+        '<div class="rzs-node-row">' +
+          '<div class="rzs-fld rzs-node-codecell"><label class="rzs-label" for="rzs-node-code">کد کشور</label><input class="rzs-field" id="rzs-node-code" type="text" maxlength="2" placeholder="US" autocomplete="off" spellcheck="false" dir="ltr" value="' + esc(ed ? (ed.code || '') : '') + '"></div>' +
+          '<div class="rzs-fld" style="flex:1 1 auto;min-width:0"><label class="rzs-label" for="rzs-node-name">نام نود</label><input class="rzs-field" id="rzs-node-name" type="text" maxlength="60" placeholder="مثلاً Dallas US" autocomplete="off" spellcheck="false" dir="rtl" value="' + esc(ed ? ed.name : '') + '"></div>' +
+        '</div>' +
+        nField('rzs-node-url', 'نشانی نود (Node URL)', ed ? ed.baseUrl : '', 'text', 'http://host:port/panelPath', 'ltr', 200) +
+        '<div class="rzs-fld"><label class="rzs-label" for="rzs-node-secret">Secret نود</label>' +
+          '<div class="rzs-node-secret"><input class="rzs-field" id="rzs-node-secret" type="password" autocomplete="off" spellcheck="false" dir="ltr" placeholder="' + (ed ? 'خالی بگذار تا عوض نشود' : 'Secret پنل مقابل') + '"><button type="button" class="rzs-node-eye" data-nact="toggleSecret" aria-label="نمایش سکرت">' + IC.eye + '</button></div></div>' +
+        '<label class="rzs-bot-check"><input type="checkbox" id="rzs-node-enabled"' + (!ed || ed.enabled !== false ? ' checked' : '') + '><span class="rzs-sw" aria-hidden="true"></span><span class="rzs-sw-lb">نود فعال باشد و در اشتراک‌ها بیاید</span></label>' +
+        '<div class="rzs-bot-actions">' +
+          '<button type="button" class="rzs-btn primary" data-nact="save"' + (N.saving ? ' disabled' : '') + '>' + (N.saving ? '<span class="rzs-spin"></span>' : IC.check) + (N.saving ? 'در حال ذخیره و اتصال…' : 'ذخیره و اتصال') + '</button>' +
+          '<button type="button" class="rzs-btn ghost" data-nact="cancel">' + IC.close + 'انصراف</button>' +
+        '</div>' +
+      '</div>';
+    }
+    function nodesRemoteHtml(N) {
+      var d = N.data || { nodes: [], summary: { total: 0, enabled: 0, online: 0, syncedUsers: 0, traffic: { total: 0 } }, intervalSec: 10 };
+      var sm = d.summary || {};
+      if (N.formOpen) return nodeFormHtml(N, d);
+      var total = sm.total || 0; var online = sm.online || 0; var enabledCount = sm.enabled || 0;
+      var anyOnline = online > 0;
+      var h = '';
+      h += '<div class="rzs-bot-banner">' +
+        '<div class="rzs-bot-banner-head">' +
+          '<span class="rzs-bot-state ' + (anyOnline ? 'online' : (enabledCount > 0 ? 'error' : '')) + '"><i></i>' + (anyOnline ? (online + ' از ' + total + ' نود آنلاین') : (total ? 'نودها آفلاین هستند' : 'بدون نود')) + '</span>' +
+          '<span class="rzs-bot-chip">' + IC.refresh + 'هم‌گام‌سازی هر ' + esc(String(d.intervalSec || 10)) + ' ثانیه</span>' +
+        '</div>' +
+        '<div class="rzs-bot-hero">' +
+          '<span class="rzs-bot-hero-ic" aria-hidden="true">' + IC.server + '</span>' +
+          '<div class="rzs-bot-hero-tx"><b class="rzs-bot-handle">شبکهٔ چند-نودی</b><span>کاربران، حجم و قطع خودکار روی نودهای متصل هم‌گام می‌شود</span></div>' +
+        '</div>' +
+        '<div class="rzs-bot-muted">هر نود با نشانی و Secret خودش به این پنل وصل می‌شود. نود خاموش یا قطع هیچ اثری روی نودهای محلی و ربات ندارد.</div>' +
+      '</div>';
+      h += '<div class="rzs-bot-stats">' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic green" aria-hidden="true">' + IC.server + '</span><span class="rzs-bot-stat-lb">نودهای آنلاین</span></div><b>' + fmtNum(online) + ' <small>از ' + fmtNum(total) + '</small></b></div>' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic" aria-hidden="true">' + IC.users + '</span><span class="rzs-bot-stat-lb">کاربران سینک‌شده</span></div><b>' + fmtNum(sm.syncedUsers || 0) + '</b></div>' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic violet" aria-hidden="true">' + IC.activity + '</span><span class="rzs-bot-stat-lb">ترافیک نودها</span></div><b dir="ltr" style="text-align:right">' + fmtBytes((sm.traffic && sm.traffic.total) || 0) + '</b></div>' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic amber" aria-hidden="true">' + IC.link + '</span><span class="rzs-bot-stat-lb">نودهای محلی</span></div><b>' + fmtNum((S.health && Array.isArray(S.health.nodes)) ? S.health.nodes.length : 0) + '</b></div>' +
+      '</div>';
+      h += '<div class="rzs-nodes-headrow">' +
+        '<div class="rzs-bot-sec"><span class="rzs-bot-sic" aria-hidden="true">' + IC.server + '</span><span>نودهای متصل</span><em>' + fmtNum(total) + ' نود</em></div>' +
+        '<div class="rzs-nodes-headacts">' +
+          '<button type="button" class="rzs-btn primary sm" data-nact="add">' + IC.plus + 'افزودن نود</button>' +
+          (total > 0 ? '<button type="button" class="rzs-btn ghost sm" data-nact="syncAll"' + (N.syncing === 'all' ? ' disabled' : '') + '>' + IC.refresh + 'هم‌گام‌سازی همه</button>' : '') +
+        '</div>' +
+      '</div>';
+      if (!d.nodes || !d.nodes.length) {
+        h += '<div class="rzs-bot-empty">' + IC.server + '<span>هنوز نودی اضافه نشده است</span><small>در پنل سرور دیگر، بخش «نودها ← سرویس‌دهندهٔ نود» را روشن کن؛ بعد نشانی نود و Secret را اینجا وارد کن.</small></div>';
+        return h;
+      }
+      for (var i = 0; i < d.nodes.length; i++) h += nodeCardHtml(d.nodes[i], N);
+      return h;
+    }
+    function nodesServerHtml(N) {
+      var srv = N.server;
+      if (!srv) return '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت سرویس‌دهندهٔ نود…</span></div>';
+      var rem = srv.remote || { users: 0, masters: 0, mastersList: [], traffic: { total: 0 } };
+      var ml = rem.mastersList || [];
+      var h = '';
+      h += '<div class="rzs-bot-banner">' +
+        '<div class="rzs-bot-banner-head">' +
+          '<span class="rzs-bot-state ' + (srv.enabled ? 'online' : '') + '"><i></i>' + (srv.enabled ? 'Node Server فعال است' : 'Node Server غیرفعال است') + '</span>' +
+          '<span class="rzs-bot-chip ' + (srv.enabled ? 'approved' : '') + '">' + (srv.enabled ? 'آمادهٔ اتصال پنل‌های دیگر' : 'خاموش') + '</span>' +
+        '</div>' +
+        '<div class="rzs-bot-hero">' +
+          '<span class="rzs-bot-hero-ic" aria-hidden="true">' + IC.globe + '</span>' +
+          '<div class="rzs-bot-hero-tx"><b class="rzs-bot-handle">سرویس‌دهندهٔ نود</b><span>این پنل کاربران پنل‌های دیگر را هم روی خودش اجرا می‌کند</span></div>' +
+        '</div>' +
+        '<div class="rzs-bot-muted">برای اتصال پنل‌های دیگر: این بخش را روشن کن، یک Node Secret بساز و نشانی نود را همراه Secret در بخش «نودهای متصل» پنل مبدأ وارد کن. تا وقتی خاموش است هیچ درخواست بیرونی پذیرفته نمی‌شود و کاربران، ربات و نودهایت کاملاً مستقل کار می‌کنند.</div>' +
+      '</div>';
+      h += '<div class="rzs-bot-card">' +
+        '<div class="rzs-bot-sec"><span class="rzs-bot-sic" aria-hidden="true">' + IC.shield + '</span><span>سرویس‌دهندهٔ نود (برای اتصال پنل‌های دیگر)</span><em>Node Server</em></div>' +
+        '<label class="rzs-bot-check"><input type="checkbox" id="rzs-ns-enabled"' + (srv.enabled ? ' checked' : '') + '><span class="rzs-sw" aria-hidden="true"></span><span class="rzs-sw-lb">نود فعال باشد (پذیرش پنل‌های دیگر)</span></label>' +
+        '<div class="rzs-fld"><label class="rzs-label" for="rzs-ns-secret">Node Secret</label>' +
+          '<div class="rzs-node-secret"><input class="rzs-field" id="rzs-ns-secret" type="password" autocomplete="off" spellcheck="false" dir="ltr" value="' + esc(srv.secret || '') + '" placeholder="سکرت مشترک با پنل مبدأ"><button type="button" class="rzs-node-eye" data-nact="toggleServerSecret" aria-label="نمایش سکرت">' + IC.eye + '</button></div>' +
+          '<div class="rzs-node-secretrow">' +
+            '<button type="button" class="rzs-btn sm" data-nact="genSecret">' + IC.key + 'ساخت سکرت</button>' +
+            '<button type="button" class="rzs-btn ghost sm" data-nact="copySecret">' + IC.copy + 'کپی Secret</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rzs-bot-actions"><button type="button" class="rzs-btn primary" data-nact="saveServer"' + (N.serverBusy ? ' disabled' : '') + '>' + (N.serverBusy ? '<span class="rzs-spin"></span>' : IC.check) + (N.serverBusy ? 'در حال ذخیره…' : 'ذخیره') + '</button></div>' +
+      '</div>';
+      h += '<div class="rzs-bot-card">' +
+        '<div class="rzs-bot-sec"><span class="rzs-bot-sic" aria-hidden="true">' + IC.link + '</span><span>نشانی نود (Node URL)</span></div>' +
+        '<div class="rzs-node-urlbox"><code>' + esc(srv.nodeUrl || '') + '</code><button type="button" class="rzs-btn sm" data-nact="copyUrl">' + IC.copy + 'کپی نشانی</button></div>' +
+        '<div class="rzs-bot-muted">همین نشانی و Secret را در بخش «نودهای متصل» پنل مبدأ وارد کن.</div>' +
+      '</div>';
+      h += '<div class="rzs-bot-card">' +
+        '<div class="rzs-bot-sec"><span class="rzs-bot-sic" aria-hidden="true">' + IC.activity + '</span><span>وضعیت نود</span><em>' + (srv.enabled ? 'Listening' : 'Off') + '</em></div>' +
+        '<div class="rzs-bot-stats rzs-node-stats">' +
+          '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic" aria-hidden="true">' + IC.users + '</span><span class="rzs-bot-stat-lb">کاربران راه دور</span></div><b>' + fmtNum(rem.users || 0) + '</b></div>' +
+          '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic green" aria-hidden="true">' + IC.globe + '</span><span class="rzs-bot-stat-lb">پنل‌های متصل</span></div><b>' + fmtNum(rem.masters || 0) + '</b></div>' +
+          '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic violet" aria-hidden="true">' + IC.activity + '</span><span class="rzs-bot-stat-lb">ترافیک ثبت‌شده</span></div><b dir="ltr" style="text-align:right">' + fmtBytes((rem.traffic && rem.traffic.total) || 0) + '</b></div>' +
+        '</div>' +
+        (ml.length ? '<div class="rzs-node-masters">' + ml.map(function (m) { return '<span class="rzs-bot-chip">' + IC.server + esc(m.name || m.tag) + ' · ' + fmtNum(m.users) + ' کاربر</span>'; }).join('') + '</div>' : '<div class="rzs-bot-muted">هنوز هیچ پنلی به این نود متصل نشده است.</div>') +
+      '</div>';
+      return h;
+    }
+    function renderNodesDrawer() {
+      var body = $('rzs-dw-body'); if (!body) return;
+      var N = nodesState();
+      setDwHead('MULTI-NODE · SYNC', 'نودها', N.tab === 'server' ? 'NODE SERVER' : 'CONNECTED REMOTE NODES', 'server');
+      paintNodesDot();
+      var h = '<div class="rzs-bot rzs-nodes" id="rzs-nodes-root">' + nodesSubnavHtml(N);
+      if (N.tab === 'remote' && !N.loaded) h += '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت نودها…</span></div>';
+      else if (N.tab === 'remote') h += nodesRemoteHtml(N);
+      else if (!N.serverLoaded && !N.server) h += '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت سرویس‌دهندهٔ نود…</span></div>';
+      else h += nodesServerHtml(N);
+      h += '</div>';
+      body.innerHTML = h;
+      bindNodesDrawer();
+      try {
+        var actTab = body.querySelector('.rzs-bot-subnav button.active');
+        if (actTab && actTab.scrollIntoView) actTab.scrollIntoView({ block: 'nearest', inline: 'center' });
+      } catch (e) {}
+    }
+    function bindNodesDrawer() {
+      var root = $('rzs-nodes-root'); if (!root) return;
+      root.onclick = function (ev) {
+        var el = ev.target && ev.target.closest ? ev.target.closest('[data-ntab],[data-nact]') : null;
+        if (!el) return;
+        var N = nodesState();
+        if (el.hasAttribute('data-ntab')) {
+          N.tab = el.getAttribute('data-ntab'); N.err = ''; N.confirmDel = null; N.formOpen = false; N.editId = null;
+          var bd = $('rzs-dw-body'); if (bd) bd.scrollTop = 0;
+          renderNodesDrawer();
+          if (N.tab === 'server') fetchNodeServer(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'server') renderNodesDrawer(); });
+          else fetchNodes(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'remote' && !N.formOpen) renderNodesDrawer(); });
+          return;
+        }
+        var act = el.getAttribute('data-nact'); var nid = el.getAttribute('data-nid') || '';
+        if (act !== 'del') N.confirmDel = null;
+        if (act === 'add') { N.formOpen = true; N.editId = null; N.err = ''; renderNodesDrawer(); return; }
+        if (act === 'edit') { N.formOpen = true; N.editId = nid; N.err = ''; renderNodesDrawer(); return; }
+        if (act === 'cancel') { N.formOpen = false; N.editId = null; N.err = ''; renderNodesDrawer(); return; }
+        if (act === 'toggleSecret') { var si = $('rzs-node-secret'); if (si) { var show = si.type === 'password'; si.type = show ? 'text' : 'password'; el.innerHTML = show ? IC.eyeoff : IC.eye; } return; }
+        if (act === 'toggleServerSecret') { var s2 = $('rzs-ns-secret'); if (s2) { var sh2 = s2.type === 'password'; s2.type = sh2 ? 'text' : 'password'; el.innerHTML = sh2 ? IC.eyeoff : IC.eye; } return; }
+        if (act === 'save') { nodesSaveForm(); return; }
+        if (act === 'test') { nodesTest(nid); return; }
+        if (act === 'sync') { nodesSync(nid); return; }
+        if (act === 'syncAll') { nodesSyncAll(); return; }
+        if (act === 'toggle') { nodesToggle(nid); return; }
+        if (act === 'del') { if (N.confirmDel !== nid) { N.confirmDel = nid; renderNodesDrawer(); return; } nodesDel(nid); return; }
+        if (act === 'genSecret') {
+          var g = $('rzs-ns-secret');
+          if (g) { g.value = randSecretHex(24); g.type = 'text'; }
+          var eye = root.querySelector('[data-nact="toggleServerSecret"]'); if (eye) eye.innerHTML = IC.eyeoff;
+          toast('سکرت جدید ساخته شد — برای اعمال، «ذخیره» را بزن', 'نودها');
+          return;
+        }
+        if (act === 'copySecret') { var c = $('rzs-ns-secret'); var v = c ? c.value : ((N.server && N.server.secret) || ''); if (!v) { toast('ابتدا سکرت بساز', 'نودها'); return; } copyText(v, 'Node Secret'); return; }
+        if (act === 'copyUrl') { copyText((N.server && N.server.nodeUrl) || '', 'Node URL'); return; }
+        if (act === 'saveServer') { nodesSaveServer(); return; }
+      };
+    }
+    function nodesSaveForm() {
+      var N = nodesState();
+      var v = function (id) { var e = $(id); return e ? String(e.value || '').trim() : ''; };
+      var name = v('rzs-node-name'); var code = v('rzs-node-code').toUpperCase(); var url = v('rzs-node-url'); var secret = v('rzs-node-secret');
+      var enabled = !!($('rzs-node-enabled') && $('rzs-node-enabled').checked);
+      if (!url) { N.err = 'نشانی نود (Node URL) را وارد کن.'; renderNodesDrawer(); return; }
+      if (!N.editId && !secret) { N.err = 'Secret نود را وارد کن.'; renderNodesDrawer(); return; }
+      if (code && (code.length !== 2 || code.charCodeAt(0) < 65 || code.charCodeAt(0) > 90 || code.charCodeAt(1) < 65 || code.charCodeAt(1) > 90)) { N.err = 'کد کشور باید دو حرفی باشد (مثل US).'; renderNodesDrawer(); return; }
+      var body = { name: name || 'نود', code: code, baseUrl: url, enabled: enabled };
+      if (secret) body.secret = secret;
+      var editing = N.editId;
+      N.saving = true; N.err = ''; renderNodesDrawer();
+      var p = editing
+        ? api(PREFIX + '/api/nodes/' + encodeURIComponent(editing), { method: 'PATCH', headers: { 'X-BK-Req': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        : api(PREFIX + '/api/nodes', { method: 'POST', headers: { 'X-BK-Req': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      p.then(function (d) {
+        N.saving = false;
+        var nd = d.node || {};
+        if (nd.id) N.editId = nd.id;
+        if (nd.online === false) {
+          N.err = 'ذخیره شد ولی اتصال برقرار نشد: ' + (nd.lastError || 'خطا در اتصال');
+          renderNodesDrawer();
+          fetchNodes(true);
+          toast('اتصال به نود برقرار نشد', 'Error');
+          return;
+        }
+        N.formOpen = false; N.editId = null; N.err = '';
+        toast('نود «' + (nd.name || '') + '» ذخیره و هم‌گام شد', 'نودها');
+        return fetchNodes(true).then(function () { if (S.drawer === 'nodes') renderNodesDrawer(); });
+      }).catch(function (e) { N.saving = false; N.err = e.message || 'خطا در ذخیره نود'; renderNodesDrawer(); });
+    }
+    function nodesTest(id) {
+      var N = nodesState();
+      if (N.testing) return;
+      N.testing = id; renderNodesDrawer();
+      api(PREFIX + '/api/nodes/' + encodeURIComponent(id) + '/test', { method: 'POST', headers: { 'X-BK-Req': '1' } }).then(function (d) {
+        N.testing = null;
+        return fetchNodes(true).then(function () {
+          if (S.drawer === 'nodes') renderNodesDrawer();
+          if (d.ok) toast('اتصال برقرار است' + (d.latencyMs != null ? ' — ' + d.latencyMs + ' میلی‌ثانیه' : '') , 'نودها');
+          else toast(d.error || 'اتصال برقرار نشد', 'Error');
+        });
+      }).catch(function (e) { N.testing = null; renderNodesDrawer(); toast(e.message || 'خطا', 'Error'); });
+    }
+    function nodesSync(id) {
+      var N = nodesState();
+      if (N.syncing) return;
+      N.syncing = id; renderNodesDrawer();
+      api(PREFIX + '/api/nodes/' + encodeURIComponent(id) + '/sync', { method: 'POST', headers: { 'X-BK-Req': '1' } }).then(function (d) {
+        N.syncing = null;
+        return fetchNodes(true).then(function () {
+          if (S.drawer === 'nodes') renderNodesDrawer();
+          if (d.ok) toast('هم‌گام‌سازی انجام شد — ' + fmtNum((d.node && d.node.remoteUsers) || 0) + ' کاربر روی نود', 'نودها');
+          else toast(d.error || 'هم‌گام‌سازی ناموفق بود', 'Error');
+        });
+      }).catch(function (e) { N.syncing = null; renderNodesDrawer(); toast(e.message || 'خطا', 'Error'); });
+    }
+    function nodesSyncAll() {
+      var N = nodesState();
+      if (N.syncing) return;
+      N.syncing = 'all'; renderNodesDrawer();
+      api(PREFIX + '/api/nodes/sync-all', { method: 'POST', headers: { 'X-BK-Req': '1' } }).then(function (d) {
+        N.syncing = null;
+        return fetchNodes(true).then(function () {
+          if (S.drawer === 'nodes') renderNodesDrawer();
+          toast('هم‌گام‌سازی همهٔ نودها انجام شد', 'نودها');
+        });
+      }).catch(function (e) { N.syncing = null; renderNodesDrawer(); toast(e.message || 'خطا', 'Error'); });
+    }
+    function nodesToggle(id) {
+      var N = nodesState();
+      if (N.syncing) return;
+      var nd = null; var list = (N.data && N.data.nodes) || [];
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) nd = list[i];
+      if (!nd) return;
+      var next = nd.enabled === false;
+      N.syncing = id; renderNodesDrawer();
+      api(PREFIX + '/api/nodes/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'X-BK-Req': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: next }) }).then(function () {
+        N.syncing = null;
+        return fetchNodes(true).then(function () {
+          if (S.drawer === 'nodes') renderNodesDrawer();
+          toast(next ? 'نود روشن شد' : 'نود خاموش شد و از اشتراک‌ها حذف شد', 'نودها');
+        });
+      }).catch(function (e) { N.syncing = null; renderNodesDrawer(); toast(e.message || 'خطا', 'Error'); });
+    }
+    function nodesDel(id) {
+      var N = nodesState();
+      if (N.syncing) return;
+      N.syncing = id; N.confirmDel = null; renderNodesDrawer();
+      api(PREFIX + '/api/nodes/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'X-BK-Req': '1' } }).then(function () {
+        N.syncing = null;
+        return fetchNodes(true).then(function () {
+          if (S.drawer === 'nodes') renderNodesDrawer();
+          toast('نود حذف شد', 'نودها');
+        });
+      }).catch(function (e) { N.syncing = null; renderNodesDrawer(); toast(e.message || 'خطا', 'Error'); });
+    }
+    function nodesSaveServer() {
+      var N = nodesState();
+      if (N.serverBusy) return;
+      var enEl = $('rzs-ns-enabled'); var seEl = $('rzs-ns-secret');
+      var enabled = !!(enEl && enEl.checked);
+      var secret = seEl ? String(seEl.value || '').trim() : '';
+      if (enabled && !secret) { toast('برای فعال کردن نود ابتدا یک Secret بساز یا وارد کن', 'Error'); return; }
+      N.serverBusy = true; renderNodesDrawer();
+      api(PREFIX + '/api/node/server', { method: 'PUT', headers: { 'X-BK-Req': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: enabled, secret: secret }) }).then(function (d) {
+        N.serverBusy = false; N.server = d; N.serverLoaded = true;
+        renderNodesDrawer();
+        toast(d.enabled ? ('سرویس‌دهندهٔ نود فعال شد' + (d.cleared ? ' — کاربران راه دور قبلی پاک شدند' : '')) : 'سرویس‌دهندهٔ نود خاموش شد', 'نودها');
+      }).catch(function (e) { N.serverBusy = false; renderNodesDrawer(); toast(e.message || 'خطا در ذخیره', 'Error'); });
     }
 
     /* ----- search ----- */
@@ -5803,6 +6297,7 @@ const RZ_SPACE_JS = `(function () {
     /* ----- wire top-level controls ----- */
     $('rzs-tabs').addEventListener('click', function (ev) {
       var b = ev.target.closest('.rzs-tab'); if (!b) return;
+      if (b.getAttribute('data-nodes')) { openNodes(); return; }
       if (b.getAttribute('data-bot')) { openBot(); return; }
       setMode(b.getAttribute('data-shape'));
     });
@@ -5844,10 +6339,19 @@ const RZ_SPACE_JS = `(function () {
     refreshAll(true);
     loadNet(false, true);
     fetchBotStatus(true);
+    fetchNodes(true); paintNodesDot();
+    fetchNodeServer(true).then(function () { paintNodesDot(); });
     setInterval(function () {
       if (document.hidden) return;
       fetchBotStatus(true);
     }, 8000);
+    setInterval(function () {
+      if (document.hidden) return;
+      fetchNodes(true).then(function () {
+        var N = nodesState();
+        if (S.drawer === 'nodes' && N.tab === 'remote' && !N.formOpen && !N.saving && !N.testing && !N.syncing) renderNodesDrawer();
+      });
+    }, 12000);
     setInterval(function () {
       if (document.hidden) return;
       fetchTraffic(true);
@@ -9938,8 +10442,12 @@ class StateManager {
 
   /** Active BkUsers accounts as [{ id, uuid, tag, name }] for per-user engine configs + stats. */
   getActiveUserAccounts() {
-    try { return (typeof BkUsers !== 'undefined' && BkUsers && BkUsers.activeAccounts) ? BkUsers.activeAccounts() : []; }
-    catch (_) { return []; }
+    let list = [];
+    try { list = (typeof BkUsers !== 'undefined' && BkUsers && BkUsers.activeAccounts) ? BkUsers.activeAccounts() : []; }
+    catch (_) { list = []; }
+    // BK_MULTINODE: remote accounts pushed by a Master panel (empty unless Node Mode is enabled here)
+    try { if (typeof BkNodeRemote !== 'undefined' && BkNodeRemote && typeof BkNodeRemote.activeAccounts === 'function') list = list.concat(BkNodeRemote.activeAccounts()); } catch (_) {}
+    return list;
   }
 
   save() {
@@ -14598,6 +15106,45 @@ function bkBuildInactiveNoticeNode(user, status) {
   };
 }
 
+// ===== BK_MULTINODE: node link blueprint (credential placeholder) + master subscription merge =====
+// The node builds its own share links once with a placeholder UUID; the master swaps in each user's
+// own UUID (the node's engines accept remote users with those UUIDs in every inbound). This keeps
+// the node's transport settings (paths/TLS/host/port) authoritative without per-user round trips.
+const BK_NODE_BLUEPRINT_PLACEHOLDER = '00000000-0000-4000-8000-000000000000';
+function bkNodeBlueprint(stateManager, config) {
+  const st = Object.assign({}, (stateManager && stateManager.state) || {}, { uuid: BK_NODE_BLUEPRINT_PLACEHOLDER });
+  const lg = new LinkGenerator(config, st, 'node');
+  const nodes = lg.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+  const slim = nodes.map((n) => ({
+    name: n.name, type: n.type, label: n.label || '', compat: n.compat !== false,
+    uri: n.uri, clash: n.clash || null,
+    singboxOutbound: Array.isArray(n.singboxOutbound) ? n.singboxOutbound : null
+  }));
+  const rev = crypto.createHash('sha1').update(JSON.stringify(slim)).digest('hex').slice(0, 16);
+  return { placeholder: BK_NODE_BLUEPRINT_PLACEHOLDER, rev, nodes: slim };
+}
+/** Remote (synced) node entries for one user's UUID: [] when no node is enabled+online. */
+function bkRemoteNodesForUuid(userUuid) {
+  try {
+    if (typeof BkNodes !== 'undefined' && BkNodes && typeof BkNodes.subscriptionNodes === 'function') return BkNodes.subscriptionNodes(userUuid) || [];
+  } catch (_) {}
+  return [];
+}
+/** Node-side info payload shared by /api/node/info and the role-aware sync response. */
+function bkNodeModeInfo(stateManager, config, panelPath, requestHost) {
+  const st = (stateManager && stateManager.state) || {};
+  const code = bkNormalizeCountryCode(process.env.SERVER_COUNTRY || process.env.VPN_COUNTRY || process.env.COUNTRY_CODE || st.serverCountryCode || '');
+  let host = ''; let port = 0;
+  try { const lg = new LinkGenerator(config, st, requestHost || 'node'); host = lg.host; port = lg.port; } catch (_) {}
+  const mode = (typeof BkNodeMode !== 'undefined' && BkNodeMode) ? BkNodeMode.get() : { enabled: false, label: '' };
+  const sm = (typeof BkNodeRemote !== 'undefined' && BkNodeRemote) ? BkNodeRemote.summary() : { users: 0, masters: 0, mastersList: [], traffic: { up: 0, down: 0, total: 0 } };
+  return {
+    ok: true, role: 'node', brand: config.brand || BK_CONFIG.brand || '', product: config.product || '', panelPath,
+    label: mode.label || config.brand || BK_CONFIG.brand || '', code, flag: bkFlagOf(code), host, port,
+    remoteUsers: sm.users, masters: sm.mastersList, remoteTraffic: sm.traffic, time: new Date().toISOString()
+  };
+}
+
 // --- Module: lib/panel/http-panel.js ---
 function createHttpPanel(config, stateManager, engineStatusGetter, resolvedHostGetter, onUsersChanged) {
   const app = express();
@@ -18565,6 +19112,122 @@ html.rz-menu-open body .hamburger-btn.active {
   });
 
 
+  // ===== BK_MULTINODE: Nodes drawer API (this panel as Master) + node-side sync API (x-node-secret) =====
+  try {
+    BkNodeMode.init(stateManager.paths.dataDir);
+    BkNodeRemote.init(stateManager.paths.dataDir);
+    BkNodes.init(stateManager.paths.dataDir);
+  } catch (_) {}
+  const bkNodesJson = express.json({ limit: '256kb' });
+  const bkNodesNoStore = (res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); };
+  const bkNodeModeView = () => {
+    const g = BkNodeMode.get();
+    const sm = BkNodeRemote.summary();
+    return {
+      ok: true, enabled: g.enabled, secret: g.secret, label: g.label, hasSecret: g.hasSecret, envFallback: g.envFallback,
+      listening: g.enabled && !!g.secret, nodeUrl: bkBotOrigin() + '/' + panelPath, panelPath, brand: config.brand || BK_CONFIG.brand || '',
+      remote: sm
+    };
+  };
+  // --- node side: only answers when the owner enabled Node Mode in this panel (else 403); secret via x-node-secret (else 401) ---
+  const bkNodeAuth = (req, res, next) => {
+    const g = BkNodeMode.get();
+    if (!g.enabled || !g.secret) return res.status(403).json({ ok: false, error: 'node mode is disabled' });
+    if (!BkNodeMode.verify(req.get('x-node-secret'))) return res.status(401).json({ ok: false, error: 'unauthorized' });
+    return next();
+  };
+  const bkNodeInfoHandler = (req, res) => {
+    bkNodesNoStore(res);
+    try { res.json(bkNodeModeInfo(stateManager, config, panelPath, getRequestHost(req))); }
+    catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+  };
+  const bkNodeBlueprintHandler = (req, res) => {
+    bkNodesNoStore(res);
+    try { res.json(Object.assign({ ok: true }, bkNodeBlueprint(stateManager, config))); }
+    catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+  };
+  const bkNodeSyncHandler = (req, res) => {
+    bkNodesNoStore(res);
+    try {
+      const body = req.body || {};
+      const master = (body.master && typeof body.master === 'object') ? body.master : {};
+      const r = BkNodeRemote.applySync(master.tag, master.name, Array.isArray(body.users) ? body.users : []);
+      if (r.rosterChanged) {
+        try { bkNotifyUsersChanged('node sync: ' + r.master + ' (' + r.users + ' users)'); } catch (_) {}
+        Logger.info('Node sync: master "' + r.master + '" -> ' + r.users + ' remote user(s) (' + r.applied + ' applied, ' + r.removed + ' removed)');
+      }
+      const payload = bkNodeModeInfo(stateManager, config, panelPath, getRequestHost(req));
+      payload.applied = r.applied;
+      payload.removed = r.removed;
+      payload.users = r.users;
+      payload.traffic = r.traffic;
+      try {
+        const bp = bkNodeBlueprint(stateManager, config);
+        payload.blueprintRev = bp.rev;
+        if (String(body.blueprintRev || '') !== bp.rev) payload.blueprint = bp;
+      } catch (_) {}
+      res.json(payload);
+    } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  };
+  // Panel-scoped (/<panelPath>/api/node/*) and root alias (/api/node/*) so the Master can use either
+  // http://host:port/<panelPath> or http://host:port as the node URL.
+  const bkNodeBases = [`/${panelPath}/api/node`, '/api/node'];
+  for (const base of bkNodeBases) {
+    app.get(base + '/info', bkNodeAuth, bkNodeInfoHandler);
+    app.get(base + '/blueprint', bkNodeAuth, bkNodeBlueprintHandler);
+    app.post(base + '/sync', bkNodeAuth, express.json({ limit: '2048kb' }), bkNodeSyncHandler);
+  }
+  // --- master side: session-protected remote node registry (add / edit / enable / disable / delete / test / sync) ---
+  app.get(`/${panelPath}/api/nodes`, bkSessionOnly, (req, res) => { bkNodesNoStore(res); try { res.json(Object.assign({ ok: true }, BkNodes.list())); } catch (err) { res.status(500).json({ ok: false, error: err.message }); } });
+  app.put(`/${panelPath}/api/nodes/interval`, bkSessionOnly, bkSameOrigin, bkNodesJson, (req, res) => {
+    try { bkNodesNoStore(res); const s = BkNodes.setIntervalSec(req.body && req.body.intervalSec); res.json(Object.assign({ ok: true, intervalSec: s }, BkNodes.list())); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/nodes`, bkSessionOnly, bkSameOrigin, bkNodesJson, async (req, res) => {
+    try { bkNodesNoStore(res); const r = await BkNodes.add(req.body || {}); res.status(201).json(Object.assign({ ok: true }, r)); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/nodes/sync-all`, bkSessionOnly, bkSameOrigin, async (req, res) => {
+    try { bkNodesNoStore(res); res.json(Object.assign({ ok: true }, await BkNodes.syncAllNow())); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/nodes/:id/test`, bkSessionOnly, bkSameOrigin, async (req, res) => {
+    try { bkNodesNoStore(res); res.json(Object.assign({ ok: true }, await BkNodes.test(req.params.id))); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/nodes/:id/sync`, bkSessionOnly, bkSameOrigin, async (req, res) => {
+    try { bkNodesNoStore(res); res.json(Object.assign({ ok: true }, await BkNodes.sync(req.params.id))); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.patch(`/${panelPath}/api/nodes/:id`, bkSessionOnly, bkSameOrigin, bkNodesJson, async (req, res) => {
+    try { bkNodesNoStore(res); const r = await BkNodes.update(req.params.id, req.body || {}); res.json(Object.assign({ ok: true }, r)); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  app.delete(`/${panelPath}/api/nodes/:id`, bkSessionOnly, bkSameOrigin, async (req, res) => {
+    try { bkNodesNoStore(res); res.json(await BkNodes.remove(req.params.id)); }
+    catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+  // --- node server (this panel as a node for other panels): manual toggle + secret, stored in node-server.json ---
+  app.get(`/${panelPath}/api/node/server`, bkSessionOnly, (req, res) => { bkNodesNoStore(res); res.json(bkNodeModeView()); });
+  app.put(`/${panelPath}/api/node/server`, bkSessionOnly, bkSameOrigin, bkNodesJson, (req, res) => {
+    try {
+      bkNodesNoStore(res);
+      const body = req.body || {};
+      const patch = {};
+      if (body.enabled !== undefined) patch.enabled = body.enabled === true || body.enabled === 'true';
+      if (body.secret !== undefined) patch.secret = body.secret;
+      if (body.label !== undefined) patch.label = body.label;
+      const info = BkNodeMode.update(patch);
+      let cleared = false;
+      if (!info.enabled) {
+        try { const c = BkNodeRemote.clearAll(); cleared = !!c.cleared; } catch (_) {}
+        if (cleared) { try { bkNotifyUsersChanged('node mode disabled'); } catch (_) {} }
+      }
+      Logger.info('Node Server: ' + (info.enabled ? 'enabled' : 'disabled') + (cleared ? ' — remote users cleared' : ''));
+      res.json(Object.assign(bkNodeModeView(), { cleared }));
+    } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+
   // ===== BK_USERS_APPLIED: admin multi-user API (session only) + public per-user subscriptions (token is the credential) =====
   const bkUsersOrigin = (req) => {
     if (config.publicBaseUrl) return String(config.publicBaseUrl).replace(/\/+$/, '');
@@ -18825,6 +19488,7 @@ html.rz-menu-open body .hamburger-btn.active {
         const pAllowLocal = Boolean(config.allowLocalHostLinks || pHost === '127.0.0.1' || pHost === 'localhost');
         const pCompat = req.query.compat || 'v2ray';
         portalNodes = pLinkGen.getAllNodes({ compat: pCompat, allowLocalHostLinks: pAllowLocal });
+        try { portalNodes = portalNodes.concat(bkRemoteNodesForUuid(user.uuid)); } catch (_) {}
       } catch (err) {
         Logger.warn('Subscription portal could not generate configs: ' + err.message);
         portalNodes = [];
@@ -18845,9 +19509,10 @@ html.rz-menu-open body .hamburger-btn.active {
     const allowLocal = Boolean(config.allowLocalHostLinks || host === '127.0.0.1' || host === 'localhost');
     if (sub === '/clash' || sub === '/clash.yaml') {
       const baseNodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      const remoteNodes = bkRemoteNodesForUuid(user.uuid); // BK_MULTINODE: synced US nodes after the local ones
       // BK_USER_STATUS_NODE: status label first (in the select group only, never in url-test).
       const statusNode = bkBuildUserStatusNode(user, BkUsers.getTraffic(user));
-      const nodes = statusNode ? [statusNode, ...baseNodes] : baseNodes;
+      const nodes = statusNode ? [statusNode, ...baseNodes, ...remoteNodes] : [...baseNodes, ...remoteNodes];
       bkUserSubHeaders(res, user);
       res.setHeader('Content-Type', 'text/yaml; charset=utf-8');
       res.setHeader('Content-Disposition', 'inline; filename="reza-user.yaml"');
@@ -18856,9 +19521,10 @@ html.rz-menu-open body .hamburger-btn.active {
     }
     if (sub === '/sb' || sub === '/sb/raw' || sub === '/sb/base64') {
       const baseNodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      const remoteNodes = bkRemoteNodesForUuid(user.uuid); // BK_MULTINODE: synced remote nodes after the local ones
       // BK_USER_STATUS_NODE: status label first (in the selector only, never in urltest).
       const statusNode = bkBuildUserStatusNode(user, BkUsers.getTraffic(user));
-      const nodes = statusNode ? [statusNode, ...baseNodes] : baseNodes;
+      const nodes = statusNode ? [statusNode, ...baseNodes, ...remoteNodes] : [...baseNodes, ...remoteNodes];
       const jsonStr = linkGen.buildSingBoxClientJson(nodes);
       const isBase64 = sub.endsWith('base64');
       bkUserSubHeaders(res, user);
@@ -18869,7 +19535,7 @@ html.rz-menu-open body .hamburger-btn.active {
     if (sub === '' || sub === '/base64' || sub === '/raw' || sub === '/sub') {
       const wantRaw = sub === '/raw' || (sub === '' && String(req.query.raw || '') === '1');
       const compatMode = req.query.compat || 'v2ray';
-      const nodes = linkGen.getAllNodes({ compat: compatMode, allowLocalHostLinks: allowLocal });
+      const nodes = linkGen.getAllNodes({ compat: compatMode, allowLocalHostLinks: allowLocal }).concat(bkRemoteNodesForUuid(user.uuid));
       // BK_USER_STATUS_NODE: the very first line of every per-user list is the account status link.
       const statusLink = bkBuildUserStatusLink(user, BkUsers.getTraffic(user));
       const uris = nodes.map((n) => n.uri);
@@ -19432,6 +20098,686 @@ const BkUsers = (() => {
   };
 })();
 
+// ===== BK_MULTINODE: multi-node sync core (opt-in; configured only from the web panel Nodes drawer) =====
+// A "node" panel accepts the active users pushed by a Master panel under the isolated tag
+// remote_<masterTag>_<userId>, meters their traffic per tag and reports cumulative bytes back.
+// A Master panel keeps its own users/quotas/expiry authoritative and merges the remote nodes into
+// every per-user subscription. Config lives in <dataDir>/node-server.json (this panel as a node) and
+// <dataDir>/nodes.json (remote nodes this panel drives) - never in git, never hardcoded. Everything
+// is completely isolated: a disabled or unreachable peer never affects this panel's own nodes,
+// users, bot or subscriptions.
+const BkNodeMode = (() => {
+  let file = null;
+  let initDir = null;
+  let st = { v: 1, enabled: false, secret: '', label: '' };
+  const SECRET_RE = /^[A-Za-z0-9._~-]{8,200}$/;
+  const norm = (v) => String(v == null ? '' : v).trim();
+  const envSecret = () => norm(process.env.NODE_SECRET || '');
+  function save() {
+    if (!file) return false;
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = file + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify({ v: 1, enabled: st.enabled === true, secret: st.secret || '', label: st.label || '' }, null, 2), { encoding: 'utf8', mode: 0o600 });
+      fs.renameSync(tmp, file);
+      return true;
+    } catch (err) {
+      Logger.warn('Could not save node-server.json: ' + err.message);
+      return false;
+    }
+  }
+  return {
+    init(dataDir) {
+      if (!dataDir) return;
+      const next = path.join(dataDir, 'node-server.json');
+      if (initDir === next && file) return;
+      initDir = next;
+      file = next;
+      st = { v: 1, enabled: false, secret: '', label: '' };
+      try {
+        const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (raw && typeof raw === 'object') st = { v: 1, enabled: raw.enabled === true, secret: String(raw.secret || ''), label: String(raw.label || '') };
+      } catch (_) { /* no file yet: node mode stays off */ }
+    },
+    ready() { return !!file; },
+    get() {
+      const secret = st.secret || envSecret();
+      const enabled = st.enabled === true;
+      return { enabled, secret, label: String(st.label || ''), hasSecret: !!secret, envFallback: !st.secret && !!envSecret() };
+    },
+    /** True only when the user explicitly enabled node mode in the panel and a secret exists. */
+    active() { const g = this.get(); return g.enabled && !!g.secret; },
+    /** Constant-time check of the x-node-secret header value. */
+    verify(provided) {
+      const g = this.get();
+      if (!g.enabled || !g.secret) return false;
+      const a = crypto.createHash('sha256').update(String(provided == null ? '' : provided)).digest();
+      const b = crypto.createHash('sha256').update(g.secret).digest();
+      try { return crypto.timingSafeEqual(a, b); } catch (_) { return false; }
+    },
+    update(patch = {}) {
+      const next = { enabled: st.enabled === true, secret: st.secret || '', label: String(st.label || '') };
+      if (patch.enabled !== undefined) next.enabled = patch.enabled === true || patch.enabled === 'true' || patch.enabled === 1;
+      if (patch.secret !== undefined) {
+        const s = norm(patch.secret);
+        if (s && !SECRET_RE.test(s)) throw new Error('Secret باید ۸ تا ۲۰۰ کاراکتر باشد و فقط حروف، عدد و . _ ~ - داشته باشد.');
+        next.secret = s;
+      }
+      if (patch.label !== undefined) next.label = norm(patch.label).slice(0, 60);
+      if (next.enabled && !(next.secret || envSecret())) throw new Error('برای فعال کردن نود ابتدا یک Node Secret بساز یا وارد کن.');
+      st = { v: 1, enabled: next.enabled, secret: next.secret, label: next.label };
+      if (!file) { /* in-memory only (tests) */ } else save();
+      return this.get();
+    }
+  };
+})();
+
+const BkNodeRemote = (() => {
+  const PREFIX = 'remote_';
+  const MASTER_RE = /^[a-z0-9][a-z0-9_-]{0,15}$/;
+  const USERID_RE = /^[A-Za-z0-9_.-]{1,40}$/;
+  const MAX_USERS = 2000;
+  let file = null;
+  let initDir = null;
+  let st = { v: 1, updatedAt: null, masters: {} };
+  let saveTimer = null;
+  const nowIso = () => new Date().toISOString();
+  const ensure = () => {
+    if (!st || typeof st !== 'object') st = { v: 1, updatedAt: null, masters: {} };
+    if (!st.masters || typeof st.masters !== 'object' || Array.isArray(st.masters)) st.masters = {};
+    for (const mt of Object.keys(st.masters)) {
+      const m = st.masters[mt];
+      if (!MASTER_RE.test(mt) || !m || typeof m !== 'object' || !m.users || typeof m.users !== 'object' || Array.isArray(m.users)) { delete st.masters[mt]; continue; }
+      for (const uid of Object.keys(m.users)) {
+        const u = m.users[uid];
+        if (!USERID_RE.test(uid) || !u || typeof u !== 'object' || !BK_UUID_RE.test(String(u.uuid || ''))) { delete m.users[uid]; continue; }
+        u.uuid = String(u.uuid).toLowerCase();
+        u.name = String(u.name || uid).slice(0, 80);
+        u.up = Math.max(0, Math.round(Number(u.up) || 0));
+        u.down = Math.max(0, Math.round(Number(u.down) || 0));
+        u.lastAt = u.lastAt || null;
+      }
+    }
+  };
+  function save() {
+    if (!file) return false;
+    ensure();
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = file + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify({ v: 1, updatedAt: nowIso(), masters: st.masters }, null, 2), { encoding: 'utf8', mode: 0o600 });
+      fs.renameSync(tmp, file);
+      return true;
+    } catch (err) {
+      Logger.warn('Could not save remote-users.json: ' + err.message);
+      return false;
+    }
+  }
+  function scheduleSave() {
+    if (saveTimer) return;
+    saveTimer = setTimeout(() => { saveTimer = null; save(); }, 1200);
+    if (saveTimer.unref) saveTimer.unref();
+  }
+  const tagOf = (mt, uid) => PREFIX + mt + '_' + uid;
+  function activeAccounts() {
+    ensure();
+    const out = [];
+    for (const mt of Object.keys(st.masters)) {
+      const m = st.masters[mt];
+      for (const uid of Object.keys(m.users)) {
+        const u = m.users[uid];
+        const tag = tagOf(mt, uid);
+        if (tag.length > 64 || !BK_UUID_RE.test(String(u.uuid || ''))) continue;
+        out.push({ id: tag, uuid: String(u.uuid).toLowerCase(), tag, name: String(u.name || uid), remote: true, master: mt, userId: uid });
+      }
+    }
+    return out;
+  }
+  function signature() {
+    try { return activeAccounts().map((a) => a.tag + ':' + a.uuid).sort().join('|'); } catch (_) { return ''; }
+  }
+  function masterSummary(mt, m) {
+    let up = 0; let down = 0; let users = 0;
+    for (const uid of Object.keys(m.users)) { const u = m.users[uid]; users++; up += u.up || 0; down += u.down || 0; }
+    return { tag: mt, name: m.name || mt, users, up, down, total: up + down, updatedAt: m.updatedAt || null };
+  }
+  return {
+    init(dataDir) {
+      if (!dataDir) return;
+      const next = path.join(dataDir, 'remote-users.json');
+      if (initDir === next && file) return;
+      initDir = next;
+      file = next;
+      st = { v: 1, updatedAt: null, masters: {} };
+      try {
+        const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (raw && raw.masters && typeof raw.masters === 'object' && !Array.isArray(raw.masters)) st = { v: 1, updatedAt: raw.updatedAt || null, masters: raw.masters };
+      } catch (_) { /* no remote users yet */ }
+      ensure();
+      const sm = this.summary();
+      if (sm.users) Logger.info('Remote node users store: ' + file + ' (' + sm.users + ' remote user' + (sm.users === 1 ? '' : 's') + ' from ' + sm.masters + ' master' + (sm.masters === 1 ? '' : 's') + ')');
+    },
+    ready() { return !!file; },
+    activeAccounts,
+    signature,
+    /** Replace the whole roster pushed by one master. Returns applied/removed counts + cumulative traffic. */
+    applySync(masterTag, masterName, users) {
+      ensure();
+      const mt = String(masterTag || '').trim().toLowerCase();
+      if (!MASTER_RE.test(mt)) throw new Error('invalid master tag');
+      if (!Array.isArray(users)) throw new Error('users must be an array');
+      if (users.length > MAX_USERS) throw new Error('too many users');
+      const beforeSig = signature();
+      const prev = (st.masters[mt] && st.masters[mt].users) || {};
+      const nextUsers = {};
+      let applied = 0;
+      for (const raw of users) {
+        const id = String((raw && raw.id) || '').trim();
+        const uuid = String((raw && raw.uuid) || '').trim().toLowerCase();
+        if (!USERID_RE.test(id) || !BK_UUID_RE.test(uuid)) continue;
+        if (tagOf(mt, id).length > 64) continue;
+        const old = prev[id];
+        nextUsers[id] = (old && old.uuid === uuid)
+          ? { uuid, name: String(raw.name || old.name || id).slice(0, 80), up: old.up || 0, down: old.down || 0, lastAt: old.lastAt || null }
+          : { uuid, name: String(raw.name || id).slice(0, 80), up: 0, down: 0, lastAt: null };
+        applied++;
+      }
+      let removed = 0;
+      for (const k of Object.keys(prev)) if (!nextUsers[k]) removed++;
+      const prevName = (st.masters[mt] && st.masters[mt].name) || '';
+      st.masters[mt] = { tag: mt, name: String(masterName || prevName || mt).slice(0, 60), updatedAt: nowIso(), users: nextUsers };
+      st.updatedAt = nowIso();
+      save();
+      const afterSig = signature();
+      const traffic = {};
+      for (const id of Object.keys(nextUsers)) traffic[id] = { up: nextUsers[id].up, down: nextUsers[id].down, lastAt: nextUsers[id].lastAt || null };
+      return { master: mt, applied, removed, users: Object.keys(nextUsers).length, rosterChanged: beforeSig !== afterSig, traffic };
+    },
+    /** Engine stats bridge: accumulate a delta for a remote tag (returns true when the tag is a remote user). */
+    addUsage(tag, upBytes, downBytes) {
+      ensure();
+      const t = String(tag || '');
+      if (!t.startsWith(PREFIX)) return false;
+      for (const mt of Object.keys(st.masters)) {
+        const pre = PREFIX + mt + '_';
+        if (!t.startsWith(pre)) continue;
+        const uid = t.slice(pre.length);
+        const u = st.masters[mt].users[uid];
+        if (!u) return false;
+        const a = Math.max(0, Math.round(Number(upBytes) || 0));
+        const b = Math.max(0, Math.round(Number(downBytes) || 0));
+        if (!a && !b) return true;
+        u.up = (u.up || 0) + a;
+        u.down = (u.down || 0) + b;
+        u.lastAt = nowIso();
+        scheduleSave();
+        return true;
+      }
+      return false;
+    },
+    clearAll() {
+      ensure();
+      const before = signature();
+      const had = Object.keys(st.masters).length > 0;
+      st.masters = {};
+      st.updatedAt = nowIso();
+      save();
+      return { cleared: had, rosterChanged: before !== signature() };
+    },
+    summary() {
+      ensure();
+      let users = 0; let up = 0; let down = 0;
+      const list = [];
+      for (const mt of Object.keys(st.masters)) {
+        const m = st.masters[mt];
+        const s = masterSummary(mt, m);
+        users += s.users; up += s.up; down += s.down;
+        list.push(s);
+      }
+      return { users, masters: list.length, mastersList: list, traffic: { up, down, total: up + down } };
+    },
+    flush() { return save(); }
+  };
+})();
+
+const BkNodes = (() => {
+  const SECRET_RE = /^[A-Za-z0-9._~-]{8,200}$/;
+  const TAG_RE = /^[a-z0-9][a-z0-9_-]{0,15}$/;
+  const DEFAULT_INTERVAL = 10;
+  const HTTP_TIMEOUT_MS = 4000;
+  let dataDir = null;
+  let initDir = null;
+  let cfgFile = null;
+  let cacheFile = null;
+  let cfg = { v: 1, intervalSec: DEFAULT_INTERVAL, nodes: [] };
+  let cache = { v: 1, nodes: {} };
+  let timer = null;
+  let quickTimer = null;
+  let syncing = false;
+  let started = false;
+  const nowIso = () => new Date().toISOString();
+  const brandName = () => {
+    try { return String((typeof BK_CONFIG !== 'undefined' && BK_CONFIG.brand) || 'Panel'); } catch (_) { return 'Panel'; }
+  };
+  function intervalSecFrom(v) { const s = Number(v); return (isFinite(s) && s >= 5 && s <= 300) ? Math.round(s) : DEFAULT_INTERVAL; }
+  function intervalSec() {
+    const s = Number(cfg.intervalSec);
+    return (isFinite(s) && s >= 5 && s <= 300) ? Math.round(s) : DEFAULT_INTERVAL;
+  }
+  function loadCfg() {
+    try {
+      const raw = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
+      if (raw && typeof raw === 'object') {
+        cfg = { v: 1, intervalSec: intervalSecFrom(raw.intervalSec), nodes: Array.isArray(raw.nodes) ? raw.nodes.filter((n) => n && typeof n === 'object' && n.id && n.baseUrl).map((n) => ({
+          id: String(n.id), name: String(n.name || 'Node').slice(0, 60), tag: TAG_RE.test(String(n.tag || '')) ? String(n.tag) : 'node-' + String(n.id).slice(3, 8),
+          code: String(n.code || '').toUpperCase().slice(0, 2), baseUrl: String(n.baseUrl || ''), secret: String(n.secret || ''),
+          enabled: n.enabled !== false, createdAt: n.createdAt || null, updatedAt: n.updatedAt || null
+        })) : [] };
+      }
+    } catch (_) { cfg = { v: 1, intervalSec: DEFAULT_INTERVAL, nodes: [] }; }
+  }
+  function loadCache() {
+    try {
+      const raw = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+      if (raw && raw.nodes && typeof raw.nodes === 'object' && !Array.isArray(raw.nodes)) cache = { v: 1, nodes: raw.nodes };
+    } catch (_) { cache = { v: 1, nodes: {} }; }
+  }
+  function saveCfg() {
+    if (!cfgFile) return false;
+    try {
+      fs.mkdirSync(path.dirname(cfgFile), { recursive: true });
+      const tmp = cfgFile + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify({ v: 1, intervalSec: intervalSec(), nodes: cfg.nodes }, null, 2), { encoding: 'utf8', mode: 0o600 });
+      fs.renameSync(tmp, cfgFile);
+      return true;
+    } catch (err) { Logger.warn('Could not save nodes.json: ' + err.message); return false; }
+  }
+  function saveCache() {
+    if (!cacheFile) return false;
+    try {
+      fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
+      const tmp = cacheFile + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify({ v: 1, nodes: cache.nodes }), { encoding: 'utf8', mode: 0o600 });
+      fs.renameSync(tmp, cacheFile);
+      return true;
+    } catch (err) { Logger.warn('Could not save nodes-cache.json: ' + err.message); return false; }
+  }
+  function normalizeBaseUrl(raw) {
+    let s = String(raw == null ? '' : raw).trim();
+    if (!s) throw new Error('نشانی نود (URL) را وارد کن.');
+    if (!/^https?:\/\//i.test(s)) s = 'http://' + s;
+    let u;
+    try { u = new URL(s); } catch (_) { throw new Error('نشانی نود معتبر نیست. نمونه: http://us-dal03.altare.global:32928/parsa'); }
+    if (!/^https?:$/.test(u.protocol)) throw new Error('نشانی نود باید با http یا https شروع شود.');
+    const pathPart = u.pathname.replace(/\/+$/, '');
+    return u.origin + pathPart;
+  }
+  function normalizeName(v, fallback) {
+    const n = String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
+    if (!n) return fallback || 'نود';
+    if (n.length > 60) throw new Error('نام نود حداکثر ۶۰ کاراکتر است.');
+    return n;
+  }
+  function slugTag(name) {
+    let s = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 12).replace(/-+$/g, '');
+    if (!s || !TAG_RE.test(s)) s = 'node';
+    return s;
+  }
+  function uniqueTag(name) {
+    const base = slugTag(name);
+    const used = new Set(cfg.nodes.map((n) => n.tag));
+    if (!used.has(base)) return base;
+    for (let i = 2; i < 100; i++) { const t = (base.slice(0, 12 - String(i).length - 1) + '-' + i).slice(0, 16); if (TAG_RE.test(t) && !used.has(t)) return t; }
+    return ('n' + crypto.randomBytes(3).toString('hex')).slice(0, 8);
+  }
+  function netErrText(err) {
+    const code = String((err && err.code) || '');
+    const msg = String((err && err.message) || '');
+    if (code === 'ECONNREFUSED') return 'اتصال به نود رد شد (پورت بسته است یا سرویس بالا نیست)';
+    if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return 'نشانی نود پیدا نشد (DNS)';
+    if (code === 'ECONNABORTED' || code === 'ETIMEDOUT' || /timeout/i.test(msg)) return 'مهلت اتصال به نود تمام شد (۴ ثانیه)';
+    if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH') return 'مسیر شبکه تا نود در دسترس نیست';
+    if (/maxContentLength|maxBodyLength/i.test(msg)) return 'پاسخ نود بیش از حد بزرگ بود';
+    return 'اتصال به نود برقرار نشد' + (msg ? ' (' + msg.slice(0, 80) + ')' : '');
+  }
+  function statusText(r) {
+    if (r.status === 401) return 'Secret نود نادرست است (401)';
+    if (r.status === 403) return 'حالت نود روی پنل مقابل خاموش است (403)';
+    if (r.status === 404) return 'نشانی نود اشتباه است — مسیر API پیدا نشد (404)';
+    if (r.status) return 'پاسخ غیرمنتظره از نود (HTTP ' + r.status + ')';
+    return r.error || 'اتصال به نود برقرار نشد';
+  }
+  function ncOf(id) {
+    if (!cache.nodes[id] || typeof cache.nodes[id] !== 'object') cache.nodes[id] = {};
+    return cache.nodes[id];
+  }
+  function isOnline(nc) {
+    if (!nc || nc.online !== true || !nc.lastOkAt) return false;
+    const ttl = Math.max(45000, Math.min(900000, intervalSec() * 4000));
+    return (Date.now() - Date.parse(nc.lastOkAt)) <= ttl;
+  }
+  function row(node) {
+    const nc = cache.nodes[node.id] || {};
+    const code = String(node.code || '').toUpperCase();
+    const up = Math.max(0, Number(nc.trafficUp) || 0);
+    const down = Math.max(0, Number(nc.trafficDown) || 0);
+    const enabled = node.enabled !== false;
+    return {
+      id: node.id, name: node.name, tag: node.tag, code, flag: bkFlagOf(code), baseUrl: node.baseUrl,
+      enabled, hasSecret: !!node.secret,
+      online: enabled && isOnline(nc), latencyMs: nc.latencyMs || null, lastOkAt: nc.lastOkAt || null, lastAttemptAt: nc.lastAttemptAt || null,
+      lastError: nc.lastError || '', lastErrorAt: nc.lastErrorAt || null, remoteUsers: Number(nc.remoteUsers) || 0,
+      traffic: { up, down, total: up + down },
+      blueprintNodes: (nc.blueprint && Array.isArray(nc.blueprint.nodes)) ? nc.blueprint.nodes.length : 0,
+      createdAt: node.createdAt || null, updatedAt: node.updatedAt || null
+    };
+  }
+  function list() {
+    const rows = cfg.nodes.map(row);
+    let online = 0; let syncedUsers = 0; let tUp = 0; let tDown = 0;
+    for (const r of rows) { if (r.online) online++; if (r.enabled) { syncedUsers += r.remoteUsers; tUp += r.traffic.up; tDown += r.traffic.down; } }
+    return { intervalSec: intervalSec(), nodes: rows, summary: { total: rows.length, enabled: rows.filter((r) => r.enabled).length, online, syncedUsers, traffic: { up: tUp, down: tDown, total: tUp + tDown } } };
+  }
+  async function nodeRequest(node, method, pathSuffix, body, timeoutMs) {
+    const url = String(node.baseUrl || '').replace(/\/+$/, '') + '/api/node/' + pathSuffix;
+    const t0 = Date.now();
+    try {
+      const r = await axios.request({
+        method, url,
+        data: body === undefined ? undefined : body,
+        timeout: timeoutMs || HTTP_TIMEOUT_MS,
+        proxy: false,
+        validateStatus: () => true,
+        maxBodyLength: 4 * 1024 * 1024,
+        maxContentLength: 8 * 1024 * 1024,
+        headers: Object.assign({ 'x-node-secret': node.secret || '', 'accept': 'application/json' }, body !== undefined ? { 'content-type': 'application/json' } : {})
+      });
+      return { ok: r.status === 200 && !!r.data && r.data.ok === true, status: r.status, data: r.data || null, ms: Date.now() - t0 };
+    } catch (err) {
+      return { ok: false, status: 0, data: null, ms: Date.now() - t0, error: netErrText(err) };
+    }
+  }
+  async function testConn(node) {
+    const nc = ncOf(node.id);
+    nc.lastAttemptAt = nowIso();
+    const r = await nodeRequest(node, 'GET', 'info');
+    if (r.ok) {
+      nc.online = true;
+      nc.lastOkAt = nowIso();
+      nc.latencyMs = r.ms;
+      nc.lastError = '';
+      nc.lastErrorAt = null;
+      const d = r.data || {};
+      nc.info = { brand: String(d.brand || ''), label: String(d.label || ''), code: String(d.code || ''), host: String(d.host || ''), port: Number(d.port) || 0, remoteUsers: Number(d.remoteUsers) || 0 };
+      if (!node.code) { const c = bkNormalizeCountryCode(d.code || ''); if (c) { node.code = c; node.updatedAt = nowIso(); saveCfg(); } }
+      saveCache();
+      return { ok: true, latencyMs: r.ms, info: nc.info };
+    }
+    nc.online = false;
+    nc.lastError = statusText(r);
+    nc.lastErrorAt = nowIso();
+    saveCache();
+    return { ok: false, error: nc.lastError, status: r.status };
+  }
+  async function syncOne(node) {
+    const nc = ncOf(node.id);
+    nc.lastAttemptAt = nowIso();
+    if (!node.secret) { nc.online = false; nc.lastError = 'Secret نود ثبت نشده است'; nc.lastErrorAt = nowIso(); saveCache(); return { ok: false, error: nc.lastError }; }
+    const accounts = BkUsers.activeAccounts().map((a) => ({ id: a.id, uuid: a.uuid, name: a.name }));
+    const body = { master: { tag: node.tag, name: node.name || brandName() }, users: accounts, blueprintRev: (nc.blueprint && nc.blueprint.rev) || '' };
+    const r = await nodeRequest(node, 'POST', 'sync', body);
+    if (!r.ok) {
+      nc.online = false;
+      nc.lastError = statusText(r);
+      nc.lastErrorAt = nowIso();
+      saveCache();
+      return { ok: false, error: nc.lastError };
+    }
+    const d = r.data || {};
+    nc.online = true;
+    nc.lastOkAt = nowIso();
+    nc.latencyMs = r.ms;
+    nc.lastError = '';
+    nc.lastErrorAt = null;
+    nc.remoteUsers = Number(d.users) || Number(d.remoteUsers) || accounts.length;
+    if (d.blueprint && Array.isArray(d.blueprint.nodes) && d.blueprint.placeholder) nc.blueprint = d.blueprint;
+    if (d.blueprintRev) nc.blueprintRev = String(d.blueprintRev);
+    // Traffic reconciliation: the node reports cumulative per-user bytes; only the delta since the last
+    // sync is added to the master's BkUsers store (persisted baseline -> no double counting on
+    // repeated syncs, engine reloads or master restarts).
+    const seen = (nc.seen && typeof nc.seen === 'object') ? nc.seen : {};
+    const traffic = (d.traffic && typeof d.traffic === 'object') ? d.traffic : {};
+    const newSeen = {};
+    let addedUp = 0; let addedDown = 0; let totalUp = 0; let totalDown = 0;
+    for (const uid of Object.keys(traffic)) {
+      const t = traffic[uid] || {};
+      const up = Math.max(0, Math.round(Number(t.up) || 0));
+      const down = Math.max(0, Math.round(Number(t.down) || 0));
+      totalUp += up; totalDown += down;
+      const old = seen[uid];
+      let dUp = 0; let dDown = 0;
+      if (old) {
+        if (up >= old.up && down >= old.down) { dUp = up - old.up; dDown = down - old.down; }
+        else { dUp = up; dDown = down; } // node counters reset (fresh store): count them once
+      } else { dUp = up; dDown = down; }
+      newSeen[uid] = { up, down };
+      if (dUp || dDown) { try { if (BkUsers.addTraffic(uid, dUp, dDown)) { addedUp += dUp; addedDown += dDown; } } catch (_) {} }
+    }
+    nc.seen = newSeen;
+    nc.trafficUp = totalUp;
+    nc.trafficDown = totalDown;
+    saveCache();
+    if (addedUp || addedDown) { try { BkUserStats.checkActiveSignature(); } catch (_) {} }
+    return { ok: true, latencyMs: r.ms, remoteUsers: nc.remoteUsers, addedUp, addedDown };
+  }
+  async function testAndSync(node) {
+    const t = await testConn(node);
+    if (t.ok) await syncOne(node);
+    return { ok: t.ok, test: t };
+  }
+  async function syncAll() {
+    if (syncing) return { ok: true, skipped: true, results: [] };
+    syncing = true;
+    const results = [];
+    try {
+      const listN = cfg.nodes.filter((n) => n.enabled !== false);
+      for (const n of listN) {
+        try {
+          const r = await syncOne(n);
+          results.push(Object.assign({ id: n.id, name: n.name }, r));
+        } catch (err) { results.push({ id: n.id, name: n.name, ok: false, error: err.message }); }
+      }
+    } finally { syncing = false; }
+    return { ok: true, results };
+  }
+  function scheduleSyncSoon(delayMs) {
+    if (!cfg.nodes.some((n) => n.enabled !== false)) return false;
+    if (quickTimer) return true;
+    quickTimer = setTimeout(() => { quickTimer = null; syncAll().catch(() => {}); }, Math.max(50, Number(delayMs) || 350));
+    if (quickTimer.unref) quickTimer.unref();
+    return true;
+  }
+  function ensureTimer() {
+    if (timer) return;
+    timer = setInterval(() => { if (!cfg.nodes.some((n) => n.enabled !== false)) return; syncAll().catch(() => {}); }, intervalSec() * 1000);
+    if (timer.unref) timer.unref();
+  }
+  function cleanupRemote(node) {
+    // Best effort: tell the node to drop every remote user of this master (never blocks the UI/API).
+    try {
+      nodeRequest(node, 'POST', 'sync', { master: { tag: node.tag, name: node.name || brandName() }, users: [] }).catch(() => {});
+    } catch (_) {}
+  }
+  function subscriptionNodes(userUuid) {
+    const out = [];
+    if (!userUuid) return out;
+    const uid = String(userUuid).toLowerCase();
+    for (const node of cfg.nodes) {
+      if (node.enabled === false) continue;
+      const nc = cache.nodes[node.id];
+      if (!isOnline(nc)) continue;
+      const bp = nc.blueprint;
+      if (!bp || !Array.isArray(bp.nodes) || !bp.nodes.length) continue;
+      const ph = String(bp.placeholder || '');
+      if (!ph) continue;
+      let arr;
+      try {
+        const raw = JSON.stringify(bp.nodes);
+        arr = raw.indexOf(ph) >= 0 ? JSON.parse(raw.split(ph).join(uid)) : JSON.parse(raw);
+      } catch (_) { continue; }
+      for (const n of arr) {
+        if (!n || typeof n !== 'object' || typeof n.uri !== 'string') continue;
+        if (/^vmess:\/\//i.test(n.uri)) {
+          try {
+            const j = Buffer.from(n.uri.slice(8), 'base64').toString('utf8');
+            if (j.indexOf(ph) >= 0) n.uri = 'vmess://' + Buffer.from(j.split(ph).join(uid)).toString('base64');
+          } catch (_) {}
+        }
+        delete n.singboxJson;
+        out.push(n);
+      }
+    }
+    return out;
+  }
+  return {
+    init(dir) {
+      if (!dir) return;
+      const nextCfg = path.join(dir, 'nodes.json');
+      if (initDir === nextCfg && cfgFile) return;
+      initDir = nextCfg;
+      cfgFile = nextCfg;
+      cacheFile = path.join(dir, 'nodes-cache.json');
+      loadCfg();
+      loadCache();
+    },
+    ready() { return !!cfgFile; },
+    intervalSec,
+    list,
+    subscriptionNodes,
+    /** Recompute which remote nodes are currently fresh enough to serve in subscriptions. */
+    row,
+    async add(input = {}) {
+      const name = normalizeName(input.name, 'نود جدید');
+      const baseUrl = normalizeBaseUrl(input.baseUrl);
+      const secret = String(input.secret == null ? '' : input.secret).trim();
+      if (!SECRET_RE.test(secret)) throw new Error('Secret نود باید ۸ تا ۲۰۰ کاراکتر و بدون فاصله باشد.');
+      const rawCode = String(input.code == null ? '' : input.code).trim();
+      const code = rawCode ? bkNormalizeCountryCode(rawCode) : '';
+      if (rawCode && !code) throw new Error('کد کشور باید دو حرفی باشد (مثل US).');
+      const node = {
+        id: 'nd_' + crypto.randomBytes(4).toString('hex'), name, tag: uniqueTag(name), code,
+        baseUrl, secret, enabled: input.enabled === undefined ? true : (input.enabled === true || input.enabled === 'true'),
+        createdAt: nowIso(), updatedAt: nowIso()
+      };
+      cfg.nodes.push(node);
+      saveCfg();
+      ensureTimer();
+      Logger.info('Multi-Node: node added "' + node.name + '" -> ' + node.baseUrl);
+      if (node.enabled) await testAndSync(node);
+      return { node: row(node) };
+    },
+    async update(id, patch = {}) {
+      const node = cfg.nodes.find((n) => n.id === id);
+      if (!node) throw new Error('نود پیدا نشد.');
+      if (patch.name !== undefined) node.name = normalizeName(patch.name, node.name);
+      if (patch.baseUrl !== undefined) {
+        const b = normalizeBaseUrl(patch.baseUrl);
+        if (b !== node.baseUrl) { node.baseUrl = b; delete cache.nodes[id]; }
+      }
+      if (patch.secret !== undefined) {
+        const s = String(patch.secret == null ? '' : patch.secret).trim();
+        if (!SECRET_RE.test(s)) throw new Error('Secret نود باید ۸ تا ۲۰۰ کاراکتر و بدون فاصله باشد.');
+        if (s !== node.secret) {
+          node.secret = s;
+          const nc = ncOf(id);
+          nc.online = false; nc.lastError = ''; nc.lastErrorAt = null; nc.blueprintRev = '';
+        }
+      }
+      if (patch.code !== undefined) {
+        const rawCode = String(patch.code == null ? '' : patch.code).trim();
+        const c = rawCode ? bkNormalizeCountryCode(rawCode) : '';
+        if (rawCode && !c) throw new Error('کد کشور باید دو حرفی باشد (مثل US).');
+        node.code = c;
+      }
+      let toggledOff = false;
+      if (patch.enabled !== undefined) {
+        const en = patch.enabled === true || patch.enabled === 'true';
+        if (en !== (node.enabled !== false)) { node.enabled = en; toggledOff = !en; }
+      }
+      node.updatedAt = nowIso();
+      saveCfg();
+      ensureTimer();
+      if (toggledOff) {
+        const nc = cache.nodes[id];
+        if (nc) { nc.online = false; saveCache(); }
+        cleanupRemote(node);
+        Logger.info('Multi-Node: node disabled "' + node.name + '"');
+      } else if (node.enabled) {
+        await testAndSync(node);
+      }
+      return { node: row(node) };
+    },
+    async remove(id) {
+      const i = cfg.nodes.findIndex((n) => n.id === id);
+      if (i < 0) throw new Error('نود پیدا نشد.');
+      const node = cfg.nodes[i];
+      cfg.nodes.splice(i, 1);
+      delete cache.nodes[id];
+      saveCfg();
+      saveCache();
+      cleanupRemote(node);
+      Logger.info('Multi-Node: node removed "' + node.name + '"');
+      return { ok: true, removed: node.name };
+    },
+    async test(id) {
+      const node = cfg.nodes.find((n) => n.id === id);
+      if (!node) throw new Error('نود پیدا نشد.');
+      const t = await testConn(node);
+      if (t.ok) await syncOne(node);
+      const r = row(node);
+      return { ok: t.ok, error: t.ok ? '' : (t.error || r.lastError || ''), latencyMs: t.latencyMs || null, node: r };
+    },
+    async sync(id) {
+      const node = cfg.nodes.find((n) => n.id === id);
+      if (!node) throw new Error('نود پیدا نشد.');
+      const s = await syncOne(node);
+      return { ok: !!s.ok, error: s.ok ? '' : (s.error || ''), addedUp: s.addedUp || 0, addedDown: s.addedDown || 0, node: row(node) };
+    },
+    async syncAllNow() {
+      const res = await syncAll();
+      return { ok: true, results: res.results, nodes: cfg.nodes.map(row), summary: list().summary };
+    },
+    setIntervalSec(sec) {
+      const s = intervalSecFrom(sec);
+      cfg.intervalSec = s;
+      saveCfg();
+      if (timer) { clearInterval(timer); timer = null; }
+      if (started) ensureTimer();
+      return s;
+    },
+    start(opts = {}) {
+      this.init(opts.dataDir || dataDir);
+      if (started) return;
+      started = true;
+      ensureTimer();
+      const en = cfg.nodes.filter((n) => n.enabled !== false);
+      if (en.length) {
+        Logger.info('Multi-Node Sync: ' + en.length + ' remote node' + (en.length === 1 ? '' : 's') + ' configured — syncing every ' + intervalSec() + 's');
+        if (quickTimer) { clearTimeout(quickTimer); quickTimer = null; }
+        quickTimer = setTimeout(() => { quickTimer = null; syncAll().catch(() => {}); }, 1500);
+        if (quickTimer.unref) quickTimer.unref();
+      }
+    },
+    stop() {
+      if (timer) clearInterval(timer);
+      if (quickTimer) clearTimeout(quickTimer);
+      timer = null; quickTimer = null; started = false;
+    },
+    scheduleSyncSoon,
+    _debug: { syncAll, syncOne, testConn, ncOf, get cfg() { return cfg; }, get cache() { return cache; } }
+  };
+})();
+
 // ===== BK_USER_STATS: per-account traffic poller for Xray StatsService and sing-box v2ray_api =====
 // Both engines expose the v2ray.core.app.stats.command.StatsService gRPC API on loopback; we speak the tiny
 // QueryStats unary call directly over Node http2 (no external binary / dependency needed) with reset=true,
@@ -19622,6 +20968,14 @@ const BkUserStats = (() => {
             if (BkUsers.addTraffic(tag, b.up, b.down)) {
               const a = added[tag] || (added[tag] = { up: 0, down: 0 });
               a.up += b.up; a.down += b.down;
+            } else if (typeof BkNodeRemote !== 'undefined' && BkNodeRemote && typeof BkNodeRemote.addUsage === 'function') {
+              // BK_MULTINODE: user>>>remote_<master>_<user> tags are not local BkUsers; meter them on the node store
+              try {
+                if (BkNodeRemote.addUsage(tag, b.up, b.down)) {
+                  const a2 = added[tag] || (added[tag] = { up: 0, down: 0 });
+                  a2.up += b.up; a2.down += b.down;
+                }
+              } catch (_) {}
             }
           }
           okCount++;
@@ -20152,6 +21506,10 @@ async function startGate(userConfig = {}) {
   Logger.item('Public Port', config.publicPort);
   Logger.item('Panel Path', `/${config.panelPath}`);
   Logger.item('Data Directory', config.paths.dataDir);
+  try {
+    const nm = BkNodeMode.get();
+    Logger.item('Node Server', nm.enabled ? ('enabled' + (nm.secret ? ' — ready for master syncs' : ' (secret missing)')) : 'off — enable it from the Nodes tab to accept other panels');
+  } catch (_) {}
   {
     const dInfo = resolveDataDir.info || { source: 'unknown' };
     const onRw = !!(process.env.RAILWAY_PROJECT_ID || process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_SERVICE_ID || process.env.RAILWAY_PUBLIC_DOMAIN);
@@ -20170,6 +21528,12 @@ async function startGate(userConfig = {}) {
 
   BkTraffic.init(config.paths.dataDir);
   BkUsers.init(config.paths.dataDir);
+  // BK_MULTINODE: opt-in node/multi-node stores (node-server.json, remote-users.json, nodes.json)
+  try {
+    BkNodeMode.init(config.paths.dataDir);
+    BkNodeRemote.init(config.paths.dataDir);
+    BkNodes.init(config.paths.dataDir);
+  } catch (err) { Logger.warn('Multi-node stores failed to load: ' + err.message); }
 
   // 3. Persistent state
   const stateMgr = new StateManager(config.paths, config);
@@ -20259,7 +21623,7 @@ async function startGate(userConfig = {}) {
   try {
     BkUserStats.configureUsersWatch({
       getSignature: () => bkActiveAccountsSignature(stateMgr),
-      onChange: () => { usersReload.schedule('quota-or-expiry'); }
+      onChange: () => { usersReload.schedule('quota-or-expiry'); try { BkNodes.scheduleSyncSoon(); } catch (_) {} }
     });
   } catch (err) {
     Logger.warn('Quota/expiry watcher failed to start: ' + err.message);
@@ -20277,6 +21641,16 @@ async function startGate(userConfig = {}) {
     BkUserStats.start({ endpoints: statEndpoints });
   } catch (err) {
     Logger.warn('Usage stats poller failed to start: ' + err.message);
+  }
+
+  // BK_MULTINODE: master-side sync loop (only active when the owner added + enabled remote nodes in the Nodes drawer)
+  try {
+    BkNodeRemote.init(config.paths.dataDir);
+    BkNodeMode.init(config.paths.dataDir);
+    BkNodes.init(config.paths.dataDir);
+    BkNodes.start({ dataDir: config.paths.dataDir });
+  } catch (err) {
+    Logger.warn('Multi-node sync failed to start: ' + err.message);
   }
 
   let argoInstance = null;
@@ -20303,7 +21677,10 @@ async function startGate(userConfig = {}) {
     argo: !!(argoInstance && argoInstance.process && !argoInstance.process.killed)
   });
 
-  const { server: expressServer, app: expressApp } = createHttpPanel(config, stateMgr, engineStatusGetter, () => resolvedHost, (reason) => usersReload.schedule(reason));
+  const { server: expressServer, app: expressApp } = createHttpPanel(config, stateMgr, engineStatusGetter, () => resolvedHost, (reason) => {
+    try { if (typeof BkNodes !== 'undefined' && BkNodes && BkNodes.scheduleSyncSoon) BkNodes.scheduleSyncSoon(); } catch (_) {}
+    return usersReload.schedule(reason);
+  });
   const tcpRouter = new TcpRouter(config, allocatedPorts, expressServer, expressApp);
   await tcpRouter.start();
 
@@ -20321,6 +21698,8 @@ async function startGate(userConfig = {}) {
   const shutdown = () => {
     Logger.info('Stopping Reza Panel...');
     try { usersReload.dispose(); } catch (_) {}
+    try { BkNodes.stop(); } catch (_) {}
+    try { BkNodeRemote.flush(); } catch (_) {}
     try { BkUserStats.stop(); } catch (_) {}
     try { BkBot.stop(); } catch (_) {}
     if (singboxInstance) singboxInstance.stop();
@@ -22474,5 +23853,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, BkQrCard, bkParseHostHeader, bkFormatOrigin, bkComputePublicOrigin, bkIsLocalHostName, bkNormalizeCustomPlan, calcCustomPlanPrice, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, bkWaitForProcessExit }
+  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, BkQrCard, bkParseHostHeader, bkFormatOrigin, bkComputePublicOrigin, bkIsLocalHostName, bkNormalizeCustomPlan, calcCustomPlanPrice, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, BkNodeMode, BkNodeRemote, BkNodes, bkNodeBlueprint, bkRemoteNodesForUuid, bkNodeModeInfo, bkWaitForProcessExit }
 };
