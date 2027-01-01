@@ -2306,6 +2306,51 @@ html.rzs-on body { color: #e8f6ff !important; }
   .rzs-node-urlbox { flex-direction: column; align-items: stretch; }
   .rzs-node-urlbox .rzs-btn { width: 100%; }
 }
+
+/* ---------- Config visibility (کانفیگ‌ها) sub-tab: global config switches + protocol quick chips ---------- */
+.rzs-cv-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0 0 10px; }
+.rzs-cv-actions .rzs-btn { flex: 0 1 auto; }
+.rzs-cv-dirty { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 999px; font-size: 10.5px; font-weight: 600; line-height: 1; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .035); color: rgba(214, 234, 250, .68); }
+.rzs-cv-dirty i { width: 6px; height: 6px; border-radius: 50%; background: #6b7c93; flex: 0 0 auto; transition: background .2s ease, box-shadow .2s ease; }
+.rzs-cv-dirty.dirty { border-color: rgba(251, 191, 36, .36); background: rgba(251, 191, 36, .09); color: #ffe4a3; }
+.rzs-cv-dirty.dirty i { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, .85); }
+.rzs-cv-protochips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.rzs-cv-pchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(255, 255, 255, .10); background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 18px -12px rgba(0, 0, 0, .85); color: rgba(224, 240, 252, .78); font-family: 'Vazirmatn', 'Outfit', system-ui, sans-serif; font-size: 10.5px; font-weight: 600; line-height: 1; white-space: nowrap; transition: border-color .18s ease, background .18s ease, transform .16s ease, color .18s ease; }
+.rzs-cv-pchip:hover { transform: translateY(-1px); border-color: rgba(160, 225, 255, .3); color: #fff; }
+.rzs-cv-pchip:active { transform: translateY(0) scale(.97); }
+.rzs-cv-pchip i { width: 7px; height: 7px; border-radius: 50%; background: #64748b; flex: 0 0 auto; transition: background .18s ease, box-shadow .18s ease; }
+.rzs-cv-pchip b { font-weight: 700; direction: ltr; color: inherit; }
+.rzs-cv-pchip span { font-family: var(--rzs-mono); font-size: 9.5px; font-weight: 600; color: rgba(196, 224, 248, .6); direction: ltr; }
+.rzs-cv-pchip.on { border-color: rgba(94, 234, 212, .34); background: linear-gradient(180deg, rgba(13, 148, 136, .42), rgba(12, 74, 110, .36)); color: #eafffb; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 18px -12px rgba(0, 0, 0, .85), 0 0 16px -10px rgba(45, 212, 191, .7); }
+.rzs-cv-pchip.on i { background: #5eead4; box-shadow: 0 0 8px rgba(94, 234, 212, .85); }
+.rzs-cv-pchip.on span { color: rgba(190, 245, 235, .78); }
+.rzs-cv-group { padding: 12px 12px 11px; margin-bottom: 10px; }
+.rzs-cv-group .rzs-bot-sec { margin-bottom: 8px; }
+.rzs-cv-nodebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }
+.rzs-cv-flag { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .02em; color: #eaf6ff; white-space: nowrap; background: radial-gradient(circle at 30% 25%, rgba(120, 200, 255, .2), rgba(10, 30, 60, .5)); border: 1px solid rgba(160, 225, 255, .2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.rzs-cv-gcount { margin-inline-start: auto; font-size: 9.5px; font-weight: 600; color: rgba(196, 224, 248, .55); white-space: nowrap; }
+.rzs-cv-row { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 7px; padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .025); cursor: pointer; user-select: none; -webkit-user-select: none; transition: border-color .18s ease, background .18s ease, opacity .18s ease; }
+.rzs-cv-row:hover { border-color: rgba(160, 225, 255, .18); background: rgba(255, 255, 255, .045); }
+.rzs-cv-row.off { opacity: .6; }
+.rzs-cv-row input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.rzs-cv-row .rzs-sw { position: relative; width: 38px; height: 22px; flex: 0 0 38px; border-radius: 999px; display: inline-block; background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .14); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45); transition: background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.rzs-cv-row .rzs-sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(180deg, #f2fbff, #a9c8e0); box-shadow: 0 2px 5px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .8); transition: transform .22s cubic-bezier(.2, 1.2, .3, 1), background .2s ease; }
+.rzs-cv-row input:checked + .rzs-sw { background: linear-gradient(135deg, #0d9488, #0369a1); border-color: rgba(94, 234, 212, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 14px -4px rgba(45, 212, 191, .65); }
+.rzs-cv-row input:checked + .rzs-sw::after { transform: translateX(-16px); background: linear-gradient(180deg, #ffffff, #d9f2ff); }
+.rzs-cv-row input:focus-visible + .rzs-sw { box-shadow: 0 0 0 3px rgba(56, 189, 248, .3); }
+.rzs-cv-info { flex: 1 1 auto; min-width: 0; display: block; }
+.rzs-cv-info b { display: block; font-size: 12px; font-weight: 700; color: #f4fbff; line-height: 1.5; direction: ltr; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rzs-cv-info small { display: block; font-size: 9.5px; font-weight: 500; color: rgba(196, 224, 248, .55); line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rzs-cv-proto { flex: 0 0 auto; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 9px; font-weight: 700; letter-spacing: .03em; color: rgba(180, 236, 255, .92); background: rgba(56, 189, 248, .1); border: 1px solid rgba(140, 220, 255, .18); direction: ltr; white-space: nowrap; }
+.rzs-cv-empty { padding: 4px 2px 2px; }
+@media (max-width: 640px) {
+  .rzs-cv-actions .rzs-btn { flex: 1 1 calc(50% - 4px); }
+  .rzs-cv-dirty { flex: 1 1 100%; height: 30px; }
+  .rzs-cv-row { padding: 8px 9px; gap: 8px; }
+  .rzs-cv-info b { font-size: 11px; }
+  .rzs-cv-proto { font-size: 8.5px; padding: 0 6px; }
+  .rzs-cv-pchip { height: 30px; padding: 0 9px; font-size: 10px; }
+}
 `;
 const RZ_SPACE_JS = `(function () {
   'use strict';
@@ -2396,6 +2441,7 @@ const RZ_SPACE_JS = `(function () {
     shield: _ico('<path d="M12 3 19 6v5.2c0 4.9-3.1 8.3-7 9.8-3.9-1.5-7-4.9-7-9.8V6l7-3Z"/><path d="m9.1 12 2 2 3.9-4"/>'),
     layers: _ico('<path d="m12 3 8.8 4.9L12 12.8 3.2 7.9 12 3Z"/><path d="m3.2 12.3 8.8 4.9 8.8-4.9"/><path d="m3.2 16.6 8.8 4.9 8.8-4.9"/>'),
     sliders: _ico('<path d="M4 6h8M16 6h4M4 12h2.5M10.5 12H20M4 18h9.5M17.5 18H20"/><circle cx="14" cy="6" r="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="15.5" cy="18" r="2"/>'),
+    toggles: _ico('<rect x="3" y="5.2" width="18" height="5.6" rx="2.8"/><circle cx="16.4" cy="8" r="1.7"/><rect x="3" y="13.2" width="18" height="5.6" rx="2.8"/><circle cx="7.6" cy="16" r="1.7"/>', 1.75),
     cpu: _ico('<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx=".8"/><path d="M9.2 3.2v3.3M14.8 3.2v3.3M9.2 17.5v3.3M14.8 17.5v3.3M3.2 9.2h3.3M3.2 14.8h3.3M17.5 9.2h3.3M17.5 14.8h3.3"/>'),
     power: _ico('<path d="M12 3v8.4"/><path d="M6.6 6.4a7.8 7.8 0 1 0 10.8 0"/>'),
     check: _ico('<path d="m5 12.6 4.4 4.4L19 6.8"/>'),
@@ -5835,7 +5881,13 @@ const RZ_SPACE_JS = `(function () {
     /* ----- Multi-node drawer (RTL Persian · frosted glass UI) ----- */
     function nodesState() {
       if (!S.nodes) S.nodes = { tab: 'remote', loaded: false, formOpen: false, editId: null, data: null, server: null, serverLoaded: false, testing: null, syncing: null, saving: false, serverBusy: false, confirmDel: null, err: '' };
-      return S.nodes;
+      var N = S.nodes;
+      if (N.cv === undefined) N.cv = null;
+      if (N.cvLoaded === undefined) N.cvLoaded = false;
+      if (N.cvDraft === undefined) N.cvDraft = null;
+      if (N.cvSaving === undefined) N.cvSaving = false;
+      if (N.cvErr === undefined) N.cvErr = '';
+      return N;
     }
     function randSecretHex(bytes) {
       var a = new Uint8Array(bytes || 24);
@@ -5899,6 +5951,13 @@ const RZ_SPACE_JS = `(function () {
       }).catch(function (e) { if (!silent) toast(e.message || 'خطا در خواندن وضعیت نود', 'Error'); });
     }
     function loadNodesAll() {
+      var N0 = nodesState();
+      if (N0.tab === 'configs') {
+        return Promise.all([fetchConfigsVisibility(true), fetchNodes(true)]).then(function () {
+          var N = nodesState();
+          if (S.drawer === 'nodes' && N.tab === 'configs') renderNodesDrawer();
+        });
+      }
       return Promise.all([fetchNodes(true), fetchNodeServer(true)]).then(function () {
         var N = nodesState();
         if (S.drawer === 'nodes' && !N.formOpen) renderNodesDrawer();
@@ -5906,13 +5965,13 @@ const RZ_SPACE_JS = `(function () {
     }
     function openNodes(tab) {
       var N = nodesState();
-      if (tab === 'remote' || tab === 'server') N.tab = tab;
+      if (tab === 'remote' || tab === 'server' || tab === 'configs') N.tab = tab;
       var tabs = document.querySelectorAll('.rzs-tab');
       for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-nodes') === '1');
       openDrawer('nodes');
     }
     function nodesSubnavHtml(N) {
-      var tabs = [['remote', 'نودهای متصل', 'server'], ['server', 'سرویس‌دهندهٔ نود', 'globe']];
+      var tabs = [['remote', 'نودهای متصل', 'server'], ['server', 'سرویس‌دهندهٔ نود', 'globe'], ['configs', 'کانفیگ‌ها', 'toggles']];
       var h = '<div class="rzs-bot-subnav" role="tablist" aria-label="بخش‌های نود">';
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
@@ -6060,25 +6119,214 @@ const RZ_SPACE_JS = `(function () {
     function renderNodesDrawer() {
       var body = $('rzs-dw-body'); if (!body) return;
       var N = nodesState();
-      setDwHead('MULTI-NODE · SYNC', 'نودها', N.tab === 'server' ? 'NODE SERVER' : 'CONNECTED REMOTE NODES', 'server');
+      setDwHead('MULTI-NODE · SYNC', 'نودها', N.tab === 'server' ? 'NODE SERVER' : (N.tab === 'configs' ? 'GLOBAL CONFIG VISIBILITY' : 'CONNECTED REMOTE NODES'), N.tab === 'configs' ? 'toggles' : 'server');
       paintNodesDot();
+      var sc = body.scrollTop || 0;
       var h = '<div class="rzs-bot rzs-nodes" id="rzs-nodes-root">' + nodesSubnavHtml(N);
       if (N.tab === 'remote' && !N.loaded) h += '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت نودها…</span></div>';
       else if (N.tab === 'remote') h += nodesRemoteHtml(N);
+      else if (N.tab === 'configs') h += nodesConfigsHtml(N);
       else if (!N.serverLoaded && !N.server) h += '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن وضعیت سرویس‌دهندهٔ نود…</span></div>';
       else h += nodesServerHtml(N);
       h += '</div>';
       body.innerHTML = h;
+      body.scrollTop = sc;
       bindNodesDrawer();
       try {
         var actTab = body.querySelector('.rzs-bot-subnav button.active');
         if (actTab && actTab.scrollIntoView) actTab.scrollIntoView({ block: 'nearest', inline: 'center' });
       } catch (e) {}
     }
+    /* ----- Config visibility (کانفیگ‌ها): global config switches + protocol quick-toggle chips ----- */
+    function cvDraftDisabled(N) {
+      var out = [];
+      var d = N.cv;
+      if (!d) return out;
+      var items = d.items || [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (N.cvDraft && N.cvDraft[it.key] === false) out.push(it.key);
+      }
+      out.sort();
+      return out;
+    }
+    function cvIsDirty(N) {
+      if (!N.cv) return false;
+      var a = (N.cv.disabled || []).slice().sort();
+      var b = cvDraftDisabled(N);
+      if (a.length !== b.length) return true;
+      for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return true;
+      return false;
+    }
+    function cvCounts(N) {
+      var out = { total: 0, on: 0 };
+      if (!N.cv) return out;
+      var items = N.cv.items || [];
+      out.total = items.length;
+      for (var i = 0; i < items.length; i++) {
+        var k = items[i].key;
+        if (!N.cvDraft || N.cvDraft[k] !== false) out.on++;
+      }
+      return out;
+    }
+    function cvProtoLabel(p) {
+      var m = { 'VLESS': 'VLESS', 'VMess': 'VMess', 'Trojan': 'Trojan', 'Shadowsocks': 'SS', 'WireGuard': 'WG', 'TUIC': 'TUIC', 'ShadowTLS': 'ShadowTLS', 'Argo': 'ARGO' };
+      return m[p] || String(p || '').toUpperCase();
+    }
+    function cvProtoStats(N) {
+      var order = []; var map = {};
+      if (!N.cv) return { order: order, map: map };
+      var items = N.cv.items || [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var p = it.protocol || 'Config';
+        if (!map[p]) { map[p] = { proto: p, label: cvProtoLabel(p), total: 0, on: 0 }; order.push(p); }
+        map[p].total++;
+        if (!N.cvDraft || N.cvDraft[it.key] !== false) map[p].on++;
+      }
+      return { order: order, map: map };
+    }
+    function configsSetAll(N, on) {
+      if (!N.cv) return;
+      if (!N.cvDraft) N.cvDraft = {};
+      var items = N.cv.items || [];
+      for (var i = 0; i < items.length; i++) N.cvDraft[items[i].key] = !!on;
+      renderNodesDrawer();
+    }
+    function configsToggleProtocol(N, proto) {
+      if (!N.cv || !proto) return;
+      if (!N.cvDraft) N.cvDraft = {};
+      var items = N.cv.items || [];
+      var anyOff = false;
+      for (var i = 0; i < items.length; i++) {
+        if ((items[i].protocol || 'Config') === proto && N.cvDraft[items[i].key] === false) { anyOff = true; break; }
+      }
+      var next = anyOff; // any config of this protocol is off -> turn the whole protocol ON, otherwise turn it OFF
+      for (var j = 0; j < items.length; j++) {
+        if ((items[j].protocol || 'Config') === proto) N.cvDraft[items[j].key] = next;
+      }
+      renderNodesDrawer();
+    }
+    function cvApplyPayload(N, d) {
+      N.cv = d; N.cvLoaded = true; N.cvErr = '';
+      N.cvDraft = {};
+      var items = d.items || [];
+      for (var i = 0; i < items.length; i++) N.cvDraft[items[i].key] = items[i].enabled !== false;
+    }
+    function fetchConfigsVisibility(silent) {
+      var N = nodesState();
+      return api(PREFIX + '/api/configs/visibility').then(function (d) {
+        cvApplyPayload(N, d);
+        return d;
+      }).catch(function (e) {
+        N.cvErr = e.message || 'خطا در خواندن کانفیگ‌ها';
+        if (!silent) toast(N.cvErr, 'Error');
+      });
+    }
+    function configsVisibilitySave() {
+      var N = nodesState();
+      if (!N.cv || N.cvSaving || !cvIsDirty(N)) return;
+      var disabled = cvDraftDisabled(N);
+      N.cvSaving = true; N.cvErr = '';
+      renderNodesDrawer();
+      api(PREFIX + '/api/configs/visibility', { method: 'POST', headers: { 'X-BK-Req': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ disabled: disabled }) }).then(function (d) {
+        N.cvSaving = false;
+        cvApplyPayload(N, d);
+        if (S.drawer === 'nodes') renderNodesDrawer();
+        toast('تنظیمات کانفیگ‌ها ذخیره شد', 'کانفیگ‌ها');
+      }).catch(function (e) {
+        N.cvSaving = false;
+        if (S.drawer === 'nodes') renderNodesDrawer();
+        toast(e.message || 'خطا در ذخیرهٔ کانفیگ‌ها', 'Error');
+      });
+    }
+    function cvRowHtml(it, N) {
+      var on = !N.cvDraft || N.cvDraft[it.key] !== false;
+      return '<label class="rzs-cv-row' + (on ? '' : ' off') + '" data-ckey="' + esc(it.key) + '">' +
+        '<input type="checkbox" data-cact="toggle" data-ckey="' + esc(it.key) + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="rzs-sw" aria-hidden="true"></span>' +
+        '<span class="rzs-cv-info"><b>' + esc(it.label || it.key) + '</b>' + (it.title ? '<small>' + esc(it.title) + '</small>' : '') + '</span>' +
+        '<span class="rzs-cv-proto">' + esc(cvProtoLabel(it.protocol)) + '</span>' +
+      '</label>';
+    }
+    function nodesConfigsHtml(N) {
+      if (!N.cv) {
+        if (N.cvErr) return '<div class="rzs-bot-empty">' + IC.info + '<span>خواندن فهرست کانفیگ‌ها ناموفق بود</span><small>' + esc(N.cvErr) + '</small><button type="button" class="rzs-btn sm" data-cact="retry">' + IC.refresh + 'تلاش دوباره</button></div>';
+        return '<div class="rzs-bot-empty"><span class="rzs-spin"></span><span>در حال خواندن فهرست کانفیگ‌ها…</span></div>';
+      }
+      var d = N.cv;
+      var cnt = cvCounts(N);
+      var dirty = cvIsDirty(N);
+      var groups = d.groups || [];
+      var ps = cvProtoStats(N);
+      var allOn = cnt.total > 0 && cnt.on === cnt.total;
+      var h = '';
+      h += '<div class="rzs-bot-banner">' +
+        '<div class="rzs-bot-banner-head">' +
+          '<span class="rzs-bot-state ' + (allOn ? 'online' : (cnt.on > 0 ? '' : 'error')) + '"><i></i>' + (allOn ? 'همهٔ کانفیگ‌ها فعال هستند' : (cnt.on > 0 ? fmtNum(cnt.on) + ' از ' + fmtNum(cnt.total) + ' کانفیگ فعال' : 'همهٔ کانفیگ‌ها خاموش هستند')) + '</span>' +
+          '<span class="rzs-bot-chip">' + IC.zap + 'اعمال فوری روی اشتراک همهٔ کاربران</span>' +
+        '</div>' +
+        '<div class="rzs-bot-hero">' +
+          '<span class="rzs-bot-hero-ic" aria-hidden="true">' + IC.toggles + '</span>' +
+          '<div class="rzs-bot-hero-tx"><b class="rzs-bot-handle">مدیریت کانفیگ‌ها</b><span>انتخاب کن کدام کانفیگ‌ها در اشتراک همهٔ کاربران دیده شوند</span></div>' +
+        '</div>' +
+        '<div class="rzs-bot-muted">هر کانفیگی که خاموش کنی از همهٔ خروجی‌های اشتراک (V2Ray، Clash، Sing-box و پورتال وب) حذف می‌شود؛ به هستهٔ VPN دست نمی‌زند و بدون ری‌استارت فوراً اعمال می‌شود. نود وضعیت حساب کاربر همیشه سر جایش می‌ماند.</div>' +
+      '</div>';
+      h += '<div class="rzs-bot-stats">' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic green" aria-hidden="true">' + IC.power + '</span><span class="rzs-bot-stat-lb">کانفیگ‌های فعال</span></div><b>' + fmtNum(cnt.on) + ' <small>از ' + fmtNum(cnt.total) + '</small></b></div>' +
+        '<div class="rzs-bot-stat"><div class="rzs-bot-stat-top"><span class="rzs-bot-ic" aria-hidden="true">' + IC.layers + '</span><span class="rzs-bot-stat-lb">کل کانفیگ‌ها</span></div><b>' + fmtNum(cnt.total) + '</b></div>' +
+      '</div>';
+      h += '<div class="rzs-cv-actions">' +
+        '<button type="button" class="rzs-btn sm" data-cact="allOn">' + IC.power + 'روشن کردن همه</button>' +
+        '<button type="button" class="rzs-btn ghost sm" data-cact="allOff">' + IC.power + 'خاموش کردن همه</button>' +
+        '<button type="button" class="rzs-btn primary sm" data-cact="save"' + ((!dirty || N.cvSaving) ? ' disabled' : '') + '>' + (N.cvSaving ? '<span class="rzs-spin"></span>' : IC.check) + (N.cvSaving ? 'در حال ذخیره…' : 'ذخیره') + '</button>' +
+        '<span class="rzs-cv-dirty' + (dirty ? ' dirty' : '') + '"><i></i>' + (dirty ? 'تغییرات ذخیره‌نشده' : 'همه‌چیز ذخیره شده') + '</span>' +
+      '</div>';
+      if (ps.order.length) {
+        h += '<div class="rzs-cv-protochips" role="group" aria-label="خاموش و روشن کردن سریع پروتکل‌ها">';
+        for (var pi = 0; pi < ps.order.length; pi++) {
+          var st = ps.map[ps.order[pi]];
+          var protoOn = st.on === st.total;
+          h += '<button type="button" class="rzs-cv-pchip' + (protoOn ? ' on' : '') + '" data-cact="proto" data-proto="' + esc(st.proto) + '" title="با یک کلیک همهٔ کانفیگ‌های ' + esc(st.label) + ' را خاموش یا روشن کن">' +
+            '<i></i><b>' + esc(st.label) + '</b><span>' + fmtNum(st.on) + '/' + fmtNum(st.total) + '</span></button>';
+        }
+        h += '</div>';
+      }
+      if (!groups.length || !cnt.total) {
+        h += '<div class="rzs-bot-empty">' + IC.toggles + '<span>هیچ کانفیگی برای مدیریت پیدا نشد</span><small>کانفیگ‌های محلی و نودهای متصل اینجا فهرست می‌شوند.</small></div>';
+        return h;
+      }
+      for (var gi = 0; gi < groups.length; gi++) {
+        var g = groups[gi];
+        var giItems = g.items || [];
+        var gOn = 0;
+        for (var k = 0; k < giItems.length; k++) if (!N.cvDraft || N.cvDraft[giItems[k].key] !== false) gOn++;
+        var flagTxt = (g.flag ? g.flag : '') + (g.code ? ' ' + g.code : '');
+        h += '<div class="rzs-bot-card rzs-cv-group" data-cvg="' + esc(g.id) + '">' +
+          '<div class="rzs-bot-sec">' +
+            '<span class="rzs-bot-sic" aria-hidden="true">' + (g.source === 'remote' ? IC.globe : IC.server) + '</span>' +
+            '<span>' + esc(g.source === 'remote' ? (g.title || 'نود متصل') : 'کانفیگ‌های محلی') + '</span>' +
+            '<em>' + fmtNum(giItems.length) + ' کانفیگ</em>' +
+          '</div>' +
+          '<div class="rzs-cv-nodebar">' +
+            '<span class="rzs-cv-flag" aria-hidden="true">' + esc(flagTxt || '🌐') + '</span>' +
+            (g.source === 'remote' ? (g.online ? '<span class="rzs-bot-chip approved">آنلاین</span>' : '<span class="rzs-bot-chip rejected">آفلاین</span>') : '<span class="rzs-bot-chip">محلی</span>') +
+            (g.source === 'remote' && g.nodeEnabled === false ? '<span class="rzs-bot-chip">نود غیرفعال</span>' : '') +
+            '<span class="rzs-cv-gcount">' + fmtNum(gOn) + ' از ' + fmtNum(giItems.length) + ' فعال</span>' +
+          '</div>';
+        if (!giItems.length) {
+          h += '<div class="rzs-bot-muted rzs-cv-empty">هنوز کانفیگی از این نود دریافت نشده است؛ بعد از اولین هم‌گام‌سازی اینجا ظاهر می‌شود.</div>';
+        } else {
+          for (var ri = 0; ri < giItems.length; ri++) h += cvRowHtml(giItems[ri], N);
+        }
+        h += '</div>';
+      }
+      return h;
+    }
     function bindNodesDrawer() {
       var root = $('rzs-nodes-root'); if (!root) return;
       root.onclick = function (ev) {
-        var el = ev.target && ev.target.closest ? ev.target.closest('[data-ntab],[data-nact]') : null;
+        var el = ev.target && ev.target.closest ? ev.target.closest('[data-ntab],[data-nact],[data-cact]') : null;
         if (!el) return;
         var N = nodesState();
         if (el.hasAttribute('data-ntab')) {
@@ -6086,6 +6334,7 @@ const RZ_SPACE_JS = `(function () {
           var bd = $('rzs-dw-body'); if (bd) bd.scrollTop = 0;
           renderNodesDrawer();
           if (N.tab === 'server') fetchNodeServer(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'server') renderNodesDrawer(); });
+          else if (N.tab === 'configs') fetchConfigsVisibility(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'configs') renderNodesDrawer(); });
           else fetchNodes(true).then(function () { if (S.drawer === 'nodes' && N.tab === 'remote' && !N.formOpen) renderNodesDrawer(); });
           return;
         }
@@ -6112,6 +6361,20 @@ const RZ_SPACE_JS = `(function () {
         if (act === 'copySecret') { var c = $('rzs-ns-secret'); var v = c ? c.value : ((N.server && N.server.secret) || ''); if (!v) { toast('ابتدا سکرت بساز', 'نودها'); return; } copyText(v, 'Node Secret'); return; }
         if (act === 'copyUrl') { copyText((N.server && N.server.nodeUrl) || '', 'Node URL'); return; }
         if (act === 'saveServer') { nodesSaveServer(); return; }
+        var cact = el.getAttribute('data-cact') || '';
+        if (cact === 'allOn') { configsSetAll(N, true); return; }
+        if (cact === 'allOff') { configsSetAll(N, false); return; }
+        if (cact === 'proto') { configsToggleProtocol(N, el.getAttribute('data-proto') || ''); return; }
+        if (cact === 'save') { configsVisibilitySave(); return; }
+        if (cact === 'retry') { fetchConfigsVisibility(false).then(function () { if (S.drawer === 'nodes') renderNodesDrawer(); }); return; }
+      };
+      root.onchange = function (ev) {
+        var el = ev.target;
+        if (!el || !el.getAttribute || el.getAttribute('data-cact') !== 'toggle') return;
+        var N = nodesState();
+        if (!N.cvDraft) N.cvDraft = {};
+        N.cvDraft[el.getAttribute('data-ckey') || ''] = !!el.checked;
+        renderNodesDrawer();
       };
     }
     function nodesSaveForm() {
@@ -15106,6 +15369,53 @@ function bkBuildInactiveNoticeNode(user, status) {
   };
 }
 
+// ===== BK_CONFIG_VISIBILITY: shared helpers for the global config switch =====
+/** Human protocol family of an inbound type: 'VLESS-WS-TLS' -> 'VLESS', 'Shadowsocks-WS' -> 'Shadowsocks'. */
+function bkConfigProtocolOf(type) {
+  const t = String(type || '').trim().toLowerCase();
+  if (t.indexOf('vless') === 0) return 'VLESS';
+  if (t.indexOf('vmess') === 0) return 'VMess';
+  if (t.indexOf('trojan') === 0) return 'Trojan';
+  if (t.indexOf('shadowtls') === 0) return 'ShadowTLS';
+  if (t.indexOf('shadowsocks') === 0) return 'Shadowsocks';
+  if (t.indexOf('wireguard') === 0) return 'WireGuard';
+  if (t.indexOf('tuic') === 0) return 'TUIC';
+  return String(type || '').split('-')[0] || 'Config';
+}
+/** First flag emoji inside a remark such as "... | <flag> US" (remote blueprint nodes carry their own flag). */
+function bkConfigFlagFromText(text) {
+  const m = String(text || '').match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+  return m ? m[0] : '';
+}
+function bkConfigAllDisabledLabel() { return '\u26A0\uFE0F در حال حاضر هیچ کانفیگی فعال نیست'; }
+/** Clean Persian notice node served when EVERY config is disabled (keeps Clash/Sing-box/V2Ray output valid). */
+function bkBuildConfigAllDisabledNode() {
+  const label = bkConfigAllDisabledLabel();
+  const uuid = '00000000-0000-4000-8000-000000000000';
+  const sb = { type: 'vless', tag: label, server: BK_STATUS_NODE_HOST, server_port: BK_STATUS_NODE_PORT, uuid };
+  return {
+    name: label,
+    type: 'VLESS-NOTICE',
+    label: 'Config notice',
+    compat: true,
+    statusInfo: true, // kept out of the Auto Select (url-test) groups: it is a notice, not a working proxy
+    notice: true,
+    uri: 'vless://' + uuid + '@' + BK_STATUS_NODE_HOST + ':' + BK_STATUS_NODE_PORT +
+      '?security=&encryption=none&headerType=none&type=tcp#' + encodeURIComponent(label),
+    clash: { name: label, type: 'vless', server: BK_STATUS_NODE_HOST, port: BK_STATUS_NODE_PORT, uuid, network: 'tcp', tls: false },
+    singboxOutbound: [sb],
+    singboxJson: JSON.stringify([sb], null, 2)
+  };
+}
+/** True when at least one REAL config (not the per-user status label / notice) is in the list. */
+function bkHasVisibleConfigNode(nodes) {
+  return Array.isArray(nodes) && nodes.some((n) => n && !n.statusInfo && !n.notice);
+}
+/** Edge case: all configs disabled -> swap the empty list for the clean Persian notice node. */
+function bkEnsureVisibleConfigNodes(nodes) {
+  return bkHasVisibleConfigNode(nodes) ? nodes : [bkBuildConfigAllDisabledNode()];
+}
+
 // ===== BK_MULTINODE: node link blueprint (credential placeholder) + master subscription merge =====
 // The node builds its own share links once with a placeholder UUID; the master swaps in each user's
 // own UUID (the node's engines accept remote users with those UUIDs in every inbound). This keeps
@@ -15114,7 +15424,8 @@ const BK_NODE_BLUEPRINT_PLACEHOLDER = '00000000-0000-4000-8000-000000000000';
 function bkNodeBlueprint(stateManager, config) {
   const st = Object.assign({}, (stateManager && stateManager.state) || {}, { uuid: BK_NODE_BLUEPRINT_PLACEHOLDER });
   const lg = new LinkGenerator(config, st, 'node');
-  const nodes = lg.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+  let nodes = lg.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+  try { nodes = BkConfigVisibility.filterLocalNodes(nodes); } catch (_) {} // BK_CONFIG_VISIBILITY: off configs are never offered to remote masters
   const slim = nodes.map((n) => ({
     name: n.name, type: n.type, label: n.label || '', compat: n.compat !== false,
     uri: n.uri, clash: n.clash || null,
@@ -19116,6 +19427,7 @@ html.rz-menu-open body .hamburger-btn.active {
   try {
     BkNodeMode.init(stateManager.paths.dataDir);
     BkNodeRemote.init(stateManager.paths.dataDir);
+    BkConfigVisibility.init(stateManager.paths.dataDir);
     BkNodes.init(stateManager.paths.dataDir);
   } catch (_) {}
   const bkNodesJson = express.json({ limit: '256kb' });
@@ -19225,6 +19537,74 @@ html.rz-menu-open body .hamburger-btn.active {
       }
       Logger.info('Node Server: ' + (info.enabled ? 'enabled' : 'disabled') + (cleared ? ' — remote users cleared' : ''));
       res.json(Object.assign(bkNodeModeView(), { cleared }));
+    } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
+  });
+
+  // ===== BK_CONFIG_VISIBILITY: admin API for the global config selector (which configs every subscription shows) =====
+  const bkConfigVisibilityGroups = (req) => {
+    let localNodes = []; let localFlag = ''; let localCode = '';
+    try {
+      const lg = new LinkGenerator(config, stateManager.state, getRequestHost(req));
+      localNodes = lg.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      const tag = String(lg._countryTag() || '').trim();
+      const m = tag.match(/^(.*)\s+([A-Z]{2})$/);
+      if (m) { localFlag = m[1].trim(); localCode = m[2]; } else { localFlag = tag || '\u{1F30D}'; }
+    } catch (err) { Logger.warn('Config visibility: local list failed: ' + err.message); }
+    const localItems = []; const seenLocal = new Set();
+    for (const n of localNodes) {
+      if (!n || n.statusInfo || n.notice) continue;
+      const type = String(n.type || '').trim();
+      if (!type) continue;
+      const key = BkConfigVisibility.localKey(type);
+      if (seenLocal.has(key)) continue;
+      seenLocal.add(key);
+      localItems.push({
+        key, label: type, title: String(n.label || ''), type, protocol: bkConfigProtocolOf(type),
+        source: 'local', flag: localFlag, code: localCode, enabled: !BkConfigVisibility.isDisabled(key)
+      });
+    }
+    const groups = [{ id: 'local', title: 'کانفیگ‌های محلی', source: 'local', flag: localFlag, code: localCode, items: localItems }];
+    let remoteNodes = [];
+    try { remoteNodes = BkNodes.blueprintConfigs(); } catch (_) { remoteNodes = []; }
+    for (const rn of remoteNodes) {
+      const items = []; const seen = new Set();
+      for (const c of (rn.configs || [])) {
+        const type = String(c.type || '').trim();
+        if (!type) continue;
+        const key = BkConfigVisibility.remoteKey(rn.nodeId, type);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push({
+          key, label: type, title: String(c.label || ''), type, protocol: bkConfigProtocolOf(type),
+          source: 'remote', nodeId: rn.nodeId, nodeName: rn.name,
+          flag: rn.flag || bkConfigFlagFromText(c.name) || '\u{1F310}', code: rn.code || '', enabled: !BkConfigVisibility.isDisabled(key)
+        });
+      }
+      groups.push({
+        id: 'remote:' + rn.nodeId, title: rn.name, source: 'remote', nodeId: rn.nodeId,
+        flag: rn.flag || '', code: rn.code || '', online: !!rn.online, nodeEnabled: rn.enabled !== false,
+        baseUrl: rn.baseUrl || '', items
+      });
+    }
+    const items = [].concat(...groups.map((g) => g.items));
+    const enabledCount = items.filter((i) => i.enabled).length;
+    return { groups, items, totalCount: items.length, enabledCount, disabledCount: items.length - enabledCount };
+  };
+  app.get(`/${panelPath}/api/configs/visibility`, bkSessionOnly, (req, res) => {
+    try {
+      bkNodesNoStore(res);
+      res.json(Object.assign({ ok: true, disabled: BkConfigVisibility.disabled() }, bkConfigVisibilityGroups(req)));
+    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+  });
+  app.post(`/${panelPath}/api/configs/visibility`, bkSessionOnly, bkSameOrigin, bkNodesJson, (req, res) => {
+    try {
+      bkNodesNoStore(res);
+      const body = req.body || {};
+      if (!Object.prototype.hasOwnProperty.call(body, 'disabled')) return res.status(400).json({ ok: false, error: 'فیلد disabled (فهرست کد کانفیگ‌های خاموش) لازم است.' });
+      const saved = BkConfigVisibility.setDisabled(body.disabled);
+      const payload = bkConfigVisibilityGroups(req);
+      Logger.info('Config visibility: ' + saved.disabled.length + ' disabled — ' + payload.enabledCount + '/' + payload.totalCount + ' enabled');
+      res.json(Object.assign({ ok: true, disabled: saved.disabled, savedAt: new Date().toISOString() }, payload));
     } catch (err) { res.status(400).json({ ok: false, error: err.message }); }
   });
 
@@ -19488,7 +19868,9 @@ html.rz-menu-open body .hamburger-btn.active {
         const pAllowLocal = Boolean(config.allowLocalHostLinks || pHost === '127.0.0.1' || pHost === 'localhost');
         const pCompat = req.query.compat || 'v2ray';
         portalNodes = pLinkGen.getAllNodes({ compat: pCompat, allowLocalHostLinks: pAllowLocal });
+        try { portalNodes = BkConfigVisibility.filterLocalNodes(portalNodes); } catch (_) {}
         try { portalNodes = portalNodes.concat(bkRemoteNodesForUuid(user.uuid)); } catch (_) {}
+        portalNodes = bkEnsureVisibleConfigNodes(portalNodes); // BK_CONFIG_VISIBILITY: all-off -> clean Persian notice node
       } catch (err) {
         Logger.warn('Subscription portal could not generate configs: ' + err.message);
         portalNodes = [];
@@ -19508,11 +19890,12 @@ html.rz-menu-open body .hamburger-btn.active {
     const linkGen = new LinkGenerator(config, perState, host);
     const allowLocal = Boolean(config.allowLocalHostLinks || host === '127.0.0.1' || host === 'localhost');
     if (sub === '/clash' || sub === '/clash.yaml') {
-      const baseNodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      const baseNodes = BkConfigVisibility.filterLocalNodes(linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true })); // BK_CONFIG_VISIBILITY
       const remoteNodes = bkRemoteNodesForUuid(user.uuid); // BK_MULTINODE: synced US nodes after the local ones
       // BK_USER_STATUS_NODE: status label first (in the select group only, never in url-test).
       const statusNode = bkBuildUserStatusNode(user, BkUsers.getTraffic(user));
-      const nodes = statusNode ? [statusNode, ...baseNodes, ...remoteNodes] : [...baseNodes, ...remoteNodes];
+      const visibleNodes = bkEnsureVisibleConfigNodes([...baseNodes, ...remoteNodes]); // BK_CONFIG_VISIBILITY: all-off -> notice node
+      const nodes = statusNode ? [statusNode, ...visibleNodes] : visibleNodes;
       bkUserSubHeaders(res, user);
       res.setHeader('Content-Type', 'text/yaml; charset=utf-8');
       res.setHeader('Content-Disposition', 'inline; filename="reza-user.yaml"');
@@ -19520,11 +19903,12 @@ html.rz-menu-open body .hamburger-btn.active {
       return;
     }
     if (sub === '/sb' || sub === '/sb/raw' || sub === '/sb/base64') {
-      const baseNodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+      const baseNodes = BkConfigVisibility.filterLocalNodes(linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true })); // BK_CONFIG_VISIBILITY
       const remoteNodes = bkRemoteNodesForUuid(user.uuid); // BK_MULTINODE: synced remote nodes after the local ones
       // BK_USER_STATUS_NODE: status label first (in the selector only, never in urltest).
       const statusNode = bkBuildUserStatusNode(user, BkUsers.getTraffic(user));
-      const nodes = statusNode ? [statusNode, ...baseNodes, ...remoteNodes] : [...baseNodes, ...remoteNodes];
+      const visibleNodes = bkEnsureVisibleConfigNodes([...baseNodes, ...remoteNodes]); // BK_CONFIG_VISIBILITY: all-off -> notice node
+      const nodes = statusNode ? [statusNode, ...visibleNodes] : visibleNodes;
       const jsonStr = linkGen.buildSingBoxClientJson(nodes);
       const isBase64 = sub.endsWith('base64');
       bkUserSubHeaders(res, user);
@@ -19535,7 +19919,8 @@ html.rz-menu-open body .hamburger-btn.active {
     if (sub === '' || sub === '/base64' || sub === '/raw' || sub === '/sub') {
       const wantRaw = sub === '/raw' || (sub === '' && String(req.query.raw || '') === '1');
       const compatMode = req.query.compat || 'v2ray';
-      const nodes = linkGen.getAllNodes({ compat: compatMode, allowLocalHostLinks: allowLocal }).concat(bkRemoteNodesForUuid(user.uuid));
+      const localNodes = BkConfigVisibility.filterLocalNodes(linkGen.getAllNodes({ compat: compatMode, allowLocalHostLinks: allowLocal })); // BK_CONFIG_VISIBILITY
+      const nodes = bkEnsureVisibleConfigNodes(localNodes.concat(bkRemoteNodesForUuid(user.uuid))); // BK_CONFIG_VISIBILITY: all-off -> notice node
       // BK_USER_STATUS_NODE: the very first line of every per-user list is the account status link.
       const statusLink = bkBuildUserStatusLink(user, BkUsers.getTraffic(user));
       const uris = nodes.map((n) => n.uri);
@@ -19562,10 +19947,10 @@ html.rz-menu-open body .hamburger-btn.active {
 
     const linkGen = new LinkGenerator(config, stateManager.state, host);
     const allowLocal = Boolean(config.allowLocalHostLinks || host === '127.0.0.1' || host === 'localhost');
-    const nodes = linkGen.getAllNodes({
+    const nodes = bkEnsureVisibleConfigNodes(BkConfigVisibility.filterLocalNodes(linkGen.getAllNodes({ // BK_CONFIG_VISIBILITY
       compat: compatMode,
       allowLocalHostLinks: allowLocal
-    });
+    })));
 
     const links = nodes.map(n => n.uri);
     const text = links.join('\n');
@@ -19588,7 +19973,7 @@ html.rz-menu-open body .hamburger-btn.active {
   app.get([`/${panelPath}/clash`, `/${panelPath}/clash.yaml`, '/clash'], authMiddleware, (req, res) => {
     const host = getRequestHost(req);
     const linkGen = new LinkGenerator(config, stateManager.state, host);
-    const nodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+    const nodes = bkEnsureVisibleConfigNodes(BkConfigVisibility.filterLocalNodes(linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true }))); // BK_CONFIG_VISIBILITY
     const yaml = linkGen.buildClashMetaYaml(nodes);
 
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -19603,7 +19988,7 @@ html.rz-menu-open body .hamburger-btn.active {
     const isBase64 = req.path.endsWith('/base64');
     const host = getRequestHost(req);
     const linkGen = new LinkGenerator(config, stateManager.state, host);
-    const nodes = linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true });
+    const nodes = bkEnsureVisibleConfigNodes(BkConfigVisibility.filterLocalNodes(linkGen.getAllNodes({ compat: 'full', allowLocalHostLinks: true }))); // BK_CONFIG_VISIBILITY
     const jsonStr = linkGen.buildSingBoxClientJson(nodes);
 
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -20340,6 +20725,85 @@ const BkNodeRemote = (() => {
   };
 })();
 
+// ===== BK_CONFIG_VISIBILITY: global admin switch for which configs appear in every user's subscription =====
+// State file: <dataDir>/config-visibility.json  ->  { "v": 1, "disabled": ["local:<inboundKey>", "remote:<nodeId>:<inboundKey>"] }
+// Default (missing file) = disabled: [] -> every config stays ON (zero disruption to existing users).
+// Filtering happens on the GENERATED subscription output only (no inbound is removed from Xray/sing-box and
+// no engine restart is needed): every toggle takes effect on the very next subscription request.
+const BkConfigVisibility = (() => {
+  const FILE_NAME = 'config-visibility.json';
+  const KEY_RE = /^(local:[a-z0-9._-]{1,80}|remote:[A-Za-z0-9._-]{1,64}:[a-z0-9._-]{1,80})$/;
+  const MAX_KEYS = 4000;
+  let dataDir = null;
+  let file = null;
+  let state = { v: 1, disabled: [] };
+  let set = new Set();
+  const normKeyPart = (type) => String(type == null ? '' : type).trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  function localKey(type) { return 'local:' + normKeyPart(type); }
+  function remoteKey(nodeId, type) { return 'remote:' + String(nodeId == null ? '' : nodeId).trim() + ':' + normKeyPart(type); }
+  function rebuildSet() { set = new Set(state.disabled); }
+  function load() {
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const arr = Array.isArray(raw && raw.disabled) ? raw.disabled : [];
+      const clean = [];
+      for (const k of arr) { const s = String(k == null ? '' : k).trim(); if (KEY_RE.test(s) && clean.indexOf(s) < 0) clean.push(s); }
+      state = { v: 1, disabled: clean };
+    } catch (_) { state = { v: 1, disabled: [] }; }
+    rebuildSet();
+  }
+  function save() {
+    if (!file) return false;
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = file + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify({ v: 1, disabled: state.disabled }, null, 2), { encoding: 'utf8', mode: 0o600 });
+      fs.renameSync(tmp, file);
+      return true;
+    } catch (err) { Logger.warn('Could not save config-visibility.json: ' + err.message); return false; }
+  }
+  function isDisabled(key) { return set.has(String(key || '')); }
+  function isLocalDisabled(type) { return set.has(localKey(type)); }
+  function isRemoteDisabled(nodeId, type) { return set.has(remoteKey(nodeId, type)); }
+  /** Drop disabled LOCAL configs from a node list. Status/notice helper nodes always stay. */
+  function filterLocalNodes(nodes) {
+    if (!Array.isArray(nodes)) return [];
+    return nodes.filter((n) => { if (!n || n.statusInfo || n.notice) return true; return !isLocalDisabled(n.type); });
+  }
+  /** Validate + persist the disabled key list atomically. Throws a Persian message on bad input. */
+  function setDisabled(input) {
+    if (!Array.isArray(input)) throw new Error('فهرست disabled باید آرایه‌ای از رشته‌ها باشد.');
+    if (input.length > MAX_KEYS) throw new Error('تعداد کانفیگ‌های غیرفعال بیش از حد مجاز است.');
+    const clean = [];
+    for (const raw of input) {
+      if (typeof raw !== 'string') throw new Error('هر کد کانفیگ باید رشته باشد.');
+      const s = raw.trim();
+      if (!s) continue;
+      if (s.length > 200 || !KEY_RE.test(s)) throw new Error('کد کانفیگ نامعتبر است.');
+      if (clean.indexOf(s) < 0) clean.push(s);
+    }
+    state = { v: 1, disabled: clean };
+    rebuildSet();
+    if (!save()) throw new Error('ذخیرهٔ تنظیمات کانفیگ‌ها ممکن نشد.');
+    return { disabled: clean.slice() };
+  }
+  return {
+    init(dir) {
+      if (!dir) return;
+      const next = path.join(dir, FILE_NAME);
+      if (next === file) return;
+      file = next; dataDir = dir; load();
+    },
+    ready() { return !!file; },
+    filePath() { return file; },
+    localKey, remoteKey,
+    disabled() { return state.disabled.slice(); },
+    isDisabled, isLocalDisabled, isRemoteDisabled,
+    filterLocalNodes, setDisabled,
+    _debug: { reload: load, get state() { return state; } }
+  };
+})();
+
 const BkNodes = (() => {
   const SECRET_RE = /^[A-Za-z0-9._~-]{8,200}$/;
   const TAG_RE = /^[a-z0-9][a-z0-9_-]{0,15}$/;
@@ -20627,6 +21091,8 @@ const BkNodes = (() => {
       } catch (_) { continue; }
       for (const n of arr) {
         if (!n || typeof n !== 'object' || typeof n.uri !== 'string') continue;
+        // BK_CONFIG_VISIBILITY: a remote config disabled in the global selector is dropped here.
+        try { if (BkConfigVisibility.isRemoteDisabled(node.id, n.type)) continue; } catch (_) {}
         if (/^vmess:\/\//i.test(n.uri)) {
           try {
             const j = Buffer.from(n.uri.slice(8), 'base64').toString('utf8');
@@ -20638,6 +21104,30 @@ const BkNodes = (() => {
       }
     }
     return out;
+  }
+  /** Admin view (config selector): every configured remote node + the config types in its cached blueprint. */
+  function blueprintConfigs() {
+    return cfg.nodes.map((node) => {
+      const r = row(node);
+      const nc = cache.nodes[node.id] || {};
+      const bp = (nc.blueprint && Array.isArray(nc.blueprint.nodes)) ? nc.blueprint.nodes : [];
+      const configs = []; const seen = new Set();
+      for (const n of bp) {
+        if (!n || typeof n !== 'object') continue;
+        const t = String(n.type || '').trim();
+        if (!t || seen.has(t)) continue;
+        seen.add(t);
+        configs.push({ type: t, label: String(n.label || t), name: String(n.name || '') });
+      }
+      const info = nc.info || {};
+      let code = String(r.code || info.code || '').toUpperCase();
+      let flag = bkFlagOf(code);
+      if (!flag) { for (const n of bp) { const f = bkConfigFlagFromText(n && n.name); if (f) { flag = f; if (!code) code = bkNormalizeCountryCode(f); break; } } }
+      return {
+        nodeId: node.id, name: r.name, tag: r.tag, code, flag, online: !!r.online, enabled: r.enabled !== false,
+        baseUrl: r.baseUrl, configs
+      };
+    });
   }
   return {
     init(dir) {
@@ -20653,6 +21143,7 @@ const BkNodes = (() => {
     ready() { return !!cfgFile; },
     intervalSec,
     list,
+    blueprintConfigs,
     subscriptionNodes,
     /** Recompute which remote nodes are currently fresh enough to serve in subscriptions. */
     row,
@@ -23853,5 +24344,5 @@ if (require.main === module) {
 module.exports = {
   BK_CONFIG,
   startGate,
-  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, BkQrCard, bkParseHostHeader, bkFormatOrigin, bkComputePublicOrigin, bkIsLocalHostName, bkNormalizeCustomPlan, calcCustomPlanPrice, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, BkNodeMode, BkNodeRemote, BkNodes, bkNodeBlueprint, bkRemoteNodesForUuid, bkNodeModeInfo, bkWaitForProcessExit }
+  __internal: { BkUsers, BkTraffic, BkUserStats, BkBot, BkBotStore, BkQrCard, bkParseHostHeader, bkFormatOrigin, bkComputePublicOrigin, bkIsLocalHostName, bkNormalizeCustomPlan, calcCustomPlanPrice, XrayEngine, SingBoxEngine, StateManager, LinkGenerator, buildConfig, createHttpPanel, bkSubBuildModel, bkRenderSubPortal, bkRenderSubStatus, bkBuildUserStatusLink, bkBuildUserStatusNode, bkBuildInactiveNoticeNode, bkInactiveNoticeLabel, bkUserStatusLabel, bkUserStatusTimeLabel, bkUserStatusTrafficLabel, bkBold, bkFlagOf, bkNormalizeCountryCode, bkGeoLookupCountryCode, bkResolveServerCountry, bkNodeRemarkTable: BK_NODE_REMARK, bkProbeSingBoxBinary, bkSingBoxStatsAsset, createUsersReloadController, bkActiveAccountsSignature, BkNodeMode, BkNodeRemote, BkNodes, bkNodeBlueprint, bkRemoteNodesForUuid, bkNodeModeInfo, bkWaitForProcessExit, BkConfigVisibility, bkConfigProtocolOf, bkBuildConfigAllDisabledNode, bkEnsureVisibleConfigNodes }
 };
