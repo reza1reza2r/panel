@@ -20459,7 +20459,8 @@ const BkMtproto = (() => {
   const INIT_LEN = 64;
   const TLS_DIGEST_POS = 11;   // 5 (record) + 4 (handshake) + 2 (legacy version) -> ClientHello/ServerHello random
   const TLS_DIGEST_LEN = 32;
-  const TIME_SKEW_SEC = 300;   // accepted clock skew of the Fake-TLS timestamp (plus small "time since boot" values)
+  const TIME_SKEW_BACK_SEC = 20 * 60; // accepted client clock lag (same window as mtprotoproxy: -20 min..+10 min)
+  const TIME_SKEW_FWD_SEC = 10 * 60;
   const REPLAY_MAX = 65536;
   const MAX_RECORD = 16384 + 24;
   const MAX_HELLO = 16384 + 256;
@@ -20480,6 +20481,7 @@ const BkMtproto = (() => {
   let usedHandshakes = new Map();
   const sockets = new Set();
   const stats = { activeConnections: 0, totalConnections: 0, rejectedProbes: 0, bytesUp: 0, bytesDown: 0 };
+  const logState = { accepted: 0, lastDcErrAt: 0, lastBadInitAt: 0 };
 
   /* ------------------------------ config store ------------------------------ */
   function genSecretHex() { return crypto.randomBytes(SECRET_BYTES).toString('hex'); }
@@ -20606,7 +20608,7 @@ const BkMtproto = (() => {
       const nowSec = Math.floor(Date.now() / 1000);
       const skew = nowSec - timestamp;
       // Generous skew window; some clients send "time since boot" (a small number instead of unix time).
-      const timeOk = (skew > -TIME_SKEW_SEC && skew < TIME_SKEW_SEC) || (timestamp > 0 && timestamp < 86400000);
+      const timeOk = (skew > -TIME_SKEW_BACK_SEC && skew < TIME_SKEW_FWD_SEC) || (timestamp > 0 && timestamp < 86400000);
       if (!timeOk) return null;
       // The signed ClientHello must ask for the configured mask domain (the secret hex encodes it too).
       if (cfg && cfg.fakeDomain) {
@@ -20840,7 +20842,11 @@ const BkMtproto = (() => {
     conn.initBuf = null;
     const secretBytes = Buffer.from((cfg && cfg.secretHex) || '', 'hex');
     const d = deriveObfuscated2(init, secretBytes);
-    if (!d || !d.tagName || !d.dcHost) { conn.close(); return; }
+    if (!d || !d.tagName || !d.dcHost) {
+      const nowMs = Date.now();
+      if (nowMs - logState.lastBadInitAt > 30000) { logState.lastBadInitAt = nowMs; Logger.warn('MTProto: rejected obfuscated2 init (unknown protocol tag or DC id)'); }
+      conn.close(); return;
+    }
     conn.decipher = d.decipher; conn.cipher = d.cipher; conn.tag = d.tag; conn.dcId = d.dcId;
     const dcHost = (hooks.dc && hooks.dc.host) || d.dcHost;
     const dcPort = (hooks.dc && hooks.dc.port) || DC_PORT;
@@ -20855,10 +20861,13 @@ const BkMtproto = (() => {
       try { tg.setTimeout(0); tg.setNoDelay(true); tg.setKeepAlive(true, 10000); } catch (_) {}
       try {
         const rnd = makeDcNonce(d.tag, d.encKey, d.encIv);
-        const tgEncKey = sha256(rnd.subarray(8, 40));
+        // Direct proxy -> Telegram DC handshake (no secret on this leg): the DC derives its AES-CTR keys
+        // straight from the nonce bytes (mtprotoproxy do_direct_handshake). Only the client -> proxy leg
+        // hashes the prekey with sha256(prekey + secret).
+        const tgEncKey = rnd.subarray(8, 40);
         const tgEncIv = rnd.subarray(40, 56);
         const rev48 = Buffer.from(rnd.subarray(8, 56)).reverse();
-        const tgDecKey = sha256(rev48.subarray(0, 32));
+        const tgDecKey = rev48.subarray(0, 32);
         const tgDecIv = rev48.subarray(32, 48);
         conn.tgCipher = crypto.createCipheriv('aes-256-ctr', tgEncKey, tgEncIv);
         conn.tgDecipher = crypto.createDecipheriv('aes-256-ctr', tgDecKey, tgDecIv);
@@ -20867,6 +20876,8 @@ const BkMtproto = (() => {
         const pend = conn.pending || []; conn.pending = null;
         for (const p of pend) { stats.bytesUp += p.length; tg.write(conn.tgCipher.update(p)); }
       } catch (_) { conn.close(); return; }
+      logState.accepted++;
+      if (logState.accepted <= 3) Logger.info(`MTProto: relay established -> DC${Math.abs(d.dcId)} ${dcHost}:${dcPort}`);
       try { conn.client.resume(); } catch (_) {}
     });
     tg.on('data', (chunk) => {
@@ -20879,7 +20890,11 @@ const BkMtproto = (() => {
       try { toClient = conn.cipher.update(plain); } catch (_) { conn.close(); return; }
       try { writeTlsAppData(conn.client, toClient); } catch (_) { conn.close(); }
     });
-    tg.on('error', () => { conn.close(); });
+    tg.on('error', (err) => {
+      const nowMs = Date.now();
+      if (nowMs - logState.lastDcErrAt > 30000) { logState.lastDcErrAt = nowMs; Logger.warn('MTProto: Telegram DC ' + dcHost + ':' + dcPort + ' connection failed: ' + ((err && err.message) || err)); }
+      conn.close();
+    });
     tg.on('close', () => { try { conn.client.end(); } catch (_) {} });
     if (rest.length) onObfuscated(conn, rest);
   }
